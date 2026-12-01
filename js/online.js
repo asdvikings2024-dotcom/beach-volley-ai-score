@@ -1,0 +1,126 @@
+// ------------------------------------------------------------
+//  ACCOUNT e CLASSIFICHE ONLINE (Firebase, piano gratuito)
+//  - accesso con Google o email e password
+//  - nome da lottatore scelto dal giocatore
+//  - salvataggio dei progressi nel cloud (record, storie, medaglie)
+//  - classifiche: punteggio Arcade, Sopravvivenza, Rumble vinti, medaglie
+//  Se js/firebase-config.js è vuoto, tutto resta spento e il gioco va offline.
+// ------------------------------------------------------------
+const ONLINE = { on: false, fb: null, auth: null, db: null, user: null, profile: null, saveT: null };
+const FB_VER = '10.12.2';
+async function onlineInit() {
+  const cfg = window.KOTC_FIREBASE; if (!cfg) return;
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    const a = app.initializeApp(cfg);
+    ONLINE.fb = { ...auth, ...fs }; ONLINE.auth = auth.getAuth(a); ONLINE.db = fs.getFirestore(a); ONLINE.on = true;
+    document.body.classList.add('online');
+    auth.onAuthStateChanged(ONLINE.auth, u => onlineUser(u));
+  } catch (e) { console.warn('online non disponibile', e) }
+  onlineButton();
+}
+function onlineButton() {
+  const b = $('#b-account'); if (!b) return;
+  b.style.display = ONLINE.on ? '' : 'none';
+  b.textContent = ONLINE.user ? '👤 ' + ((ONLINE.profile && ONLINE.profile.name) || 'PROFILO') : '👤 ACCEDI';
+}
+async function onlineUser(u) {
+  ONLINE.user = u; ONLINE.profile = null;
+  if (u) {
+    const F = ONLINE.fb, ref = F.doc(ONLINE.db, 'players', u.uid);
+    try {
+      const snap = await F.getDoc(ref);
+      if (snap.exists()) {
+        ONLINE.profile = snap.data();
+        if (ONLINE.profile.save) onlineMerge(JSON.parse(ONLINE.profile.save));
+      }
+    } catch (e) { console.warn(e) }
+    if (!ONLINE.profile || !ONLINE.profile.name) { onlineButton(); return accountOpen(true) }
+    toast('BENTORNATO ' + ONLINE.profile.name.toUpperCase() + '!'); onlinePush(true);
+  }
+  onlineButton(); if (APP.screen === 'account') accountRender();
+}
+// unisce i progressi del cloud con quelli del dispositivo (vince il migliore)
+function onlineMerge(c) {
+  const max = (a, b) => Math.max(a || 0, b || 0);
+  for (const k in c.best || {}) SAVE.best[k] = max(SAVE.best[k], c.best[k]);
+  for (const k of ['story', 'alt', 'medals', 'played']) SAVE[k] = Object.assign({}, c[k] || {}, SAVE[k] || {});
+  SAVE.surv = SAVE.surv || {}; for (const k in c.surv || {}) SAVE.surv[k] = max(SAVE.surv[k], c.surv[k]);
+  SAVE.rumble = SAVE.rumble || {}; for (const k in c.rumble || {}) { const a = SAVE.rumble[k] || { wins: 0, best: 9, elims: 0 }, b = c.rumble[k]; SAVE.rumble[k] = { wins: max(a.wins, b.wins), best: Math.min(a.best || 9, b.best || 9), elims: max(a.elims, b.elims) } }
+  SAVE.trials = SAVE.trials || {}; for (const k in c.trials || {}) SAVE.trials[k] = (c.trials[k] || []).map((v, i) => v || (SAVE.trials[k] || [])[i]);
+  for (const k of ['secret', 'tut', 'allAlt', 'arenaRing', 'shadowPal', 'crown']) SAVE[k] = SAVE[k] || c[k];
+  SAVE.tourneyWins = max(SAVE.tourneyWins, c.tourneyWins); SAVE.stats = SAVE.stats || {}; for (const k in c.stats || {}) SAVE.stats[k] = max(SAVE.stats[k], c.stats[k]);
+  SAVE.top = [...(SAVE.top || []), ...(c.top || [])].sort((a, b) => b.score - a.score).filter((t, i, A) => i === A.findIndex(x => x.score === t.score && x.cid === t.cid && x.d === t.d)).slice(0, 10);
+  saveGame(); if (typeof medalTitle === 'function') medalTitle(); if (typeof arenaUnlockSync === 'function') arenaUnlockSync();
+}
+function onlineStats() {
+  const best = Math.max(0, ...Object.values(SAVE.best || {})), bestCid = Object.keys(SAVE.best || {}).sort((a, b) => SAVE.best[b] - SAVE.best[a])[0] || '';
+  return { arcade: best, arcadeCid: bestCid, surv: Math.max(0, ...Object.values(SAVE.surv || {})),
+    rumble: Object.values(SAVE.rumble || {}).reduce((s, r) => s + (r.wins || 0), 0), medals: typeof medalCount === 'function' ? medalCount() : 0 };
+}
+// salva nel cloud (al massimo una volta ogni 4 secondi)
+function onlinePush(now) {
+  if (!ONLINE.on || !ONLINE.user || !ONLINE.profile || !ONLINE.profile.name) return;
+  clearTimeout(ONLINE.saveT);
+  ONLINE.saveT = setTimeout(async () => {
+    const F = ONLINE.fb;
+    try { await F.setDoc(F.doc(ONLINE.db, 'players', ONLINE.user.uid), { name: ONLINE.profile.name, fav: ONLINE.profile.fav || '', ...onlineStats(), save: JSON.stringify(SAVE).slice(0, 200000), updated: F.serverTimestamp() }, { merge: true }) }
+    catch (e) { console.warn('salvataggio online fallito', e) }
+  }, now ? 50 : 4000);
+}
+// ---------- schermata account ----------
+function accountOpen(needName) { show('account'); accountRender(needName) }
+function accountRender(needName) {
+  const b = $('#acc-body'), U = ONLINE.user, P = ONLINE.profile;
+  if (!ONLINE.on) { b.innerHTML = '<p class="net-p">Gli account online non sono ancora attivi in questa versione del gioco.</p>'; return }
+  if (!U) {
+    b.innerHTML = `<p class="net-p">Accedi per salvare i progressi online, ritrovarli su ogni dispositivo e comparire nelle classifiche.</p>
+      <button id="acc-google" class="primary">ACCEDI CON GOOGLE</button>
+      <div class="acc-mail"><input id="acc-em" type="email" placeholder="email" autocomplete="email"><input id="acc-pw" type="password" placeholder="password (almeno 6 caratteri)" autocomplete="current-password"></div>
+      <div class="net-row"><button id="acc-in">ENTRA CON EMAIL</button><button id="acc-up">CREA ACCOUNT</button></div>
+      <button id="acc-forgot" class="acc-link">Password dimenticata?</button>`;
+    const F = ONLINE.fb, em = () => $('#acc-em').value.trim(), pw = () => $('#acc-pw').value;
+    const err = e => toast(({ 'auth/invalid-credential': 'Email o password sbagliate', 'auth/email-already-in-use': 'Email già registrata: usa ENTRA', 'auth/weak-password': 'Password troppo corta (minimo 6)', 'auth/invalid-email': 'Email non valida', 'auth/popup-blocked': 'Il browser ha bloccato la finestra di Google', 'auth/unauthorized-domain': 'Questo sito non è autorizzato in Firebase' })[e.code] || 'Accesso non riuscito', 3500);
+    $('#acc-google').onclick = () => F.signInWithPopup(ONLINE.auth, new F.GoogleAuthProvider()).catch(e => e.code === 'auth/popup-blocked' ? F.signInWithRedirect(ONLINE.auth, new F.GoogleAuthProvider()) : err(e));
+    $('#acc-in').onclick = () => F.signInWithEmailAndPassword(ONLINE.auth, em(), pw()).catch(err);
+    $('#acc-up').onclick = () => F.createUserWithEmailAndPassword(ONLINE.auth, em(), pw()).catch(err);
+    $('#acc-forgot').onclick = () => em() ? F.sendPasswordResetEmail(ONLINE.auth, em()).then(() => toast('Ti ho mandato un’email per cambiare password', 3500)).catch(err) : toast('Scrivi prima la tua email');
+    return;
+  }
+  const opts = CHARS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  b.innerHTML = `${needName || !P || !P.name ? '<p class="net-p"><b>Ultimo passo:</b> scegli il tuo nome da lottatore. È quello che vedranno gli altri in classifica.</p>' : ''}
+    <div class="acc-mail"><input id="acc-name" maxlength="16" placeholder="Nome da lottatore"><select id="acc-fav">${opts}</select></div>
+    <button id="acc-save" class="primary">SALVA PROFILO</button>
+    <div class="net-row"><button id="acc-lb">🏆 CLASSIFICHE</button><button id="acc-out">ESCI DALL’ACCOUNT</button></div>
+    <p class="net-p" style="font-size:12px;opacity:.7">Account: ${escH(U.email || 'Google')}</p>`;
+  $('#acc-name').value = (P && P.name) || ''; $('#acc-fav').value = (P && P.fav) || CHARS[0].id;
+  $('#acc-save').onclick = async () => {
+    const n = $('#acc-name').value.trim().replace(/\s+/g, ' ');
+    if (n.length < 2) return toast('Scegli un nome di almeno 2 lettere');
+    ONLINE.profile = { ...(ONLINE.profile || {}), name: n, fav: $('#acc-fav').value }; onlinePush(true); onlineButton(); toast('PROFILO SALVATO'); sfx('menu_ok', 1, .6);
+    setTimeout(() => show('title'), 400);
+  };
+  $('#acc-lb').onclick = () => leaderOpen();
+  $('#acc-out').onclick = () => ONLINE.fb.signOut(ONLINE.auth).then(() => { toast('Sei uscito'); accountRender() });
+}
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// ---------- classifiche ----------
+const LB = [['arcade', 'PUNTEGGIO ARCADE'], ['surv', 'SOPRAVVIVENZA'], ['rumble', 'RUMBLE VINTI'], ['medals', 'MEDAGLIE']];
+async function leaderOpen(kind = 'arcade') {
+  show('leader');
+  $('#lb-tabs').innerHTML = LB.map(([k, n]) => `<button data-lb="${k}" class="${k === kind ? 'sel' : ''}">${n}</button>`).join('');
+  $('#lb-tabs').querySelectorAll('button').forEach(b => b.onclick = () => leaderOpen(b.dataset.lb));
+  const body = $('#lb-body');
+  if (!ONLINE.on) { body.innerHTML = '<p class="net-p">Classifiche online non attive.</p>'; return }
+  body.innerHTML = '<p class="net-p">Carico…</p>';
+  try {
+    const F = ONLINE.fb, q = F.query(F.collection(ONLINE.db, 'players'), F.orderBy(kind, 'desc'), F.limit(50));
+    const rows = (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.name && r[kind] > 0);
+    if (!rows.length) { body.innerHTML = '<p class="net-p">Ancora nessuno in classifica: sii il primo!</p>'; return }
+    body.innerHTML = '<ol class="lb">' + rows.map((r, i) => {
+      const c = CHARS.find(x => x.id === (kind === 'arcade' && r.arcadeCid ? r.arcadeCid : r.fav)) || CHARS[0], me = ONLINE.user && r.id === ONLINE.user.uid;
+      return `<li class="${me ? 'me' : ''}"><b>${i + 1}</b><img src="assets/chars/${c.id}/portrait.webp" alt=""><span>${escH(r.name)}</span><i>${Number(r[kind]).toLocaleString('it-IT')}</i></li>`;
+    }).join('') + '</ol>';
+  } catch (e) { console.warn(e); body.innerHTML = '<p class="net-p">Non riesco a caricare la classifica. Controlla la connessione.</p>' }
+}

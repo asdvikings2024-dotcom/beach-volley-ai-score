@@ -1,0 +1,105 @@
+// ------------------------------------------------------------
+//  MEDAGLIE e SBLOCCHI
+//  Ogni medaglia si conquista una volta e resta salvata.
+//  Ogni tot medaglie si sblocca un premio.
+// ------------------------------------------------------------
+const MEDALS = [
+  { id: 'win1', ico: '🥊', name: 'Prima vittoria', desc: 'Vinci un incontro.' },
+  { id: 'perfect', ico: '💎', name: 'Perfetto', desc: 'Vinci un round senza subire danni.' },
+  { id: 'combo10', ico: '🔥', name: 'Combo da 10', desc: 'Metti a segno una combo da 10 colpi.' },
+  { id: 'superko', ico: '💥', name: 'Finale col botto', desc: 'Metti K.O. l’avversario con una super.' },
+  { id: 'counter10', ico: '⚡', name: 'Contropiede', desc: 'Fai 10 COUNTER in totale.' },
+  { id: 'laststand', ico: '🆘', name: 'Ultima spiaggia', desc: 'Vinci dopo essere entrato in ULTIMA SPIAGGIA.' },
+  { id: 'story1', ico: '📖', name: 'Prima storia', desc: 'Finisci la Storia (Arcade) con un lottatore.' },
+  { id: 'story5', ico: '📚', name: 'Cantastorie', desc: 'Finisci la Storia con 5 lottatori diversi.' },
+  { id: 'shadow', ico: '🌑', name: 'Ombra battuta', desc: 'Sconfiggi l’Ombra del Court.' },
+  { id: 'rumble', ico: '🤼', name: 'Re del ring', desc: 'Vinci un Royal Rumble.' },
+  { id: 'elim3', ico: '🧹', name: 'Spazzaring', desc: 'Elimina 3 lottatori nello stesso Rumble.' },
+  { id: 'tag', ico: '🤝', name: 'Gioco di squadra', desc: 'Vinci un incontro di tag team.' },
+  { id: 'assist5', ico: '📣', name: 'Chiama il compagno', desc: 'Colpisci 5 volte con l’AIUTO del compagno.' },
+  { id: 'tourney', ico: '🏆', name: 'Campione', desc: 'Vinci un torneo.' },
+  { id: 'surv10', ico: '🛡️', name: 'Instancabile', desc: 'Batti 10 avversari in Sopravvivenza.' },
+  { id: 'trials', ico: '🎓', name: 'Maestro', desc: 'Completa tutte le prove combo di un lottatore.' },
+  { id: 'all13', ico: '🎭', name: 'Tutti in campo', desc: 'Gioca almeno una volta con tutti i 13 lottatori.' },
+  { id: 'online', ico: '📱', name: 'Sfida a distanza', desc: 'Vinci una sfida tra due telefoni.' },
+];
+const REWARDS = [
+  { n: 3, key: 'allAlt', name: 'COLORE 2 per tutti i lottatori' },
+  { n: 6, key: 'arenaRing', name: 'Arena PALAZZETTO negli incontri normali' },
+  { n: 10, key: 'shadowPal', name: 'Colore OMBRA per tutti i lottatori' },
+  { n: 15, key: 'crown', name: 'Titolo RE DEL COURT nel menu' },
+];
+SAVE.medals = SAVE.medals || {}; SAVE.stats = SAVE.stats || {}; SAVE.played = SAVE.played || {};
+const medalCount = () => MEDALS.filter(m => SAVE.medals[m.id]).length;
+const MQ = { q: [], busy: false };
+function medalGive(id) {
+  if (SAVE.medals[id] || APP.demo) return;
+  const m = MEDALS.find(x => x.id === id); if (!m) return;
+  SAVE.medals[id] = Date.now();
+  const before = REWARDS.filter(r => SAVE[r.key]).length;
+  for (const r of REWARDS) if (medalCount() >= r.n) SAVE[r.key] = true;
+  saveGame();
+  MQ.q.push({ ico: m.ico, t: 'MEDAGLIA: ' + m.name.toUpperCase(), s: m.desc });
+  REWARDS.filter(r => SAVE[r.key]).slice(before).forEach(r => MQ.q.push({ ico: '🎁', t: 'SBLOCCATO!', s: r.name }));
+  medalPop(); medalTitle(); if (typeof arenaUnlockSync === 'function') arenaUnlockSync();
+}
+function medalPop() {
+  if (MQ.busy || !MQ.q.length) return; MQ.busy = true;
+  const it = MQ.q.shift(); let el = $('#medal-pop');
+  if (!el) { el = document.createElement('div'); el.id = 'medal-pop'; document.body.appendChild(el) }
+  el.innerHTML = `<span class="mi">${it.ico}</span><span><b>${it.t}</b><i>${it.s}</i></span>`;
+  el.classList.add('on'); sfx('menu_ok', .8, .7); sfx('crowd', 1.2, .25);
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => { MQ.busy = false; medalPop() }, 400) }, 3200);
+}
+// controlli sui dati salvati (storia, record...)
+function medalScan() {
+  if (Object.keys(SAVE.story || {}).filter(k => SAVE.story[k]).length >= 1) medalGive('story1');
+  if (Object.keys(SAVE.story || {}).filter(k => SAVE.story[k]).length >= 5) medalGive('story5');
+  if (SAVE.secret) medalGive('shadow');
+  if (Object.values(SAVE.surv || {}).some(v => v >= 10)) medalGive('surv10');
+  if (Object.values(SAVE.trials || {}).some(t => t && t.filter(Boolean).length >= 5)) medalGive('trials');
+  if (Object.values(SAVE.rumble || {}).some(r => r.wins > 0)) medalGive('rumble');
+  if ((SAVE.tourneyWins || 0) > 0) medalGive('tourney');
+  if (CHARS.every(c => SAVE.played[c.id])) medalGive('all13');
+}
+// eventi della partita (chiamata da handleEvents)
+function medalEvent(e) {
+  if (APP.demo || G.training) return;
+  const human = side => { const f = G.fighters.find(x => x.side === side); return f && f.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || side === NET.side) };
+  if (e.type === 'combo' && e.n >= 10 && human(e.who)) medalGive('combo10');
+  if (e.type === 'hit' && human(e.who)) {
+    if (e.counter) { SAVE.stats.counters = (SAVE.stats.counters || 0) + 1; if (SAVE.stats.counters >= 10) medalGive('counter10'); else saveGame() }
+    if (e.assist) { SAVE.stats.assists = (SAVE.stats.assists || 0) + 1; if (SAVE.stats.assists >= 5) medalGive('assist5'); else saveGame() }
+  }
+  if (e.type === 'ko' && e.winner && human(e.winner.side)) {
+    if (e.super) medalGive('superko');
+    if (e.winner.hp >= e.winner.c.hp && !G.rumble) medalGive('perfect');
+  }
+}
+function medalMatchEnd(w) {
+  if (APP.demo || G.training || !w) return;
+  const human = w.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || w.side === NET.side);
+  if (human) {
+    medalGive('win1');
+    if (w.lastStand) medalGive('laststand');
+    if (G.tag) medalGive('tag');
+    if (typeof NET !== 'undefined' && NET.on) medalGive('online');
+  }
+  medalScan();
+}
+function medalPlayed() { for (const f of G.fighters) if (f.control === 'human') SAVE.played[f.c.id] = true; saveGame() }
+// colori disponibili per un lottatore (normale, 2, ombra)
+function palOptions(id) { const o = [false]; if (SAVE.alt[id] || SAVE.allAlt) o.push('alt'); if (SAVE.shadowPal) o.push('shadow'); return o }
+const PAL_FILTER = { alt: 'hue-rotate(150deg)', shadow: 'brightness(.45) saturate(2.4) hue-rotate(230deg) contrast(1.3)' };
+const PAL_NAME = { false: 'COLORE 1', alt: 'COLORE 2', shadow: 'OMBRA' };
+function medalTitle() {
+  const t = $('#crown-tag'); if (t) t.style.display = SAVE.crown ? '' : 'none';
+  const b = $('#b-medals'); if (b) b.textContent = '🏅 MEDAGLIE ' + medalCount() + '/' + MEDALS.length;
+}
+function showMedals() {
+  const n = medalCount();
+  $('#md-body').innerHTML = `<div class="md-prog"><b>${n} / ${MEDALS.length}</b><div><i style="width:${n / MEDALS.length * 100}%"></i></div></div>
+    <div class="md-rew">${REWARDS.map(r => `<span class="${SAVE[r.key] ? 'on' : ''}">${SAVE[r.key] ? '🎁' : '🔒'} ${r.n} medaglie · ${r.name}</span>`).join('')}</div>
+    <div class="md-grid">${MEDALS.map(m => `<div class="md ${SAVE.medals[m.id] ? 'on' : ''}"><span class="mi">${SAVE.medals[m.id] ? m.ico : '🔒'}</span><b>${m.name}</b><i>${m.desc}</i></div>`).join('')}</div>`;
+  show('medals');
+}

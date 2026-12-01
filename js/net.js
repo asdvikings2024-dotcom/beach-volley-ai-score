@@ -1,0 +1,233 @@
+// ------------------------------------------------------------
+//  Versus tra due telefoni: collegamento diretto (WebRTC) senza server.
+//  Uno crea la partita e manda un codice, l'altro risponde con un codice.
+//  Durante l'incontro i due telefoni si scambiano solo i tasti premuti
+//  e avanzano insieme fotogramma per fotogramma (lockstep).
+// ------------------------------------------------------------
+const NET={on:false,live:false,pc:null,dc:null,host:false,side:0,m:0,f:0,sent:0,delay:3,
+  loc:new Map(),rem:new Map(),stallT:0,picks:[null,null],hash:new Map(),desync:false,prevSpeed:null,
+  ping:0,pingT:0,remotePause:false,wantRematch:false};
+const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU'];
+const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+const nkey=(m,f)=>m*1e7+f;
+
+// ---------- codici da scambiare ----------
+const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}};
+async function zip(str,inflate){
+  if(typeof CompressionStream==='undefined')return null;
+  const cs=inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');
+  const data=inflate?str:new TextEncoder().encode(str);
+  const out=new Response(new Blob([data]).stream().pipeThrough(cs));
+  return inflate?await out.text():new Uint8Array(await out.arrayBuffer());
+}
+// tolgo dall'SDP le righe che non servono per accorciare il codice
+function slimSDP(s){return s.split('\r\n').filter(l=>l&&!/^a=(extmap|rtcp-fb|ssrc|msid)/.test(l)).join('\r\n')+'\r\n'}
+async function encodeDesc(d){
+  const json=JSON.stringify({t:d.type[0],s:slimSDP(d.sdp)});
+  const z=await zip(json);return z?'KOTC1-'+b64u.enc(z):'KOTC0-'+b64u.enc(new TextEncoder().encode(json));
+}
+async function decodeDesc(txt){
+  const m=String(txt).replace(/[\r\n]+/g,'').match(/KOTC([01])-([A-Za-z0-9_-]+)/);if(!m)throw new Error('codice');
+  const u=b64u.dec(m[2]);const json=m[1]==='1'?await zip(u,true):new TextDecoder().decode(u);
+  const o=JSON.parse(json);return {type:o.t==='o'?'offer':'answer',sdp:o.s};
+}
+function gatherDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();
+  const t=setTimeout(res,3000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
+
+// ---------- schermata di collegamento ----------
+function netOpen(){netClose(true);show('net');netView('home')}
+function netView(st,extra=''){
+  const b=$('#net-body'),share=!!navigator.share;
+  const codeBox=(id,ro,ph)=>`<textarea id="${id}" ${ro?'readonly':''} spellcheck="false" placeholder="${ph||''}"></textarea>`;
+  const V={
+    home:`<p class="net-p">Giocate ognuno sul proprio telefono o tablet. Funziona meglio con <b>lo stesso Wi-Fi</b> o con l'hotspot di uno dei due telefoni.<br>Uno <b>crea</b> la partita, l'altro <b>entra</b>: vi scambiate due codici (per esempio su WhatsApp) e si gioca.</p>
+      <button id="n-host" class="primary">CREA PARTITA<small>Sarai il Giocatore 1 e sceglierai l'arena</small></button>
+      <button id="n-join">ENTRA IN PARTITA<small>Hai ricevuto un codice dall'amico</small></button>
+      <button id="n-back">INDIETRO</button>`,
+    wait:`<p class="net-p">${extra||'Preparo il codice…'}</p><button id="n-cancel">ANNULLA</button>`,
+    host1:`<p class="net-p"><b>1.</b> Manda questo codice all'amico.</p>${codeBox('n-code',1)}
+      <div class="net-row"><button id="n-copy">COPIA</button>${share?'<button id="n-share">CONDIVIDI</button>':''}</div>
+      <p class="net-p"><b>2.</b> Incolla qui il codice di risposta che ti rimanda.</p>${codeBox('n-in',0,'incolla qui il codice KOTC…')}
+      <div class="net-row"><button id="n-paste">INCOLLA</button><button id="n-go" class="primary">COLLEGA</button></div>
+      <button id="n-cancel">ANNULLA</button>`,
+    guest1:`<p class="net-p">Incolla qui il codice che ti ha mandato l'amico.</p>${codeBox('n-in',0,'incolla qui il codice KOTC…')}
+      <div class="net-row"><button id="n-paste">INCOLLA</button><button id="n-go" class="primary">AVANTI</button></div>
+      <button id="n-cancel">ANNULLA</button>`,
+    guest2:`<p class="net-p">Ora manda <b>questo codice di risposta</b> all'amico e aspetta che lo incolli.</p>${codeBox('n-code',1)}
+      <div class="net-row"><button id="n-copy">COPIA</button>${share?'<button id="n-share">CONDIVIDI</button>':''}</div>
+      <p class="net-p net-wait">In attesa del collegamento…</p><button id="n-cancel">ANNULLA</button>`,
+    error:`<p class="net-p net-err">${extra}</p><button id="n-retry" class="primary">RIPROVA</button><button id="n-back">INDIETRO</button>`,
+  };
+  b.innerHTML=V[st];
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  on('n-host',netHost);on('n-join',()=>netView('guest1'));
+  on('n-back',()=>{netClose(true);show('vs-menu');updatePadInfo()});
+  on('n-cancel',()=>{netClose(true);netView('home')});on('n-retry',()=>{netClose(true);netView('home')});
+  on('n-copy',()=>netCopy());on('n-share',()=>netShare());
+  on('n-paste',async()=>{try{const t=await navigator.clipboard.readText();$('#n-in').value=t}catch(e){$('#n-in').focus();toast('Tieni premuto nel riquadro e scegli Incolla')}});
+  on('n-go',()=>st==='host1'?netHostAnswer():netJoin());
+  if(NET.code&&$('#n-code'))$('#n-code').value=NET.code;
+  const first=b.querySelector('button.primary')||b.querySelector('button');first&&first.focus();
+}
+function netCopy(){
+  const ta=$('#n-code');if(!ta)return;const t=ta.value;
+  const ok=()=>toast('CODICE COPIATO');
+  const old=()=>{ta.focus();ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand('copy')?ok():toast('Seleziona il codice e copialo')}catch(e){toast('Seleziona il codice e copialo')}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
+}
+function netShare(){navigator.share({text:NET.code}).catch(()=>netCopy())}
+function netSupported(){
+  if(typeof RTCPeerConnection==='undefined'){netView('error','Questo browser non permette il collegamento diretto tra telefoni. Prova con Chrome o Safari aggiornati.');return false}
+  return true;
+}
+function netNewPC(){
+  const pc=new RTCPeerConnection({iceServers:NET_ICE});NET.pc=pc;
+  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))netLost()};
+  return pc;
+}
+async function netHost(){
+  if(!netSupported())return;
+  netView('wait');NET.host=true;NET.side=0;
+  try{
+    const pc=netNewPC();netBindDC(pc.createDataChannel('kotc',{ordered:true}));
+    await pc.setLocalDescription(await pc.createOffer());await gatherDone(pc);
+    NET.code=await encodeDesc(pc.localDescription);netView('host1');
+  }catch(e){console.error(e);netView('error','Non riesco a creare la partita su questo dispositivo.')}
+}
+async function netHostAnswer(){
+  try{const d=await decodeDesc($('#n-in').value);if(d.type!=='answer')throw 0;
+    netView('wait','Collegamento in corso…');await NET.pc.setRemoteDescription(d);netTimeout()}
+  catch(e){toast('Codice non valido: serve il codice di RISPOSTA dell’amico')}
+}
+async function netJoin(){
+  if(!netSupported())return;
+  let d;try{d=await decodeDesc($('#n-in').value);if(d.type!=='offer')throw 0}catch(e){return toast('Codice non valido: incolla il codice che ti ha mandato chi ha creato la partita')}
+  netView('wait');NET.host=false;NET.side=1;
+  try{
+    const pc=netNewPC();pc.ondatachannel=e=>netBindDC(e.channel);
+    await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());await gatherDone(pc);
+    NET.code=await encodeDesc(pc.localDescription);netView('guest2');netTimeout(90000);
+  }catch(e){console.error(e);netView('error','Non riesco a entrare: chiedi all’amico di creare una nuova partita.')}
+}
+function netTimeout(ms=20000){clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Controllate di essere sulla stessa rete Wi-Fi (o usate l’hotspot di uno dei due) e riprovate.')},ms)}
+function netBindDC(dc){
+  NET.dc=dc;
+  dc.onopen=()=>{clearTimeout(NET.toH);NET.on=true;NET.code='';toast('COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
+    APP.mode='versus';APP.vsKind='net';openSelect('versus');netPingLoop()};
+  dc.onclose=()=>netLost();
+  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}netMsg(m)};
+}
+function netSend(o){try{NET.dc&&NET.dc.readyState==='open'&&NET.dc.send(JSON.stringify(o))}catch(e){}}
+function netPingLoop(){clearInterval(NET.pingH);NET.pingH=setInterval(()=>netSend({t:'p',ts:performance.now()}),1500)}
+function netClose(silent){
+  clearInterval(NET.pingH);clearTimeout(NET.toH);
+  const was=NET.on;NET.on=false;NET.live=false;NET.code='';
+  try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}
+  NET.dc=null;NET.pc=null;NET.picks=[null,null];
+  if(NET.prevSpeed!=null){APP.speed=NET.prevSpeed;NET.prevSpeed=null}
+  document.body.classList.remove('net-guest','net');
+  return was;
+}
+function netLost(){
+  if(!NET.dc&&!NET.pc)return;
+  const was=netClose(true);if(!was&&APP.screen!=='net')return;
+  G.paused=false;G.phase='menu';stopMusic();show('net');
+  netView('error','Collegamento perso con l’amico. Potete ricollegarvi creando una nuova partita.');
+}
+
+// ---------- messaggi ----------
+function netMsg(m){
+  if(m.t==='i'){NET.rem.set(nkey(m.m,m.f),m.b);return}
+  if(m.t==='h'){const k=nkey(m.m,m.f),mine=NET.hash.get(k);if(mine!=null&&mine!==m.h)NET.desync=true;NET.hash.set(k,m.h);return}
+  if(m.t==='p'){netSend({t:'q',ts:m.ts});return}
+  if(m.t==='q'){const r=performance.now()-m.ts;NET.ping=NET.ping?NET.ping*.7+r*.3:r;return}
+  if(m.t==='pick'){NET.picks[1-NET.side]={ci:m.ci,alt:m.alt};
+    if(APP.screen==='select'&&!NET.picks[NET.side])toast(`L’AMICO HA SCELTO ${CHARS[m.ci].name}`);netMaybeStart();return}
+  if(m.t==='start'){netBegin(m);return}
+  if(m.t==='rematch'){if(NET.host)netRestart();else{NET.wantRematch=true;toast('L’AMICO VUOLE LA RIVINCITA')}return}
+  if(m.t==='select'){NET.picks[1-NET.side]=null;if(APP.screen!=='select'){toast('L’AMICO HA CAMBIATO LOTTATORE');APP.mode='versus';APP.vsKind='net';openSelect('versus')}return}
+  if(m.t==='pause'){NET.remotePause=!!m.on;return}
+  if(m.t==='bye'){toast('L’AMICO È USCITO');netLost();return}
+}
+// selezione: chiamata da openSelect
+function netSelectOpen(){
+  if(!(APP.mode==='versus'&&APP.vsKind==='net'&&NET.on))return;
+  NET.picks[NET.side]=null;NET.live=false;
+  document.body.classList.add('net');document.body.classList.toggle('net-guest',!NET.host);
+}
+function netPick(ci){
+  NET.picks[NET.side]={ci,alt:APP.alt[0]||false};netSend({t:'pick',ci,alt:APP.alt[0]||false});
+  $('#select-title').textContent=NET.picks[1-NET.side]?'SI PARTE!':'IN ATTESA DELL’AMICO…';
+  netMaybeStart();
+}
+function netMaybeStart(){
+  if(!NET.host||!NET.picks[0]||!NET.picks[1])return;
+  if(APP.screen!=='select')return;
+  netRestart();
+}
+function netRestart(){
+  if(!NET.picks[0]||!NET.picks[1])return;
+  // ritardo dei comandi in base al ping (circa 2 fotogrammi + metà del viaggio andata/ritorno)
+  const delay=Math.max(2,Math.min(8,Math.ceil((NET.ping/2)/16.7)+2));
+  const msg={t:'start',m:NET.m+1,p1:NET.picks[0].ci,p2:NET.picks[1].ci,a1:NET.picks[0].alt,a2:NET.picks[1].alt,arena:APP.arena,speed:APP.speed,delay};
+  netSend(msg);netBegin(msg);
+}
+function netBegin(m){
+  NET.m=m.m;NET.f=0;NET.delay=m.delay||3;NET.sent=NET.delay;NET.stallT=0;NET.desync=false;NET.wantRematch=false;NET.remotePause=false;
+  NET.loc.clear();NET.hash.clear();
+  for(const k of [...NET.rem.keys()])if(Math.floor(k/1e7)<m.m)NET.rem.delete(k);
+  for(let f=0;f<NET.delay;f++){NET.loc.set(nkey(m.m,f),0);NET.rem.set(nkey(m.m,f),0)}
+  APP.mode='versus';APP.vsKind='net';APP.arena=m.arena;APP.alt=[m.a1||false,m.a2||false];
+  if(NET.prevSpeed==null)NET.prevSpeed=APP.speed;APP.speed=m.speed;
+  G.paused=false;G.phase='menu';G.frame=0;NET.live=true;
+  startMatch(m.p1,m.p2);
+  $('#vs-info').textContent=`DUE TELEFONI · ${ARENA_NAMES[G.arena]} · TU SEI ${NET.side?'G2 (DESTRA)':'G1 (SINISTRA)'}`;
+}
+
+// ---------- lockstep ----------
+function netGate(){return NET.on&&NET.live&&!G.paused&&!['menu','over'].includes(G.phase)}
+function netLocalBits(){
+  const r={};for(const k of NET_BITS)r[k]=[MAP1,MAP1_SOLO].some(m=>m[k].some(c=>KEYS[c]||TAPS[c]));
+  const pad=padState(0);if(pad)for(const k of NET_BITS)r[k]=r[k]||!!pad[k];
+  for(const k of NET_BITS)r[k]=r[k]||!!TOUCH[k]||!!TAPS['touch'+k];
+  let b=0;NET_BITS.forEach((k,i)=>{if(r[k])b|=1<<i});return b;
+}
+// true = si può avanzare di un fotogramma
+function netAdvance(){
+  let sampled=false;
+  if(NET.sent<=NET.f+NET.delay){
+    const b=netLocalBits(),f=NET.sent++;NET.loc.set(nkey(NET.m,f),b);netSend({t:'i',m:NET.m,f,b});sampled=true;
+  }
+  if(!NET.rem.has(nkey(NET.m,NET.f))){NET.stallT++;return {go:false,sampled}}
+  NET.stallT=0;return {go:true,sampled};
+}
+function netRaw(side){
+  const b=(side===NET.side?NET.loc:NET.rem).get(nkey(NET.m,NET.f))||0,r={};
+  NET_BITS.forEach((k,i)=>r[k]=!!(b&(1<<i)));return r;
+}
+function netAfterFrame(){
+  const k=nkey(NET.m,NET.f);NET.loc.delete(k);NET.rem.delete(k);
+  if(NET.f%30===0){
+    let h=0;const s=G.fighters.map(f=>`${f.x.toFixed(2)},${f.y.toFixed(2)},${f.hp.toFixed(1)},${f.state},${f.meter|0}`).join('|')+G.timer;
+    for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+    const mine=NET.hash.get(k);if(mine!=null&&mine!==h)NET.desync=true;NET.hash.set(k,h);netSend({t:'h',m:NET.m,f:NET.f,h});
+    if(NET.hash.size>40)NET.hash.delete(NET.hash.keys().next().value);
+  }
+  NET.f++;
+}
+function netOverlay(){
+  if(!NET.on||!NET.live)return;
+  if(G.phase!=='menu')txt('▲ TU',NET.side?W-96:96,122,16,'#7dff9b',NET.side?'right':'left',4);
+  txt(`PING ${Math.round(NET.ping)} ms`,W-12,H-12,13,NET.ping>120?'#ff4d6d':'#9fe8ff','right',3);
+  if(NET.desync)txt('⚠ PARTITA FUORI SINCRONO',W/2,H-40,16,'#ff4d6d','center',4);
+  if(NET.remotePause&&!G.paused)txt('PAUSA DELL’AMICO',W/2,H/2,44,'#ffcf2e','center',6);
+  else if(NET.stallT>30&&netGate())txt('IN ATTESA DELL’AMICO…',W/2,H/2,36,'#fff','center',6);
+}
+// pulsanti della schermata finale
+function netResult(a){
+  if(a==='rematch'){if(NET.host)netRestart();else{netSend({t:'rematch'});toast(NET.wantRematch?'SI PARTE…':'RICHIESTA DI RIVINCITA INVIATA')}return true}
+  if(a==='select'){netSend({t:'select'});openSelect('versus');return true}
+  if(a==='menu'){netSend({t:'bye'});netClose(true);G.phase='menu';stopMusic();show('title');return true}
+  return false;
+}

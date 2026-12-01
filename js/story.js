@@ -1,0 +1,67 @@
+// ============================================================
+//  KING OF THE COURT — Storia
+//  p = parla il giocatore, o = parla l'avversario, n = narratore
+// ============================================================
+const STORY_INTRO_COMMON=[
+  {who:'n',text:'Lungo la costa si gioca il KING OF THE COURT. Chi resta in piedi per ultimo prende il Court.'},
+];
+const P=(t)=>({who:'p',text:t}),O=(t)=>({who:'o',text:t});
+const STORY={
+ fonzie:{rival:'mirko',intro:'Un inverno ad allenarsi sulla sabbia gelata. Quest’anno la corona torna a casa con lui.',
+  rivalLines:[O('Sempre in spiaggia prima di me, eh? Il sole però sta dalla mia parte.'),P('La sabbia ricorda chi ci ha sudato sopra, Mirko.')],
+  bossLines:[O('Ti ho visto crescere su questo Court, ragazzo.'),P('Allora sai che sono pronto.')],
+  ending:['La piazza esplode. Fonzie va alla battigia e ci resta fino al tramonto.','All’alba è di nuovo lì ad allenarsi. Il prossimo anno qualcuno verrà a prendersela.']},
+ pask:{rival:'showbird',intro:'Vent’anni dietro la consolle. Stavolta è la consolle a suonare per lui.',
+  rivalLines:[O('Il DJ? Pensavo fossi la musica di sottofondo.'),P('Io sono la musica. Tu sei solo il balletto.')],
+  bossLines:[O('Qui non si balla.'),P('Qui si suona l’ultimo pezzo della serata. Il mio.')],
+  ending:['Il DJ monta la consolle in mezzo al Court e suona fino all’alba per tutti.','Nessuno ricorda chi ha vinto. Tutti ricordano la festa. Era il piano.']},
+ presidente:{rival:'coach',boss:'re',intro:'Dieci anni sul trono. Ora qualcuno si fa chiamare Re.',
+  rivalLines:[O('Ti ho allenato io, Presidente.'),P('E ti ho superato prima dei vent’anni, Coach.')],
+  bossLines:[O('Un Presidente si elegge. Un Re nasce.'),P('Il Court è di chi resta in piedi.')],
+  ending:['Il Presidente tende la mano al Re e lo rialza davanti a tutti.','Undici anni. Il trono resta dov’è.']},
+ mamba:{rival:'cris',intro:'Arriva, colpisce, sparisce. Quest’anno resta abbastanza per la corona.',
+  rivalLines:[O('L’anno scorso ti ho battuto di mezzo secondo.'),P('Stavolta non avrai nemmeno quello.')],
+  bossLines:[O('La velocità non basta contro chi non si sposta.'),P('Allora girerò intorno finché non cadi.')],
+  ending:['Quando la polvere si posa, Mamba non c’è già più.','Sulla sabbia restano la corona e un cappellino nero.']},
+ ironhand:{rival:'titanico',intro:'Ha lasciato la boxe per un incontro truccato. Qui non ci sono giudici da comprare.',
+  rivalLines:[O('Ho preso mani più grosse delle tue a colazione.'),P('Grosse sì. Veloci, mai.')],
+  bossLines:[O('Qui nessuno trucca niente.'),P('Lo so. Per questo sono venuto.')],
+  ending:['Iron Hand appende i guantoni al palo della rete.','Il giorno dopo apre una palestra. All’ingresso: «Qui si vince così».']},
+ showbird:{rival:'principe',intro:'Un incontro senza pubblico non è un incontro. Qui c’è il pubblico più grande della costa.',
+  rivalLines:[O('Che eccesso di piume. L’eleganza è sottrazione.'),P('L’eleganza è farsi guardare. E tu sei appena sparito.')],
+  bossLines:[O('Il pubblico è venuto per me.'),P('Il pubblico è venuto per lo spettacolo. Cioè io.')],
+  ending:['Showbird si inchina tre volte, come a teatro. Piovono fiori.','Il Court non aveva mai avuto una regina così rumorosa.']},
+ titanico:{rival:'ironhand',intro:'Troppo lento per vincere, dicevano. Basta prenderli una volta.',
+  rivalLines:[O('Ti muovi come una nave in porto.'),P('E tu colpisci come le onde: tanto rumore, nessun danno.')],
+  bossLines:[O('Finalmente uno della mia taglia.'),P('Della tua taglia sì. Della tua età, no.')],
+  ending:['Titanico solleva il Presidente sopra la testa e lo posa piano sulla sabbia.','Nessuno gli dirà più che è troppo lento.']},
+ cris:{rival:'mamba',intro:'Ha battuto tutti in velocità. Gli manca la resistenza.',
+  rivalLines:[O('Sei rumoroso, per essere veloce.'),P('Non mi serve il silenzio. Mi basta essere già passato.')],
+  bossLines:[O('Corri, ragazzo. Il Court è lungo.'),P('Trenta metri. Tre secondi.')],
+  ending:['Cris continua a correre oltre il Court, fino alla battigia.','Ci mette un po’ a capire di aver vinto.']},
+ re:{rival:'principe',intro:'Il Court gli spetta per nascita, dice. Il Presidente non è d’accordo.',
+  rivalLines:[O('Il trono un giorno sarà mio comunque, padre.'),P('Un giorno. Non oggi.')],
+  bossLines:[O('Un Re senza regno. Che tristezza.'),P('Il regno è qui. Me lo riprendo.')],
+  ending:['Il Re siede sul trono come se ci fosse sempre stato.','Il Presidente, da lontano, applaude piano.']},
+ mirko:{rival:'fonzie',intro:'Ogni estate guarda Fonzie prendersi gli applausi. Non quest’anno.',
+  rivalLines:[O('L’abbronzatura non vale come allenamento, Mirko.'),P('Ma il caldo stanca. E tu sei già sudato.')],
+  bossLines:[O('Vediamo se ti tolgo quel sorriso.'),P('Il sorriso resta. È la tua corona che se ne va.')],
+  ending:['Mirko alza la coppa al tramonto, per una foto perfetta.','Da quell’estate il chiosco di famiglia si chiama «Re del Sole».']},
+ principe:{rival:'re',intro:'Cresciuto all’ombra del Re. Ora vuole un’ombra sua.',
+  rivalLines:[O('Figlio mio, mi porti la corona?'),P('Sono venuto a provarla, padre.')],
+  bossLines:[O('Elegante. Troppo, per un posto così.'),P('Il posto si adeguerà.')],
+  ending:['Il Principe vince senza una macchia sui vestiti.','A cena il Re gli passa il pane senza che lo chieda. È il complimento più grande.']},
+ bagheer:{rival:'coach',intro:'Un anno nascosto tra le palme a studiare tutti. Ora sa dove colpire.',
+  rivalLines:[O('Pensi che basti prendere appunti?'),P('Basta a sapere che abbassi la guardia al terzo colpo.')],
+  bossLines:[O('Mi hai osservato abbastanza?'),P('Dieci anni. Credo di sì.')],
+  ending:['Il Bagheer prende la corona e sparisce nella pineta.','Da allora tutti si guardano alle spalle prima di salire sul Court.']},
+ coach:{rival:'bagheer',intro:'Ha allenato metà della costa. Ora torna in mezzo al campo.',
+  rivalLines:[O('Il vecchio torna in campo.'),P('E tu hai preso gli appunti sbagliati.')],
+  bossLines:[O('Coach. Non dovevi tornare.'),P('Ti manca ancora una lezione. Te la do adesso.')],
+  ending:['«Bravo. Ma la guardia è ancora bassa quando sei stanco.»','Poi fischia: allenamento domani alle sei. Per tutti.']},
+};
+const SECRET_LINES=[
+  {who:'n',text:'Le luci della piazza si spengono. Dall’ombra della statua esce una figura senza ombra.'},
+  {who:'o',text:'Nessun round perso. Allora sei degno di conoscermi.'},
+];
+const SECRET_ENDING=['L’Ombra si dissolve nella brezza. IL COURT È TUO. PER DAVVERO.'];

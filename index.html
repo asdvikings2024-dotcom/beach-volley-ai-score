@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07090f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KOTC">
+<title>King of the Court — Street Edition</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+@font-face{font-family:'KOTC';src:url(assets/ui/street-heavy.otf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05070c;color:#fff;font-family:'KOTC',Impact,'Arial Black',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:#05070c;image-rendering:auto}
+button{font-family:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;z-index:5}
+.screen.active{display:flex}
+/* --- caricamento --- */
+#loading{align-items:center;justify-content:flex-end;flex-direction:column;gap:18px;padding-bottom:6vh;background:#05070c;overflow:hidden;cursor:pointer}
+#ld-cover{position:absolute;inset:0;background:url(assets/ui/cover.webp) center top/cover no-repeat;animation:ldZoom 16s ease-in-out infinite alternate;transform-origin:50% 35%}
+@keyframes ldZoom{from{transform:scale(1)}to{transform:scale(1.09) translateY(1.5%)}}
+#ld-sweep{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.28) 50%,transparent 58%);animation:ldSweep 4.5s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+@keyframes ldSweep{0%{transform:translateX(-70%)}55%,100%{transform:translateX(70%)}}
+#loading::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.6));animation:ldPulse 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes ldPulse{50%{opacity:.6}}
+#ld-sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#ld-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#loading.go #ld-flash{animation:ldFlash .55s ease-out forwards}
+#loading.go #ld-cover{animation:none;transform:scale(1.25);transition:transform .55s ease-in}
+@keyframes ldFlash{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+#press-start{position:relative;z-index:2;display:none;font:900 clamp(22px,4vw,44px)/1 'KOTC',Impact,sans-serif;letter-spacing:.12em;color:#ffcf2e;transform:skewX(-8deg);
+  text-shadow:0 0 18px rgba(255,120,0,.9),3px 3px 0 #000,-2px -2px 0 #c8102e;animation:ldBlink 1.2s ease-in-out infinite,ldBob 2.2s ease-in-out infinite;
+  padding:14px 18vw;background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 25%,rgba(0,0,0,.82) 75%,transparent)}
+#loading.ready #press-start{display:block}#loading.ready .bar{display:none}
+@keyframes ldBlink{50%{opacity:.55}}@keyframes ldBob{50%{translate:0 -6px}}
+#loading .bar{position:relative;z-index:2}
+#loading .bar{width:min(420px,70vw);height:10px;background:#1a2030;border:2px solid #fff}
+#load-bar{height:100%;width:0;background:linear-gradient(90deg,#ffcf2e,#ff3355)}
+/* --- titolo --- */
+#title{background:radial-gradient(ellipse at 30% 40%,rgba(255,60,60,.35),transparent 60%),linear-gradient(rgba(5,7,12,.55),rgba(5,7,12,.92)),url(assets/arenas/marconi.webp) center/cover;align-items:center;justify-content:center}
+.title-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:5vw;align-items:center;width:min(1100px,92vw)}
+.logo{font-size:clamp(46px,8.5vw,120px);line-height:.86;letter-spacing:-.02em;transform:skewX(-8deg);text-shadow:0 0 0 #000,6px 6px 0 #c8102e,10px 10px 0 #000}
+.logo span{display:block;color:#ffcf2e}
+.tag-line{font-family:system-ui,sans-serif;font-weight:700;letter-spacing:.3em;font-size:12px;color:#ffcf2e;margin-top:22px}
+.menu{display:flex;flex-direction:column;gap:12px}
+.menu button,.btn{background:rgba(10,14,24,.85);color:#fff;border:2px solid rgba(255,255,255,.25);border-left:6px solid #ffcf2e;padding:16px 22px;font-size:clamp(20px,2.4vw,30px);text-align:left;transform:skewX(-8deg);transition:.12s}
+.menu button small{display:block;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.12em;color:#aab3c5;font-weight:600;margin-top:2px}
+.menu button:hover,.menu button:focus{background:#ffcf2e;color:#000;outline:none}
+.menu button:hover small,.menu button:focus small{color:#000}
+.diff{display:flex;gap:6px;margin-top:6px}
+.diff button{flex:1;font-size:15px;padding:10px 6px;text-align:center;border-left-width:2px}
+.diff button.sel{background:#ff3355;border-color:#ff3355}
+.diff.speed button.sel{background:#1d7cff;border-color:#1d7cff}
+.diff.speed::before{content:'VELOCITÀ';font-family:system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:#aab3c5;align-self:center;margin-right:6px;transform:skewX(8deg)}
+.small-row{display:flex;gap:8px}
+.small-row button{font-size:14px;padding:8px 12px;background:rgba(10,14,24,.85);color:#cfd6e6;border:1px solid #3a4460}
+#title-fig{position:absolute;left:2vw;bottom:0;width:min(46vw,640px);height:92vh;pointer-events:none;z-index:0}
+.title-wrap{position:relative;z-index:1}
+.title-wrap>div:first-child{align-self:end;margin-bottom:6vh}
+.logo{text-shadow:0 0 0 #000,6px 6px 0 #c8102e,10px 10px 0 #000,0 0 40px rgba(0,0,0,.8)}
+.menu button:not(.diff button):not(.small-row button){animation:slidein .45s ease-out both}
+.menu button:nth-child(2){animation-delay:.06s}.menu button:nth-child(3){animation-delay:.12s}.menu button:nth-child(4){animation-delay:.18s}.menu button:nth-child(5){animation-delay:.24s}
+@keyframes slidein{from{opacity:0;transform:translateX(40px) skewX(-8deg)}}
+#sel-fig{position:absolute;bottom:0;width:min(34vw,470px);height:78vh;pointer-events:none;z-index:0}
+#select>*:not(#sel-fig){position:relative;z-index:1}
+@media (max-width:1100px){#sel-fig{opacity:.35}}
+@media (max-height:500px){#sel-fig{display:none}#title-fig{width:40vw;opacity:.9}}
+body.demo #keyhelp,body.demo #touch{display:none!important}
+/* --- selezione --- */
+#select{background:linear-gradient(rgba(5,7,12,.7),rgba(5,7,12,.95)),url(assets/arenas/moon.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}
+#select h2{margin:0;font-size:clamp(26px,4vw,46px);transform:skewX(-8deg);text-shadow:4px 4px 0 #c8102e}
+#roster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:min(820px,94vw)}
+.card{position:relative;background:#0c111d;border:3px solid #283149;padding:0;color:#fff;overflow:hidden;transition:.1s;text-align:center}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;filter:saturate(.7) brightness(.7)}
+.card b{display:block;font-size:clamp(11px,1.3vw,16px);padding:4px 2px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.cur{border-color:var(--c);transform:translateY(-4px);box-shadow:0 0 0 2px #000,0 0 22px var(--c)}
+.card.cur img{filter:none}
+.card.cur2{border-color:#7fd8ff;transform:translateY(-4px);box-shadow:0 0 0 2px #000,0 0 22px #7fd8ff}.card.cur2 img{filter:none}.card.cur2 .tag{background:#7fd8ff}.card.cur.cur2{border-image:linear-gradient(90deg,#7dff9b 50%,#7fd8ff 50%) 1}
+#net{overflow:auto;justify-content:center;align-items:safe center;padding:10px 0;background:rgba(5,7,12,.92)}#net .panel{margin:auto}
+@media (max-height:500px){#net-body textarea{height:52px!important}#net h2{font-size:22px;margin:0}.net-p{font-size:13px}#net-body button{padding:8px 16px;font-size:18px}}
+#net-body textarea{width:100%;height:84px;background:#05080f;color:#9fe8ff;border:2px solid #3a4460;font:12px/1.3 ui-monospace,monospace;padding:8px;resize:none;word-break:break-all}
+.net-p{font-family:system-ui,sans-serif;font-size:15px;line-height:1.45;color:#dfe5f1;margin:4px 0}.net-err{color:#ff8a9b}.net-wait{color:#7dff9b;animation:blink 1.2s infinite}
+.net-row{display:flex;gap:10px}.net-row button{flex:1;text-align:center}
+@keyframes blink{50%{opacity:.4}}
+body.net-guest #arenas{display:none}body.net #p-restart{display:none}
+.tm-row{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:.08em}.tm-row button{flex:0 0 70px;text-align:center}.tm-row button.sel{background:#c8102e}
+#tm-slots{display:grid;gap:6px;max-height:52vh;overflow:auto}
+.tm-slot{display:flex;gap:8px;align-items:center;border-left:5px solid var(--c);background:rgba(10,14,24,.8);padding:5px 8px}
+.tm-n{font-weight:900;width:22px;color:#ffcf2e}.tm-slot input,.tm-slot select{flex:1;min-width:0;background:#05080f;color:#fff;border:2px solid #3a4460;padding:6px 8px;font:700 15px system-ui,sans-serif}
+.tm-slot .tm-h{flex:0 0 96px;padding:6px 8px!important;font-size:15px!important;text-align:center}.tm-slot .tm-h,.tm-row button{animation:none!important}.tm-slot .tm-h{background:#2a3350!important;color:#fff!important;border:2px solid #6a7590!important;transform:none!important;min-height:0!important;clip-path:none!important}.tm-slot .tm-h.on{background:#1d7cff!important;border-color:#9fd0ff!important}
+#tourney,#tourney-setup{overflow:auto;background:rgba(5,7,12,.96)}.tb-panel{max-width:1180px;width:98vw}
+#tb-bracket{display:flex;gap:14px;justify-content:center;align-items:stretch;margin:6px 0 10px}
+.tb-col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:0;flex:1}.tb-col h3{margin:0 0 4px;text-align:center;font-size:15px;color:#ffcf2e;letter-spacing:.1em}
+.tb-m{border:2px solid #2a3350;background:rgba(8,12,22,.85)}.tb-m.next{border-color:#ffcf2e;box-shadow:0 0 18px rgba(255,207,46,.5)}
+.tb-p{display:flex;align-items:center;gap:8px;padding:4px 6px;border-left:4px solid var(--c,#333)}.tb-p+.tb-p{border-top:1px solid #222a40}
+.tb-p img{width:34px;height:34px;object-fit:cover}.tb-p span{display:flex;flex-direction:column;min-width:0}.tb-p b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-p i{font-size:11px;color:#9aa6c0;font-style:normal}
+.tb-p.win{background:rgba(255,207,46,.16)}.tb-p.win b{color:#ffcf2e}.tb-p.lose{opacity:.4}.tb-p.empty{color:#556;justify-content:center;min-height:42px}
+.tb-col.champ .tb-p{border:3px solid #ffcf2e;transform:scale(1.08)}
+#tb-next{text-align:center;font:600 16px system-ui,sans-serif;margin:4px 0 10px}
+.confetto{position:fixed;top:-20px;width:10px;height:16px;z-index:9;animation:fall linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#medals{overflow:auto;background:rgba(5,7,12,.96)}
+.md-prog{display:flex;align-items:center;gap:12px;font-size:22px}.md-prog div{flex:1;height:12px;background:#1a2030;border:2px solid #fff}.md-prog i{display:block;height:100%;background:linear-gradient(90deg,#ffcf2e,#ff7a1a)}
+.md-rew{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font:600 13px system-ui,sans-serif}.md-rew span{padding:5px 9px;background:#141a2a;border:1px solid #2a3350;color:#8a93a8}.md-rew span.on{color:#ffcf2e;border-color:#ffcf2e}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.md{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:8px;padding:8px;background:#0c1120;border:2px solid #222a40;opacity:.55}
+.md.on{opacity:1;border-color:#ffcf2e;background:linear-gradient(135deg,rgba(255,207,46,.14),#0c1120)}
+.md .mi{grid-row:1/3;font-size:32px;align-self:center;text-align:center}.md b{font-size:15px}.md i{font:500 12px system-ui,sans-serif;font-style:normal;color:#aab4c8}
+#medal-pop{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);z-index:60;display:flex;gap:12px;align-items:center;padding:10px 18px;background:linear-gradient(135deg,#2a1d00,#0c1120);border:3px solid #ffcf2e;box-shadow:0 0 30px rgba(255,207,46,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+#medal-pop.on{transform:translate(-50%,0)}#medal-pop .mi{font-size:38px}#medal-pop b{display:block;color:#ffcf2e;font-size:18px;letter-spacing:.05em}#medal-pop i{font:600 13px system-ui,sans-serif;font-style:normal;color:#dfe5f1}
+#crown-tag{margin-top:6px;color:#ffcf2e;font-weight:900;letter-spacing:.15em;text-shadow:0 0 12px rgba(255,180,0,.8)}
+#pause{overflow:auto}#pause .panel{margin:auto}
+#account,#leader{overflow:auto;background:rgba(5,7,12,.96)}
+.acc-mail{display:flex;flex-direction:column;gap:8px}.acc-mail input,.acc-mail select{background:#05080f;color:#fff;border:2px solid #3a4460;padding:10px 12px;font:600 16px system-ui,sans-serif}
+.acc-link{background:none!important;border:none!important;color:#9fd0ff!important;font:600 13px system-ui,sans-serif!important;padding:4px!important;text-align:center!important;animation:none!important}
+.net-row button{font-size:clamp(16px,2vw,22px)!important}#lb-tabs button.sel{background:#ffcf2e;color:#000}
+.lb{list-style:none;padding:0;margin:8px 0;max-height:56vh;overflow:auto}.lb li{display:grid;grid-template-columns:36px 40px 1fr auto;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px solid #1e2438;font:700 16px system-ui,sans-serif}
+.lb li b{color:#ffcf2e;font-size:18px}.lb li img{width:36px;height:36px;object-fit:cover}.lb li i{font-style:normal;color:#ffcf2e}.lb li.me{background:rgba(29,124,255,.25)}
+.lb li:nth-child(1) b{color:#ffd700}.lb li:nth-child(2) b{color:#d8d8d8}.lb li:nth-child(3) b{color:#cd7f32}
+body.online #b-leader{display:inline-block!important}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:50;background:#ffcf2e;color:#000;font-weight:900;padding:8px 16px;transition:.25s;pointer-events:none;letter-spacing:.06em}#toast.on{transform:translate(-50%,0)}
+.tag{position:absolute;top:4px;left:4px;background:#ffcf2e;color:#000;font-size:14px;padding:0 6px}
+.tag:empty{display:none}
+#dossier{display:flex;gap:18px;align-items:center;width:min(820px,94vw);background:rgba(8,11,19,.85);border:2px solid var(--c);padding:12px 16px}
+#dossier>img{width:120px;height:120px;object-fit:cover;border:3px solid var(--c)}
+#dossier>div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;align-items:center}
+#dossier h3{margin:0;font-size:32px;grid-column:1}
+#dossier small{grid-column:1;font-family:system-ui,sans-serif;font-size:12px;color:#aab3c5;font-weight:600}
+#dossier .stat{grid-column:1}
+#dossier ul{grid-column:2;grid-row:1/6;margin:0;padding:0;list-style:none;font-size:16px;line-height:1.5}
+#dossier li::before{content:'▸ ';color:var(--c)}
+.stat{display:flex;align-items:center;gap:6px;font-family:system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;color:#cfd6e6;margin-top:3px}
+.stat span{width:76px}
+.stat i{flex:1;max-width:180px;height:6px;background:linear-gradient(90deg,var(--c) calc(var(--v)*20%),#222a3c 0)}
+#arenas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.arena{width:118px;padding:0;border:3px solid #283149;background:#000;color:#fff;position:relative}
+.arena img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;opacity:.75}
+.arena span{position:absolute;bottom:4px;left:6px;font-size:13px;text-shadow:2px 2px 0 #000}
+.arena.sel{border-color:#ffcf2e}.arena.sel img{opacity:1}
+.hint{font-family:system-ui,sans-serif;font-size:12px;color:#8c96ab;letter-spacing:.08em}
+/* --- VS --- */
+/* --- storia --- */
+#story{background:#05070c center/cover;align-items:flex-end;justify-content:center;cursor:pointer}
+#st-l,#st-r{position:absolute;bottom:22vh;height:min(58vh,60vw);aspect-ratio:1;object-fit:cover;border:4px solid #fff;transition:.25s;box-shadow:0 10px 40px #000}
+#st-l{left:6vw}#st-r{right:6vw;transform:scaleX(-1)}
+#st-l,#st-r{filter:var(--pf,brightness(1))}
+#st-l.dim,#st-r.dim{filter:var(--pf,brightness(1)) brightness(.35) grayscale(.6);transform:scale(.94)}#st-r.dim{transform:scaleX(-1) scale(.94)}
+#st-box{position:relative;z-index:2;width:min(980px,94vw);margin-bottom:4vh;background:rgba(8,11,19,.94);border:3px solid #fff;padding:20px 24px 26px;min-height:120px}
+#st-box.narr{border-color:#ffcf2e;text-align:center;font-style:italic}
+#st-name{position:absolute;top:-20px;left:18px;padding:2px 14px;color:#000;font-size:22px;transform:skewX(-8deg)}
+#st-text{margin:0;font-family:system-ui,sans-serif;font-weight:600;font-size:clamp(16px,2.1vw,22px);line-height:1.45;min-height:2.9em}
+#st-box .hint{position:absolute;right:14px;bottom:6px;font-size:11px}
+#st-skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff;padding:6px 12px;font-size:14px}
+/* --- punteggio e record --- */
+#res-tally{min-width:min(420px,84vw);margin:6px auto 4px}
+.tl{display:flex;justify-content:space-between;gap:20px;font-size:18px;padding:3px 4px;opacity:0;transform:translateX(-12px);transition:.2s;border-bottom:1px solid #222a3c}
+.tl.on{opacity:1;transform:none}.tl b{font-weight:400;color:#ffcf2e}
+.tl.tot{font-size:24px;border-bottom:2px solid #ffcf2e;margin-top:4px}.tl.rec span{color:#7dff9b}.tl.unl span{color:#9fe8ff;font-size:15px}
+#pal-btn{grid-column:1;margin-top:6px;justify-self:start;background:#1c2233;color:#fff;border:2px solid var(--c);padding:4px 10px;font-size:14px;transform:skewX(-8deg)}
+#pal-btn.locked{opacity:.6;border-color:#3a4460;font-size:12px}
+#dossier .best{grid-column:1;color:#ffcf2e;margin-top:4px}
+.rec-top ol{margin:0 0 6px;padding-left:0;list-style:none;font-size:18px;line-height:1.6}.rec-top li span{color:#ffcf2e;margin-left:8px}.rec-top li i{font-size:12px;color:#8c96ab}
+.rec-top p{font-family:system-ui,sans-serif;font-size:13px;color:#aab3c5}.rec-top h3{margin:0 0 4px}
+table.rec td{vertical-align:middle}table.rec img{width:30px;height:30px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid #3a4460}
+table.rec td.n{color:#ffcf2e;text-align:right;font-family:'KOTC',Impact,sans-serif;font-size:16px}table.rec th{text-align:left;font-size:11px;color:#8c96ab;padding:4px 8px}
+#train-menu,#vs-menu{background:rgba(0,0,0,.6)}#records{background:rgba(5,7,12,.92)}
+@media (max-height:500px){#st-l,#st-r{bottom:30vh;height:50vh}#st-box{padding:14px 18px 20px;min-height:90px}#st-text{font-size:15px}}
+#vs{background:#000 url(assets/ui/vs.webp) center/cover no-repeat;align-items:center;justify-content:center;overflow:hidden}
+#vs .side{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh}
+#vs .l{left:0;background:linear-gradient(110deg,rgba(29,124,255,.28) 0 60%,transparent 60%);animation:inL .45s ease-out}
+#vs .r{right:0;background:linear-gradient(110deg,transparent 40%,rgba(255,59,31,.28) 40%);animation:inR .45s ease-out}
+#vs{--s:min(60vh,40vw)}
+#vs img{position:absolute;top:8vh;width:var(--s);height:var(--s);object-fit:cover;object-position:50% 20%;border:4px solid #fff}
+#vs .l img{left:calc(50% - var(--s) / 2)}#vs .r img{right:calc(50% - var(--s) / 2);transform:scaleX(-1)}
+@media (max-aspect-ratio:1/1){#vs{--s:min(36vh,44vw)}#vs img{top:10vh}}
+body.tag #vs .name{font-size:clamp(18px,2.8vw,36px)!important}
+#vs .name{font-size:clamp(28px,5vw,64px);text-shadow:4px 4px 0 #000;z-index:2;text-align:center;max-width:44vw}
+#vs q{display:block;quotes:none;font-family:system-ui,sans-serif;font-weight:800;font-style:italic;font-size:clamp(13px,1.6vw,20px);margin-top:6px;text-shadow:2px 2px 0 #000;animation:pop .4s .7s both}
+#vs .big{position:relative;z-index:3;font-size:clamp(80px,16vw,200px);color:#ffcf2e;text-shadow:8px 8px 0 #c8102e,14px 14px 0 #000;transform:skewX(-10deg);animation:pop .5s .2s both}
+#vs-info{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font-size:20px;letter-spacing:.1em;z-index:3}
+@keyframes inL{from{transform:translateX(-100%)}}@keyframes inR{from{transform:translateX(100%)}}@keyframes pop{from{transform:scale(3) skewX(-10deg);opacity:0}}
+/* --- pausa, risultati, aiuto --- */
+.panel{margin:auto;background:rgba(8,11,19,.94);border:2px solid #3a4460;padding:28px;min-width:min(420px,90vw);max-height:92vh;overflow:auto}
+.panel h2{margin:0 0 16px;font-size:40px;transform:skewX(-8deg)}
+#pause,#result,#moves,#help{background:rgba(0,0,0,.6)}
+#result .panel{text-align:center}
+#res-img{width:180px;height:180px;object-fit:cover;border:4px solid #ffcf2e}
+#res-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#res-btns button.primary,.menu button.primary{border-left-color:#ff3355}
+table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:13px}
+td{padding:6px 8px;border-bottom:1px solid #222a3c;vertical-align:top}
+td:first-child{font-weight:800;color:#fff}
+td.k{color:#ffcf2e;font-weight:800;white-space:nowrap}
+td:last-child{color:#9aa4b8}
+.panel h3{margin:18px 0 6px;font-size:26px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-family:system-ui,sans-serif;font-size:13px;margin-bottom:10px}
+.keys div{background:#0f1524;padding:10px 12px;border:1px solid #283149}
+.keys b{font-family:'KOTC',Impact,sans-serif;font-size:18px;font-weight:400;display:block;margin-bottom:4px;color:#ffcf2e}
+kbd{background:#222a3c;border:1px solid #3a4460;padding:1px 6px;border-radius:3px;font-size:12px}
+/* --- legenda tasti (computer) --- */
+#keyhelp{display:none;position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;background:rgba(5,8,16,.78);border:1px solid #3a4460;padding:6px 12px;font-family:system-ui,sans-serif;font-size:12px;color:#e9eef7;text-align:center;line-height:1.7;pointer-events:none;max-width:96vw}
+#keyhelp span{color:#ffcf2e}
+#keyhelp .tline{display:none;color:#ffcf2e}body.tag #keyhelp .tline{display:inline}
+#keyhelp .rline{display:none;color:#7dff9b}body.rumble #keyhelp .rline{display:inline}
+#keyhelp .p2line{display:none;color:#e9eef7}body.two #keyhelp .p2line{display:inline}
+body.in-fight:not(.touch):not(.nohelp) #keyhelp{display:block}
+/* --- comandi touch --- */
+#g-pause{display:none;position:fixed;z-index:5;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:44px;height:30px;padding:0;background:rgba(5,8,16,.75);color:#fff;border:2px solid rgba(255,255,255,.7);font:900 16px system-ui,sans-serif;cursor:pointer}
+#g-pause:hover{background:#ffcf2e;color:#000}
+body.in-fight #g-pause{display:block}body.demo #g-pause,body.in-fight.touch #g-pause{display:none!important}
+#touch{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
+body.in-fight.touch #touch{display:block}
+#t-zone{position:absolute;left:0;top:18%;bottom:0;width:46%;pointer-events:auto;touch-action:none}
+#t-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));--s:clamp(130px,26vmin,230px);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:none}
+#t-knob{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.4);border:2px solid #fff}
+#t-btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));--b:clamp(56px,11.5vmin,96px);display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b));gap:clamp(8px,1.6vmin,16px);pointer-events:auto;touch-action:none}
+#t-dummy{display:none;position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#9fe8ff;border:1px solid #9fe8ff;font-size:13px;padding:6px 10px}
+body.training #t-dummy{display:block}
+#t-btns button{border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-size:clamp(14px,2.4vmin,22px);background:rgba(20,24,36,.4);padding:0}
+#t-btns button.on{background:rgba(255,207,46,.85);color:#000}
+#t-btns [data-btn=LP],#t-btns [data-btn=HP]{border-color:#7fd8ff}
+#t-btns [data-btn=LK],#t-btns [data-btn=HK]{border-color:#ff8a5b}
+#t-btns [data-btn=SP]{border-color:#b18cff}
+#t-btns .t-tag{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);width:var(--b);height:calc(var(--b) * .8);border-color:#ffcf2e!important;font-size:12px}#t-btns .t-tag{bottom:calc(var(--b) * 1.05)}#t-btns .t-as{bottom:calc(var(--b) * 2)}body.tag #t-btns .t-tag{display:block}
+#t-jump{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);bottom:0;width:var(--b);height:var(--b);border-color:#7dff9b!important}body.rumble #t-jump{display:block}
+#t-btns [data-btn=SU]{border-color:#ffcf2e;background:rgba(200,16,46,.6)}
+#t-pause{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.6);font-size:13px;padding:6px 10px}
+@media (max-width:760px){
+  #roster{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .title-wrap{grid-template-columns:1fr;gap:20px}
+  #dossier>div{grid-template-columns:1fr}#dossier ul{display:none}
+  #arenas .arena{width:80px}.arena span{font-size:9px}
+}
+@media (max-height:500px){
+  #roster{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.card b{display:none}
+  #select{gap:6px;padding:8px}#select h2{font-size:22px;text-shadow:2px 2px 0 #c8102e}
+  #dossier{padding:6px 10px}#dossier>img{width:70px;height:70px}#dossier h3{font-size:22px}#dossier ul{font-size:12px}
+  #arenas .arena{width:74px}.arena span{font-size:8px}.hint{display:none}
+  #title{overflow:auto;align-items:flex-start;padding:10px 0}
+  .title-wrap{gap:20px;align-items:center;min-height:calc(100vh - 20px)}
+  .menu{gap:6px}.menu button{padding:6px 14px;font-size:18px}.menu button small{display:none}
+  .diff{margin-top:2px}.diff button{padding:6px 4px;font-size:13px}.small-row{flex-wrap:wrap}.small-row button{padding:5px 8px;font-size:12px}
+  .logo{font-size:clamp(40px,8vw,80px)}
+}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Arena di combattimento"></canvas>
+
+<section id="loading" class="screen active"><div id="ld-cover"></div><div id="ld-sweep"></div><canvas id="ld-sparks"></canvas><div id="ld-flash"></div><div id="press-start">PREMI START</div><div class="bar"><div id="load-bar"></div></div></section>
+
+<section id="title" class="screen">
+  <canvas id="title-fig" aria-hidden="true"></canvas>
+  <div class="title-wrap">
+    <div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line">STREET EDITION · 1 VS 1 ARCADE</div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div></div>
+    <div class="menu">
+      <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
+      <button id="b-versus">VERSUS · SFIDE<small>2 giocatori, contro la CPU, sopravvivenza.</small></button>
+      <button id="b-rumble">ROYAL RUMBLE · RING<small>8 lottatori, 4 sul ring: butta tutti fuori dalle corde.</small></button>
+      <button id="b-training">ALLENAMENTO<small>Libero, tutorial guidato e prove combo.</small></button>
+      <button id="b-help">COMANDI E MOSSE<small>Tastiera, joypad, touch e lista mosse.</small></button>
+      <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button></div>
+      <div class="diff speed"><button data-speed="0.75">LENTA</button><button data-speed="0.85">CLASSICA</button><button data-speed="1">TURBO</button></div>
+      <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="touch-toggle">TASTI A SCHERMO</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="select" class="screen">
+  <canvas id="sel-fig" aria-hidden="true"></canvas>
+  <h2 id="select-title">SCEGLI</h2>
+  <div id="roster"></div>
+  <div id="dossier"></div>
+  <div id="arenas"></div>
+  <div class="hint">frecce per scegliere · INVIO o PUGNO per confermare · ESC per tornare · su telefono tocca due volte</div>
+</section>
+
+<section id="vs" class="screen">
+  <div class="side l"><img id="vs-l" alt=""><div class="name"><span id="vs-ln"></span><q id="vs-lq"></q></div></div>
+  <div class="side r"><img id="vs-r" alt=""><div class="name"><span id="vs-rn"></span><q id="vs-rq"></q></div></div>
+  <div class="big">VS</div><div id="vs-info"></div>
+</section>
+
+<section id="vs-menu" class="screen"><div class="panel menu"><h2>VERSUS · SFIDE</h2>
+  <button data-vs="cpu" class="primary">CONTRO LA CPU<small>Scegli tu lottatore, avversario e arena. Giochi con tutti i tasti.</small></button>
+  <button data-vs="two">2 GIOCATORI<small>Stessa tastiera (W A S D contro frecce) o con i joypad.</small></button>
+  <button data-vs="tagcpu">TAG TEAM 2 CONTRO 2<small>Scegli due lottatori: cambiali durante l’incontro e chiama il compagno in aiuto.</small></button>
+  <button data-vs="tag2">TAG TEAM · 2 GIOCATORI<small>Due squadre da due, ognuno col suo joypad o metà tastiera.</small></button>
+  <button data-vs="tourney">TORNEO<small>Da 4 a 8 giocatori, umani o CPU, con il tabellone a eliminazione.</small></button>
+  <button data-vs="net">TRA DUE TELEFONI<small>Ognuno sul suo telefono o tablet, collegati tra loro. Stesso Wi-Fi o hotspot.</small></button>
+  <button data-vs="survival">SOPRAVVIVENZA<small>Una sola barra di vita: quanti avversari riesci a battere?</small></button>
+  <button class="back">INDIETRO</button><div id="pad-info" class="hint" style="text-align:center;margin-top:6px"></div></div></section>
+
+<section id="train-menu" class="screen"><div class="panel menu"><h2>ALLENAMENTO</h2>
+  <button data-train="tutorial" class="primary">TUTORIAL<small>10 passi: movimento, parata, combo, speciali, prese, super.</small></button>
+  <button data-train="trials">PROVE COMBO<small>5 combo da imparare per ogni lottatore.</small></button>
+  <button data-train="free">LIBERO<small>Manichino, barra infinita, dati dei frame.</small></button>
+  <button class="back">INDIETRO</button></div></section>
+
+<section id="story" class="screen">
+  <img id="st-l" alt=""><img id="st-r" alt="">
+  <div id="st-box"><div id="st-name"></div><p id="st-text"></p><span class="hint">▶ tocca o premi INVIO</span></div>
+  <button id="st-skip">SALTA ▸▸</button>
+</section>
+
+<section id="records" class="screen"><div class="panel" style="max-width:860px;width:94vw"><h2>RECORD</h2><div id="rec-body"></div>
+  <div class="menu" style="margin-top:14px"><button class="back">INDIETRO</button></div></div></section>
+
+<section id="net" class="screen"><div class="panel menu" style="max-width:620px;width:94vw"><h2>TRA DUE TELEFONI</h2><div id="net-body" class="menu"></div></div></section>
+<section id="account" class="screen"><div class="panel menu" style="max-width:520px;width:94vw"><h2>IL TUO PROFILO</h2><div id="acc-body" class="menu"></div><button class="back">INDIETRO</button></div></section>
+<section id="leader" class="screen"><div class="panel menu" style="max-width:720px;width:96vw"><h2>CLASSIFICHE</h2><div id="lb-tabs" class="small-row"></div><div id="lb-body"></div><button class="back">INDIETRO</button></div></section>
+<section id="medals" class="screen"><div class="panel menu" style="max-width:980px;width:96vw"><h2>MEDAGLIE</h2><div id="md-body"></div><div class="net-row" style="margin-top:10px"><button class="back primary">INDIETRO</button></div></div></section>
+<section id="rumble-menu" class="screen"><div class="panel menu" style="max-width:560px;width:94vw"><h2>ROYAL RUMBLE</h2>
+  <button data-rp="1" class="primary">DA SOLO<small>Tu contro 7 lottatori della CPU.</small></button>
+  <button data-rp="2">2 GIOCATORI<small>Tu e un amico sul ring, più la CPU.</small></button>
+  <button data-rp="3">3 GIOCATORI<small>Serve almeno 1 joypad.</small></button>
+  <button data-rp="4">4 GIOCATORI<small>Servono almeno 2 joypad.</small></button>
+  <button class="back">INDIETRO</button><div id="rp-info" class="hint" style="text-align:center;margin-top:6px"></div></div></section>
+<section id="tourney-setup" class="screen"><div class="panel menu" style="max-width:760px;width:96vw"><h2>TORNEO</h2>
+  <div class="tm-row"><span>PARTECIPANTI</span><button data-tsize="4">4</button><button data-tsize="8">8</button></div>
+  <div id="tm-slots"></div>
+  <p class="net-p" style="font-size:13px">Tocca UMANO / CPU per scegliere chi gioca. Le partite tra due umani si giocano sullo stesso dispositivo: G1 a sinistra, G2 a destra.</p>
+  <div class="net-row"><button id="tm-go" class="primary">INIZIA IL TORNEO</button><button id="tm-back">INDIETRO</button></div></div></section>
+<section id="tourney" class="screen"><div class="panel menu tb-panel"><h2>TABELLONE</h2><div id="tb-bracket"></div><div id="tb-next"></div>
+  <div class="net-row"><button id="tb-play" class="primary">GIOCA</button><button id="tb-sim">SIMULA</button><button id="tb-quit">ESCI</button></div></div></section>
+<section id="pause" class="screen"><div class="panel menu"><h2>PAUSA</h2><p class="net-p" style="font-size:13px;margin:-4px 0 8px">Tasto P o ESC · START sul joypad</p>
+  <button id="p-resume" class="primary">RIPRENDI</button><button id="p-menu">⟵ ESCI AL MENU</button><button id="p-restart">RICOMINCIA</button><button id="p-moves">LISTA MOSSE</button><div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="touch-toggle">TASTI A SCHERMO</button></div></div></section>
+
+<section id="moves" class="screen"><div class="panel"><div id="movelist"></div><div class="menu" style="margin-top:16px"><button id="m-back">INDIETRO</button></div></div></section>
+
+<section id="result" class="screen"><div class="panel"><img id="res-img" alt=""><h2 id="res-title"></h2><div id="res-tally"></div><p id="res-quote" style="font-family:system-ui,sans-serif;font-style:italic;font-weight:700;margin:0 0 8px;color:#cfd6e6"></p><div id="res-sub" class="hint" style="font-size:15px"></div><div id="res-btns" class="menu"></div></div></section>
+
+<section id="help" class="screen"><div class="panel" style="max-width:900px">
+  <h2>COMANDI</h2>
+  <div class="keys">
+    <div><b>GIOCATORE 1 · TASTIERA</b><kbd>W A S D</kbd> movimento<br><kbd>U</kbd> pugno leggero · <kbd>I</kbd> pugno forte<br><kbd>J</kbd> calcio leggero · <kbd>K</kbd> calcio forte<br><kbd>O</kbd> speciale rapida (SP) · <kbd>L</kbd> SUPER<br>In 1 giocatore vanno anche <kbd>frecce</kbd> + <kbd>Z X C V</kbd>, <kbd>B</kbd>, <kbd>N</kbd></div>
+    <div><b>GIOCATORE 2 · TASTIERA</b><kbd>frecce</kbd> movimento<br><kbd>7</kbd>/<kbd>Num4</kbd> pugno leggero · <kbd>8</kbd>/<kbd>Num5</kbd> pugno forte<br><kbd>9</kbd>/<kbd>Num1</kbd> calcio leggero · <kbd>0</kbd>/<kbd>Num2</kbd> calcio forte<br><kbd>-</kbd>/<kbd>Num6</kbd> SP · <kbd>=</kbd>/<kbd>Num3</kbd> SUPER</div>
+    <div><b>JOYPAD</b>X pugno leggero · Y pugno forte · A calcio leggero · B calcio forte · RB speciale rapida · RT o LB SUPER. Primo joypad = G1, secondo = G2.</div>
+    <div><b>TELEFONO</b>Levetta a sinistra, tasti a destra. SP + direzione fa le speciali con un tocco. SUPER quando la barra è carica.</div>
+  </div>
+  <p class="hint" style="line-height:1.6">Para tenendo INDIETRO (in piedi contro salti, accovacciato contro le spazzate). Concatena leggero → forte → speciale → super. ↓+pugno forte lancia in aria: tieni ↑ per il super salto e continua la combo. <kbd>P</kbd>/<kbd>ESC</kbd> pausa · <kbd>M</kbd> musica · in allenamento <kbd>TAB</kbd> cambia il manichino.</p>
+  <div id="help-moves"></div>
+  <div class="menu" style="margin-top:16px"><button class="back">INDIETRO</button></div>
+</div></section>
+
+<div id="keyhelp"><b>G1</b> <kbd>W A S D</kbd> muovi · <kbd>U</kbd> pugno leggero · <kbd>I</kbd> pugno forte · <kbd>J</kbd> calcio leggero · <kbd>K</kbd> calcio forte · <kbd>O</kbd> speciale · <kbd>L</kbd> super · <kbd>P</kbd> pausa · <kbd>H</kbd> nascondi
+<span class="p2line"><br><b>G2</b> <kbd>frecce</kbd> muovi · <kbd>7</kbd> <kbd>8</kbd> pugni · <kbd>9</kbd> <kbd>0</kbd> calci · <kbd>-</kbd> speciale · <kbd>=</kbd> super</span><br><span class="tline"><b>TAG</b> <kbd>E</kbd> cambio · <kbd>Q</kbd> aiuto (G2 <kbd>+</kbd> <kbd>-</kbd> del tastierino · joypad LB / LT)<br></span><span class="rline"><b>RING</b> su/giù = avanti/indietro nel ring · <kbd>Spazio</kbd> salto (G2 <kbd>Invio</kbd>) · giù + attacco = colpo basso<br></span><span>Speciali: ↓↘→ + pugno · →↓↘ + pugno · ↓↙← + calcio · presa: PL+CL vicino · para tenendo indietro</span></div>
+<button id="g-pause" aria-label="Pausa">Ⅱ</button>
+<div id="touch">
+  <div id="t-zone"></div><div id="t-stick"><div id="t-knob"></div></div>
+  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button></div>
+  <button id="t-pause">Ⅱ PAUSA · MENU</button><button id="t-dummy">MANICHINO</button>
+</div>
+
+<script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/crowd.js"></script>
+<script src="js/arenafx.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/tag.js"></script>
+<script src="js/tourney.js"></script>
+<script src="js/rumble.js"></script>
+<script src="js/story.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/medals.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/online.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
