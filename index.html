@@ -122,6 +122,14 @@ body.net-guest #arenas{display:none}body.net #p-restart{display:none}
 .lb li b{color:#ffcf2e;font-size:18px}.lb li img{width:36px;height:36px;object-fit:cover}.lb li i{font-style:normal;color:#ffcf2e}.lb li.me{background:rgba(29,124,255,.25)}
 .lb li:nth-child(1) b{color:#ffd700}.lb li:nth-child(2) b{color:#d8d8d8}.lb li:nth-child(3) b{color:#cd7f32}
 body.online #b-leader{display:inline-block!important}
+#rotate{display:none;position:fixed;inset:0;z-index:100;background:#05070c;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;font:900 22px system-ui,sans-serif;letter-spacing:.05em;padding:20px}
+#rotate .ph{width:70px;height:120px;border:5px solid #ffcf2e;border-radius:12px;animation:rot 1.8s ease-in-out infinite}
+#rotate small{font:600 14px system-ui,sans-serif;color:#aab4c8;letter-spacing:0}
+@keyframes rot{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+#ios-hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;width:min(92vw,460px);background:#0c1120;border:3px solid #ffcf2e;padding:14px 16px;font:500 15px/1.45 system-ui,sans-serif;color:#dfe5f1;box-shadow:0 0 30px rgba(0,0,0,.7)}
+#ios-hint>b:first-child{display:block;color:#ffcf2e;margin-bottom:6px;font-size:16px}#ios-hint .ios-share{display:inline-block;border:2px solid #9fd0ff;border-radius:5px;padding:0 5px;color:#9fd0ff}
+#ios-hint button{display:block;margin:10px auto 0;padding:8px 18px;background:#ffcf2e;color:#000;border:0;font:900 15px system-ui,sans-serif}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:50;background:#ffcf2e;color:#000;font-weight:900;padding:8px 16px;transition:.25s;pointer-events:none;letter-spacing:.06em}#toast.on{transform:translate(-50%,0)}
 .tag{position:absolute;top:4px;left:4px;background:#ffcf2e;color:#000;font-size:14px;padding:0 6px}
 .tag:empty{display:none}
@@ -350,6 +358,7 @@ body.training #t-dummy{display:block}
 <div id="keyhelp"><b>G1</b> <kbd>W A S D</kbd> muovi · <kbd>U</kbd> pugno leggero · <kbd>I</kbd> pugno forte · <kbd>J</kbd> calcio leggero · <kbd>K</kbd> calcio forte · <kbd>O</kbd> speciale · <kbd>L</kbd> super · <kbd>P</kbd> pausa · <kbd>H</kbd> nascondi
 <span class="p2line"><br><b>G2</b> <kbd>frecce</kbd> muovi · <kbd>7</kbd> <kbd>8</kbd> pugni · <kbd>9</kbd> <kbd>0</kbd> calci · <kbd>-</kbd> speciale · <kbd>=</kbd> super</span><br><span class="tline"><b>TAG</b> <kbd>E</kbd> cambio · <kbd>Q</kbd> aiuto (G2 <kbd>+</kbd> <kbd>-</kbd> del tastierino · joypad LB / LT)<br></span><span class="rline"><b>RING</b> su/giù = avanti/indietro nel ring · <kbd>Spazio</kbd> salto (G2 <kbd>Invio</kbd>) · giù + attacco = colpo basso<br></span><span>Speciali: ↓↘→ + pugno · →↓↘ + pugno · ↓↙← + calcio · presa: PL+CL vicino · para tenendo indietro</span></div>
 <button id="g-pause" aria-label="Pausa">Ⅱ</button>
+<div id="rotate"><div class="ph"></div>GIRA IL TELEFONO<small>King of the Court si gioca in orizzontale</small></div>
 <div id="touch">
   <div id="t-zone"></div><div id="t-stick"><div id="t-knob"></div></div>
   <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button></div>

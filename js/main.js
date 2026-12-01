@@ -617,7 +617,7 @@ function splashWait(){
     const ld=$('#loading');ld.classList.add('ready');
     $('#press-start').textContent=matchMedia('(pointer:coarse)').matches?'TOCCA PER INIZIARE':'PREMI START';
     APP.screen='loading';let gone=false;
-    const go=()=>{if(gone)return;gone=true;window.splashGo=null;initAudio();sfx('super',1.2,.8);sfx('crowd',1,.4);
+    const go=()=>{if(gone)return;gone=true;window.splashGo=null;initAudio();autoFullscreen();sfx('super',1.2,.8);sfx('crowd',1,.4);
       ld.classList.add('go');removeEventListener('keydown',go);ld.removeEventListener('pointerdown',go);setTimeout(res,520)};
     window.splashGo=go;addEventListener('keydown',go);ld.addEventListener('pointerdown',go);
     const pp=()=>{if(gone)return;if(padList().some(p=>p.buttons[0]?.pressed||p.buttons[9]?.pressed))go();else requestAnimationFrame(pp)};pp();
@@ -632,9 +632,24 @@ function fullscreenToggle(){
       if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>toast('Schermo intero non disponibile qui'))}}
   catch(e){toast('Schermo intero non disponibile qui')}
 }
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+// sui telefoni Android il primo tocco mette a schermo intero e blocca in orizzontale
+function autoFullscreen(){
+  if(!matchMedia('(pointer:coarse)').matches||IS_STANDALONE)return;
+  const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(f&&!document.fullscreenElement){try{const p=f.call(el);p&&p.then&&p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+}
+function iosHint(){
+  if(!IS_IOS||IS_STANDALONE)return;try{if(localStorage.getItem('kotc-ioshint'))return}catch(e){}
+  const d=document.createElement('div');d.id='ios-hint';
+  d.innerHTML='<b>📲 SCHERMO INTERO SU IPHONE</b>Tocca <span class="ios-share">⬆︎</span> <b>Condividi</b> in basso, poi <b>"Aggiungi alla schermata Home"</b>. Il gioco si aprirà come un\'app, a tutto schermo.<button>OK, HO CAPITO</button>';
+  document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('kotc-ioshint','1')}catch(e){}};
+}
 function pwaSetup(){
   const can=document.fullscreenEnabled||document.webkitFullscreenEnabled;
-  const b=$('#b-full');if(b){if(!can)b.style.display='none';else b.onclick=()=>{initAudio();fullscreenToggle()}}
+  const b=$('#b-full');if(b){if(IS_STANDALONE)b.style.display='none';else b.onclick=()=>{initAudio();if(can)fullscreenToggle();else{try{localStorage.removeItem('kotc-ioshint')}catch(e){}iosHint()}}}
+  setTimeout(iosHint,1500);
   addEventListener('fullscreenchange',()=>{if(b)b.textContent=document.fullscreenElement?'⛶ ESCI':'⛶ SCHERMO INTERO'});
   // il service worker serve solo quando il gioco è aperto dal suo sito (non dentro un'altra pagina)
   let top=true;try{top=window.top===window}catch(e){top=false}
