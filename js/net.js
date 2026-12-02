@@ -8,7 +8,9 @@ const NET={on:false,live:false,pc:null,dc:null,host:false,side:0,m:0,f:0,sent:0,
   loc:new Map(),rem:new Map(),stallT:0,picks:[null,null],hash:new Map(),desync:false,prevSpeed:null,
   ping:0,pingT:0,remotePause:false,wantRematch:false};
 const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU','AU','TA'];
-const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+const NET_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  // ripiego gratuito quando i due telefoni non si vedono direttamente (reti mobili diverse)
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 const nkey=(m,f)=>m*1e7+f;
 
 // ---------- codici da scambiare ----------
@@ -179,7 +181,7 @@ async function netJoin(){
     NET.code=await encodeDesc(pc.localDescription);netView('guest2');netTimeout(90000);
   }catch(e){console.error(e);netView('error','Non riesco a entrare: chiedi all’amico di creare una nuova partita.')}
 }
-function netTimeout(ms=20000){clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Controllate di essere sulla stessa rete Wi-Fi (o usate l’hotspot di uno dei due) e riprovate.')},ms)}
+function netTimeout(ms=20000){clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Riprova; se non va, mettetevi sulla stessa rete Wi-Fi o usate l’hotspot di uno dei due.')},ms)}
 function netBindDC(dc){
   NET.dc=dc;
   dc.onopen=()=>{clearTimeout(NET.toH);NET.on=true;NET.code='';netRoomCleanup(true);toast('COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
