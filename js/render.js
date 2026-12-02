@@ -545,7 +545,8 @@ function renderInner(){
   const fs=[...G.fighters].sort((a,b)=>G.ring?((b.z||0)-(a.z||0))||atkP(a)-atkP(b):atkP(a)-atkP(b));
   const zs=(o,fn)=>{if(G.ring){ctx.save();zT(o.z||0);fn();ctx.restore()}else fn()};
   if(!G.ring){afxDrawBack();drawCrowd()}
-  drawAmbientBack();drawWeatherBack();drawSummonBack();
+  drawCrumble();
+  drawAmbientBack();drawWeatherBack();drawSummonBack();drawFatalBack();
   drawVfxBehind();
   for(const f of fs)zs(f,()=>drawShadow(f));
   for(const f of fs)zs(f,()=>drawFighter(f));
@@ -557,6 +558,7 @@ function renderInner(){
   drawAmbientFront();drawWeatherFront();drawSummonFront();
   drawTexts();
   ctx.restore();
+  drawFatalFront();
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
   drawSuperCutin();
   drawAdrenaline();

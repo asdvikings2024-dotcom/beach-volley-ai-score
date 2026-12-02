@@ -12,8 +12,12 @@ const SPIRIT={
 };
 // immagini dei mostri disponibili (assets/spirits/<id>.webp); chi non ce l'ha usa la propria sagoma gigante
 const SPIRIT_IMG=['pask','mamba','fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach'];
-function spiritLoad(){for(const id of SPIRIT_IMG)loadImg(`assets/spirits/${id}.webp?v=2`).then(v=>{if(v)IMG.spirit[id]=v})}
-IMG.spirit={};
+function spiritLoad(){for(const id of SPIRIT_IMG){loadImg(`assets/spirits/${id}.webp?v=2`).then(v=>{if(v)IMG.spirit[id]=v});loadImg(`assets/spirits/${id}_rage.webp?v=1`).then(v=>{if(v)IMG.rage[id]=v})}}
+IMG.spirit={};IMG.rage={};
+// disegna il mostro: fotogramma di rabbia (0 calmo, 1 ringhia, 2 ruggisce, 3 attacca) se disponibile
+function drawMonster(id,fr,x,y,h,face){const R=IMG.rage&&IMG.rage[id];
+  if(R){const cw=R.width/4,w=cw*h/R.height;ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.drawImage(R,cw*fr,0,cw,R.height,-w*.5,-h,w,h);ctx.restore();return true}
+  const I=IMG.spirit&&IMG.spirit[id];if(!I)return false;const w=I.width*h/I.height;ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.drawImage(I,-w*.5,-h,w,h);ctx.restore();return true}
 function spiritEvent(e){
   let side=null,str=0;
   if(e.type==='hit'&&!e.assist){side=e.who;str=e.super?3:(e.special||e.counter||e.punish)?2:e.heavy?2:1}
@@ -51,6 +55,7 @@ function summonFx(f,str){
   G.shake=Math.max(G.shake,big?20:9);
   vfxRing(f.x,col,true,f.z);if(big){vfxRing(f.x,'#ffffff',true,f.z)}
   vfxKick(f.x,f.y-f.c.h*.6,big?10:5,f.z);
+  if(big&&typeof crumbleStart==='function')crumbleStart(f.x,.12,true);
   if(big){sfx('explode',.42,1);sfx('heavy',.4,.9);sfx('super',.55,.6);setTimeout(()=>sfx('explode',.5,.7),160);setTimeout(()=>sfx('crowd',.9,.5),300);buzz(f.side,320,1)}
   else {sfx('explode',.6,.45);sfx('heavy',.55,.5)}
 }
@@ -128,8 +133,13 @@ function drawSpirit(f,L){
     const rise=(1-ein)*50,shake=sp.str>1&&a<14?(G.frame%2?3:-3):0;
     ctx.translate(bx+shake,by+bob+rise);ctx.scale(f.face,1);ctx.rotate(-.04+.11*lk*(1-k*.6));
     const pulse=1+.04*Math.max(0,1-Math.abs(a-9)/5);ctx.scale(pulse,pulse);
+    const R=IMG.rage&&IMG.rage[f.c.id],fr=sp.str===1?1:a<5?0:a<9?1:a<20?3:2;
+    if(R){const cw=R.width/4,rw=cw*h/R.height;
+      ctx.globalAlpha=alpha*1.15;ctx.drawImage(R,cw*fr,0,cw,R.height,-rw*.5,-h,rw,h);
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));ctx.drawImage(R,cw*fr,0,cw,R.height,-rw*.5,-h,rw,h);
+    } else {
     ctx.globalAlpha=alpha*1.15;ctx.drawImage(img,-w*.5,-h,w,h);
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));ctx.drawImage(img,-w*.5,-h,w,h);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));ctx.drawImage(img,-w*.5,-h,w,h);}
   } else {
     const t=spiritTint(f,L,col);if(!t){ctx.restore();return}
     ctx.globalCompositeOperation='lighter';

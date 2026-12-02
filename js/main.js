@@ -439,7 +439,7 @@ function startMatch(p1,p2){
   setTimeout(()=>{show(null);startRound()},G.training?300:2600);
 }
 function startRound(){
-  vfxReset();afxReset();replayReset();
+  vfxReset();afxReset();replayReset();fatalReset();
   for(const f of G.fighters){
     const keep={wins:f.wins,meter:G.round===1?0:f.meter};
     Object.assign(f,makeFighter(f.side,f.ci,f.control),keep);
@@ -476,13 +476,13 @@ function handleEvents(){
       if(e.n===5)sfx('crowd',1.05,.45);
     }
     if(e.type==='ko'&&G.phase==='fight'&&G.tag&&tagOnKO(e)){}
-    else if(e.type==='ko'&&G.phase==='fight'){replayOnKO();G.phase='ko';G.phaseT=0;G.koWinner=e.winner;
-      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('K.O.',perfect?'PERFECT':'',150,'#ff3355');sfx('ko',1,1);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
+    else if(e.type==='ko'&&G.phase==='fight'){fatalCheck(e);replayOnKO();G.phase='ko';G.phaseT=0;G.koWinner=e.winner;
+      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('K.O.',perfect?'PERFECT':'',FATAL?42:150,'#ff3355');sfx('ko',1,1);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
   }
   G.events.length=0;
 }
 function phaseStep(){
-  G.phaseT++;
+  G.phaseT++;fatalStep();crumbleStep();
   if(G.phase==='intro'){
     if(G.round===1&&!G.rumble&&!G.tag)for(const f of G.fighters){const ty=ENTRANCE[f.c.id];
       if((ty==='drop'&&G.phaseT===34)||(ty==='pounce'&&G.phaseT===36)){G.shake=Math.max(G.shake,ty==='drop'&&f.c.h>335?12:7);addDust(f.x,FLOOR,1.4);sfx('land',.8,1);sfx('heavy',.6,.6)}
@@ -497,10 +497,10 @@ function phaseStep(){
       if(G.timer<=0){G.phase='ko';G.phaseT=0;const [a,b]=G.fighters,ra=a.hp/a.c.hp,rb=b.hp/b.c.hp;
         const ta=G.tag?tagTeamHp(0):ra,tb=G.tag?tagTeamHp(1):rb;G.koWinner=ta===tb?null:(ta>tb?a:b);setBanner('TEMPO SCADUTO','',150,'#fff');say('Time!')}}
   } else if(G.phase==='ko'){
-    if(G.phaseT===120)replayMaybeStart();
+    if(G.phaseT===120&&!FATAL)replayMaybeStart();
     const w=G.koWinner,l=w?G.fighters[1-w.side]:null;
     if(G.phaseT>90&&w&&['idle','walk','crouch','land'].includes(w.state)){w.state='win';w.t=0}
-    if(G.phaseT===200){
+    if(G.phaseT===(FATAL?340:200)){
       if(w)w.wins++;
       if(w&&APP.mode==='arcade'){if(w.side===1)APP.lostRound=true;else if(w.hp>=w.c.hp&&G.ms)G.ms.perfects++}
       if(!w&&APP.mode==='arcade')APP.lostRound=true;
