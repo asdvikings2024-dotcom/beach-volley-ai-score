@@ -353,22 +353,33 @@ function vbLook(p){
   const L={pose:POSE.idle,dx:0,rot:0,sy:1,sxk:1,lift:0},A=ANIM[p.c.id]&&IMG.anim[p.c.id]?ANIM[p.c.id]:null;
   const use=(s,i)=>{if(A&&A[s]&&IMG.anim[p.c.id][s]){L.anim={set:s,i:Math.max(0,Math.min(A[s].length-1,i))};return true}return false};
   const t=p.t,b=VB.ball,ballOther=b&&!b.held&&(b.x<VB_NET)!==(p.team===0);
+  const dir=p.team===0?1:-1,toNet=Math.sign(p.vx)===dir,ours=VB.phase==='play'&&VB.lastTeam===p.team;
+  const has=s=>A&&A[s]&&IMG.anim[p.c.id]&&IMG.anim[p.c.id][s];
   switch(p.state){
-    case 'ready':use('vbA',0)||use('crouch',0)||use('idle',0);L.sy=1+Math.sin(G.frame*.12+p.slot*2)*.012;break;
+    case 'ready':{
+      // pronto a ricevere: più la palla si avvicina, più si abbassa
+      let i=1;if(b&&!b.held&&VB.phase==='play'&&(b.x<VB_NET)===(p.team===0)&&b.vy>0){const d=Math.abs(b.x-p.x);i=d<p.c.h*.9?3:d<p.c.h*1.8?2:1}
+      if(VB.phase==='serve'&&VB.serveTeam===p.team&&VB.server!==p)i=0;
+      use('vbD',i)||use('vbA',0)||use('idle',0);L.sy=1+Math.sin(G.frame*.12+p.slot*2)*.012;break}
     case 'serve':use('vbA',0)||use('idle',0);L.sy=1+Math.sin(VB.pt*.12)*.01;break;
-    case 'walk':{if(use('vbA',0)){const ph=p.x*.09;L.lift=Math.abs(Math.sin(ph))*7;L.rot=Math.sin(ph)*.03+p.vx*p.face*.01}else use('walk',Math.floor(G.frame/4)%4);break}
-    case 'land':use('vbA',0)||use('crouch',0);L.sy=.94;break;
+    case 'walk':{const ph=p.x*.09,st=Math.floor(Math.abs(p.x)/38)%2;
+      if(ours&&toNet&&has('vbE'))use('vbE',st);                     // rincorsa verso rete
+      else if(has('vbD')){use('vbD',st?1:0);L.lift=Math.abs(Math.sin(ph))*5}   // passetti laterali in posizione
+      else if(use('vbA',0))L.lift=Math.abs(Math.sin(ph))*7;
+      L.rot=p.vx*p.face*.008;break}
+    case 'land':use('vbF',3)||use('vbA',0);break;
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140))use('vbA',2)||use('jump',2); // muro: mani alte
-      else use('vbB',2)||use('jump',p.vy<-6?1:p.vy<4?2:3);break;                                 // carica della schiacciata
+      else if(has('vbE'))(t<4?use('vbE',2):p.vy<-3?use('vbE',3):use('vbF',0));              // stacco, salita, braccio caricato
+      else use('vbB',2)||use('jump',2);break;
     case 'bump':use('vbA',1)||use('crouch',1);L.sy=t<4?.96:1;break;
     case 'set':use('vbA',2)||use('upper',1);L.lift=t<8?t*.8:Math.max(0,6-(t-8)*.6);break;
-    case 'spike':use('vbB',3)||use('HP',1);L.rot=t<6?-.04:0;break;
-    case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbB',2);else use('vbB',0)||use('fireball',0);break;
-    case 'serveHit':p.y<FLOOR?use('vbB',3):use('vbB',1)||use('fireball',1);break;
+    case 'spike':(t<7?use('vbF',1):use('vbF',2))||use('vbB',3);break;
+    case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0)||use('vbB',2);else use('vbB',0);break;
+    case 'serveHit':p.y<FLOOR?(use('vbF',1)||use('vbB',3)):use('vbB',1);break;
     case 'dive':use('vbA',3)||use('fall',1);break;
-    case 'cheer':{const ph=(G.frame+p.slot*9)%36;use('vbB',1)||use('idle',0);L.lift=ph<18?Math.sin(ph/18*Math.PI)*28:0;break}
-    case 'sad':use('vbA',0)||use('idle',0);L.sy=.97;L.rot=-.04;break;
+    case 'cheer':{const ph=(G.frame+p.slot*13)%60;if(has('vbC'))use('vbC',ph<30?2:3);else{use('vbB',1);L.lift=ph<18?Math.sin(ph/18*Math.PI)*28:0}break}
+    case 'sad':use('vbC',0)||use('vbA',0);L.sy=.98;break;
   }
   return L;
 }
