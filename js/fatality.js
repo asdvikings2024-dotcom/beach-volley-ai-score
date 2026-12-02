@@ -6,6 +6,7 @@
 // ============================================================
 let CRUMBLE=null;
 function crumbleStart(wx,frac,heal){
+  if(typeof fxLite==='function'&&fxLite()){G.shake=Math.max(G.shake,heal?8:18);return}
   // frac: quota di pezzi che cadono; heal: l'arena si ricompone dopo (super) o resta distrutta (fatality)
   const cols=9,rows=6,cw=W/cols,ch=(FLOOR-40)/rows,jit=(i,j)=>{const r=Math.sin(i*12.9898+j*78.233)*43758.5453;return r-Math.floor(r)};
   const P=[];for(let j=0;j<=rows;j++){P[j]=[];for(let i=0;i<=cols;i++){

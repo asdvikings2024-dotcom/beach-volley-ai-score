@@ -46,11 +46,12 @@ function makeBolt(x0,y0,x1,y1,depth){
 function summonFx(f,str){
   const col=f.c.color||'#ffcf2e',x=sx(f.x)-f.face*50*f.sz,big=str===3;
   const s={t:0,life:big?84:30,str,x,wx:f.x,col,face:f.face,bolts:[],rocks:[],clouds:[],sparks:[]};
-  const nb=big?4:1;
+  const lite=typeof fxLite==='function'&&fxLite();
+  const nb=big?(lite?2:4):1;
   for(let i=0;i<nb;i++)s.bolts.push({at:i*(big?9:0)+(big?4:0),x:x+rnd(-260,260)*(big?1:.4),seed:makeBolt(0,0,0,0,0)});
-  if(big)for(let i=0;i<11;i++)s.clouds.push({x:rnd(-80,W+80),y:rnd(-40,150),r:rnd(120,240),v:rnd(-.6,.6)});
-  for(let i=0;i<(big?26:10);i++)s.rocks.push({x:x+rnd(-90,90),y:FLOOR,vx:rnd(-7,7),vy:rnd(-16,-6)*(big?1.2:.8),r:rnd(5,13),rot:rnd(0,6),vr:rnd(-.3,.3),col:Math.random()<.5?'#3a2e26':'#6b5846'});
-  for(let i=0;i<(big?40:14);i++)s.sparks.push({a:rnd(0,6.283),d:rnd(20,80),v:rnd(4,11),y:rnd(.2,.9)});
+  if(big&&!lite)for(let i=0;i<11;i++)s.clouds.push({x:rnd(-80,W+80),y:rnd(-40,150),r:rnd(120,240),v:rnd(-.6,.6)});
+  for(let i=0;i<(lite?(big?8:4):(big?26:10));i++)s.rocks.push({x:x+rnd(-90,90),y:FLOOR,vx:rnd(-7,7),vy:rnd(-16,-6)*(big?1.2:.8),r:rnd(5,13),rot:rnd(0,6),vr:rnd(-.3,.3),col:Math.random()<.5?'#3a2e26':'#6b5846'});
+  for(let i=0;i<(lite?(big?12:5):(big?40:14));i++)s.sparks.push({a:rnd(0,6.283),d:rnd(20,80),v:rnd(4,11),y:rnd(.2,.9)});
   SUMMON.push(s);
   G.shake=Math.max(G.shake,big?20:9);
   vfxRing(f.x,col,true,f.z);if(big){vfxRing(f.x,'#ffffff',true,f.z)}
@@ -136,7 +137,7 @@ function drawSpirit(f,L){
     const R=IMG.rage&&IMG.rage[f.c.id],fr=sp.str===1?1:a<5?0:a<9?1:a<20?3:2;
     if(R){const cw=R.width/4,rw=cw*h/R.height;
       ctx.globalAlpha=alpha*1.15;ctx.drawImage(R,cw*fr,0,cw,R.height,-rw*.5,-h,rw,h);
-      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));ctx.drawImage(R,cw*fr,0,cw,R.height,-rw*.5,-h,rw,h);
+      if(!fxLite()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));}else ctx.globalAlpha=0;ctx.drawImage(R,cw*fr,0,cw,R.height,-rw*.5,-h,rw,h);
     } else {
     ctx.globalAlpha=alpha*1.15;ctx.drawImage(img,-w*.5,-h,w,h);
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.35*(.7+.3*Math.sin(G.frame*.4));ctx.drawImage(img,-w*.5,-h,w,h);}

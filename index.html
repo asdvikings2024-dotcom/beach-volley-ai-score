@@ -58,6 +58,7 @@ button{font-family:inherit;cursor:pointer}
 .diff.speed button.sel{background:#1d7cff;border-color:#1d7cff}
 .diff.speed::before{content:'VELOCITÀ';font-family:system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:#aab3c5;align-self:center;margin-right:6px;transform:skewX(8deg)}
 .small-row{display:flex;gap:8px}
+.fx-note{font-family:system-ui,sans-serif;font-size:12px;line-height:1.4;color:#aab3c5;margin:2px 0 0;max-width:520px}.fx-note b{color:#ffd23a}
 .small-row button{font-size:14px;padding:8px 12px;background:rgba(10,14,24,.85);color:#cfd6e6;border:1px solid #3a4460}
 #title-fig{position:absolute;left:2vw;bottom:0;width:min(46vw,640px);height:92vh;pointer-events:none;z-index:0}
 .title-wrap{position:relative;z-index:1}
@@ -325,7 +326,8 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
       <button id="b-help">COMANDI E MOSSE<small>Tastiera, joypad, touch e lista mosse.</small></button>
       <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button></div>
       <div class="diff speed"><button data-speed="0.75">LENTA</button><button data-speed="0.85">CLASSICA</button><button data-speed="1">TURBO</button></div>
-      <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="touch-toggle">TASTI A SCHERMO</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
+      <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="fx-toggle">EFFETTI: MASSIMI</button><button class="touch-toggle">TASTI A SCHERMO</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
+      <p id="fx-note" class="fx-note"></p>
     </div>
   </div>
 </section>

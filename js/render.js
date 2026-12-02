@@ -253,7 +253,7 @@ function drawFighter(f){
   // scie (scatti, super)
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
   drawSpirit(f,L);
-  vfxTrail(f,L);
+  if(!fxLite())vfxTrail(f,L);
   if(f.aura>0||f.state==='powerup')drawAura(f,L,false);
   drawFighterImage(f,L,1);
   if(f.aura>0||f.state==='powerup')drawAura(f,L,true);
@@ -284,7 +284,7 @@ function drawAura(f,L,front){
     const g=ctx.createRadialGradient(x,y-h*.5,10,x,y-h*.5,h*.8);
     g.addColorStop(0,col+'66');g.addColorStop(.5,col+'22');g.addColorStop(1,col+'00');
     ctx.fillStyle=g;ctx.globalAlpha=fade*pulse;ctx.beginPath();ctx.ellipse(x,y-h*.5,w*1.7,h*.8,0,0,Math.PI*2);ctx.fill();
-    ctx.restore();auraSilhouette(f,L,x,col,fade*pulse);ctx.save();
+    ctx.restore();if(!fxLite())auraSilhouette(f,L,x,col,fade*pulse);ctx.save();
   }
   // lingue di fuoco che salgono dal corpo
   const n=front?6:14;

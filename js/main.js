@@ -158,6 +158,16 @@ function playMusic(track,once){
 function stopMusic(){AUDIO.music&&AUDIO.music.pause();stopSynthMusic()}
 function toggleMusic(){APP.music=!APP.music;document.querySelectorAll('.music-toggle').forEach(b=>b.textContent=APP.music?'♪ MUSICA ON':'♪ MUSICA OFF');
   if(!APP.music)stopMusic(); else if(G.phase!=='menu')playMusic(fightTrack()); else menuMusic()}
+// Qualità effetti: MASSIMI (tutto) o LEGGERI (per telefoni economici)
+function fxDefault(){try{const s=localStorage.getItem('kotc-fx');if(s)return s}catch(e){}
+  const weak=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);return weak?'lite':'max'}
+APP.fx=fxDefault();
+function fxLite(){return APP.fx==='lite'}
+function fxUi(){document.querySelectorAll('.fx-toggle').forEach(b=>b.textContent=fxLite()?'EFFETTI: LEGGERI':'EFFETTI: MASSIMI');
+  const n=document.getElementById('fx-note');if(n)n.innerHTML=fxLite()
+    ?'<b>Effetti leggeri:</b> niente crollo dell’arena, tempesta ridotta e grafica più leggera. Il gioco resta fluido anche sui telefoni economici. Mostri e FATALITY restano.'
+    :'<b>Effetti massimi:</b> tempesta, fulmini, arena che crolla e mostri giganti. Se sul tuo telefono il gioco scatta, tocca <b>EFFETTI</b> e passa a LEGGERI.'}
+function toggleFx(){APP.fx=fxLite()?'max':'lite';try{localStorage.setItem('kotc-fx',APP.fx)}catch(e){}fxUi();sfx('menu_ok',1,.5);dispatchEvent(new Event('resize'))}
 function toggleVoice(){APP.voice=!APP.voice;document.querySelectorAll('.voice-toggle').forEach(b=>b.textContent=APP.voice?'VOCE ON':'VOCE OFF')}
 
 // ------------------------------------------------------------
@@ -704,7 +714,7 @@ async function boot(){
   const cv=$('#game');ctx=cv.getContext('2d');
   // disegna alla risoluzione reale dello schermo (più nitido su schermi grandi e retina)
   const fit=()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
-    const shown=Math.min(r.width,r.height*W/H)*dpr;RS=Math.max(1,Math.min(2.25,Math.round(shown/W*4)/4));
+    const shown=Math.min(r.width,r.height*W/H)*dpr;RS=Math.max(1,Math.min(fxLite()?1.25:2.25,Math.round(shown/W*4)/4));
     if(cv.width!==Math.round(W*RS)){cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}};
   fit();addEventListener('resize',fit);
   APP.diff='normal';APP.voice=true;
@@ -735,6 +745,7 @@ async function boot(){
   $('#b-help').onclick=()=>{initAudio();show('help')};
   document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
   document.querySelectorAll('.music-toggle').forEach(b=>b.onclick=toggleMusic);
+  document.querySelectorAll('.fx-toggle').forEach(b=>b.onclick=toggleFx);fxUi();
   document.querySelectorAll('.voice-toggle').forEach(b=>b.onclick=toggleVoice);
   const setTouch=(on,save)=>{document.body.classList.toggle('touch',on);if(save)try{localStorage.setItem('kotc-touch',on?'1':'0')}catch(e){}
     document.querySelectorAll('.touch-toggle').forEach(b=>b.textContent=on?'TASTI A SCHERMO: ON':'TASTI A SCHERMO: OFF')};
