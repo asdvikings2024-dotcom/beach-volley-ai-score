@@ -136,7 +136,7 @@ function animLook(f,L){
     case 'throwing': if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super)use('super',f.rushHits?(f.rushHits%2?2:1):1); break;
-    case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length,k=Math.floor(G.frame/(fwd?6:7))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
+    case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length,k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
     case 'land': if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
     case 'air': use('jump',f.vy<-7?1:f.vy<5?2:3); break;
