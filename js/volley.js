@@ -34,7 +34,7 @@ function startVolley(teamA,teamB){
   const P=teamA.map((ci,i)=>vbPlayer(ci,0,i,'team')).concat(teamB.map((ci,i)=>vbPlayer(ci,1,i,'cpu')));
   const tour=APP.vbTour,kotc=!!APP.vbK;
   Object.assign(VB,{on:true,P,ball:null,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
-    wind:Math.random()<.4?(Math.random()<.5?-1:1)*(.012+Math.random()*.02):0,todK:0,night:0,cine:0,lastRec:null,rec:[],replays:0,rpBack:null,video:null,recording:false,manual:null,coop:APP.vbPlayers==='coop'&&teamA.length===2&&!window.DIAG,vs:APP.vbPlayers==='vs'&&!APP.vbTour&&!APP.vbK&&!window.DIAG,active1:null,netDmg:0,dirt:0,debris:[],stats:{spk:0,blk:0,blkAll:0,save:0,sup:0,ace:0,pts:0,conc:0},ended:0,result:null,cam:null,bt:0,btRid:-1,kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
+    wind:Math.random()<.4?(Math.random()<.5?-1:1)*(.012+Math.random()*.02):0,todK:0,night:0,cine:0,lastRec:null,rec:[],replays:0,rpBack:null,video:null,recording:false,manual:null,coop:APP.vbPlayers==='coop'&&teamA.length===2&&!window.DIAG,vs:APP.vbPlayers==='vs'&&!APP.vbTour&&!APP.vbK&&!window.DIAG,active1:null,netDmg:0,dirt:0,debris:[],stats:{spk:0,blk:0,blkAll:0,save:0,sup:0,ace:0,pts:0,conc:0},ended:0,result:null,streak:[-1,0],onFire:-1,cam:null,bt:0,btRid:-1,kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
   for(const p of P)p.x=vbHome(p);VB.active=P[0];
   {const cp=vbCostPal();if(cp)for(const p of P)if(p.team===0){p.pal=cp;try{warmPalette(p)}catch(e){}}}
   document.body.classList.add('volley');vbButtons(true);vbTapInit();
@@ -54,7 +54,38 @@ function vbTapInit(){
   cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches)tap(t.clientX,t.clientY)},{passive:true});
   cv.addEventListener('mousedown',e=>tap(e.clientX,e.clientY));
 }
-function vbStop(){if(APP.vbCar){if(APP.vbCar.diff0)APP.diff=APP.vbCar.diff0;APP.vbCar=null}VB.on=false;document.body.classList.remove('volley');vbButtons(false)}
+// vibrazione: telefono e joypad
+function vbBuzz(ms,str){if(APP.vibe===false||window.DIAG)return;try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}
+  try{for(const g of (navigator.getGamepads?navigator.getGamepads():[])){if(g&&g.vibrationActuator&&g.vibrationActuator.playEffect)g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:str,weakMagnitude:Math.min(1,str+.2)})}}catch(e){}}
+// cartolina di fine partita da condividere
+function vbShareCard(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),won=VB.winner===0,S=VB.stats,R=VB.result||{},V=vbProg();
+  const bg=g.createLinearGradient(0,0,0,1350);bg.addColorStop(0,won?'#2a1a00':'#1a0006');bg.addColorStop(.5,won?'#7a4a00':'#5a0a18');bg.addColorStop(1,'#0a0a0c');g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+  g.save();g.translate(540,620);for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.fillStyle=i%2?'rgba(255,210,60,.08)':'rgba(255,255,255,.04)';g.beginPath();g.moveTo(0,0);g.lineTo(900,-80);g.lineTo(900,80);g.fill()}g.restore();
+  const T=(t,x,y,sz,col,f,al)=>{g.font=sz+'px '+(f||FDRIP);g.textAlign=al||'center';g.lineJoin='round';g.lineWidth=sz/7;g.strokeStyle='#000';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+  T('KING OF THE COURT · BEACH VOLLEY',540,80,40,'#fff',FTAG);
+  const mine=VB.P.filter(p=>p.team===0),opp=VB.P.filter(p=>p.team===1);
+  const card=(p,x,y,s2,rot)=>{const pi=IMG.portrait[p.c.id];g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='#000';g.fillRect(-s2/2-10,-s2/2-10,s2+20,s2+20);const gg=g.createLinearGradient(0,-s2/2,0,s2/2);gg.addColorStop(0,p.c.color);gg.addColorStop(1,'#140812');g.fillStyle=gg;g.fillRect(-s2/2,-s2/2,s2,s2);if(pi)g.drawImage(pi,-s2/2,-s2/2,s2,s2);
+    g.fillStyle='#000';g.fillRect(-s2/2-10,s2/2-54,s2+20,64);g.restore();g.save();g.translate(x,y);g.rotate(rot);T(p.c.name,0,s2/2-8,40,'#fff',FTAG);g.restore()};
+  mine.forEach((p,i)=>card(p,mine.length>1?190+i*240:300,mine.length>1?330+i*50:360,mine.length>1?250:340,-.06+i*.1));
+  opp.forEach((p,i)=>card(p,opp.length>1?900:860,opp.length>1?250+i*215:360,opp.length>1?175:240,.06-i*.1));
+  T('VS',700,420,100,'#ffd23a');
+  T(won?'HO VINTO!':'CHE BATTAGLIA!',540,700,120,won?'#ffd23a':'#ff4d5e');
+  T(VB.score[0]+' - '+VB.score[1],540,820,110,'#fff',FDIRT);
+  const st=[['SCHIACCIATE',S.spk],['MURI',S.blk],['SALVATAGGI',S.save],['ACE',S.ace],['SUPER',S.sup]];
+  st.forEach(([n,v],i)=>{const x=130+i*205;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x-90,880,180,150);T(String(v||0),x,970,74,'#ffd23a',FDIRT);T(n,x,1012,24,'#fff',FTAG)});
+  if(R.grade){T('STILE',260,1150,40,'#fff',FTAG);T(R.grade,260,1270,150,{S:'#ffd23a',A:'#7dff9b',B:'#5ab4ff',C:'#ccc'}[R.grade])}
+  T('LIVELLO '+V.lvl,700,1140,56,'#fff',FTAG);
+  const mode=APP.vbCar?'CARRIERA · '+VB_CAR[Math.min(APP.vbCar.stage,VB_CAR.length-1)][0]:VB.kotc?'KING OF THE COURT':APP.vbTour?'TORNEO':VB.solo?'1 VS 1':'2 VS 2';T(mode,700,1200,30,'#ffd23a',FTAG);
+  T('king-of-the-court-d79a7.web.app',700,1290,30,'#fff',FTAG);
+  return c}
+function vbShareButton(){
+  let b=document.querySelector('#vb-share-btn');if(!b){b=document.createElement('button');b.id='vb-share-btn';document.body.appendChild(b)}
+  b.textContent='📸 CONDIVIDI LA PARTITA';b.style.display='block';
+  b.onclick=e=>{e.stopPropagation();const c=vbShareCard();c.toBlob(async bl=>{const file=new File([bl],'KOTC_partita.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'King of the Court',text:'Batti il mio punteggio a King of the Court! https://king-of-the-court-d79a7.web.app'});return}}catch(er){if(er&&er.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast('Immagine salvata')},'image/png')}}
+function vbStop(){{const sb=document.querySelector('#vb-share-btn');if(sb)sb.style.display='none'}if(APP.vbCar){if(APP.vbCar.diff0)APP.diff=APP.vbCar.diff0;APP.vbCar=null}VB.on=false;document.body.classList.remove('volley');vbButtons(false)}
 function vbBanner(t,sub,n,col){G.banner=t;G.sub=sub||'';G.bannerT=n||80;G.bannerAge=0;G.bannerColor=col||'#ffd23a'}
 function vbCall(t,col,big){
   VB.call={txt:t,col:col||'#ffd23a',t:0,big:!!big,rot:(Math.random()-.5)*.16};G.shake=Math.max(G.shake,big?14:8);
@@ -123,7 +154,7 @@ function vbCanHit(p){
 }
 // effetti del picchiaduro sul contatto
 function vbImpact(kind,b,p){
-  const x=vbW(b.x),y=b.y;
+  const x=vbW(b.x),y=b.y;vbBuzz(kind==='super'?140:kind==='spike'?45:kind==='block'?70:kind==='dig'?30:0||12,kind==='super'?1:kind==='light'?.2:.7);
   if(kind==='super'||kind==='block')VB.rings.push({x:b.x,y:b.y,t:0,col:kind==='block'?'#7fd8ff':p.c.color,big:1});
   if(kind==='super'){addSpark(x,y,'super');vfxImpact(x,y,p.c.color,0,8);vfxBoom(x,y,'fire',260,0);vfxKick(x,y,10,0);VB.hs=10;G.flash=8}
   if(kind==='spike'||kind==='super'||kind==='block')VB.neg=kind==='super'?6:4;
@@ -157,7 +188,7 @@ function vbHit(p,kind,sup,auto){
     else if(aim==='down'){tx=opp(140+Math.random()*90);shot='A PICCO!'}         // giù: a terra subito dietro la rete
     else{tx=opp(250);let best=-1;for(let k=0;k<8;k++){const c=opp(70+Math.random()*470),d=Math.min(...P.filter(o=>o.team!==p.team).map(o=>Math.abs(o.x-c)));if(d>best){best=d;tx=c}}}
     const sig=VB_SIG[p.c.id]||['SCHIACCIATA','#fff','#ffd23a','none'];
-    const sp=(17+p.power*4)*(.88+vbSt(p,0)*.05)*(sig[3]==='cobra'||sig[3]==='bolt'?1.1:1)*(sup?1.45:1)*pk;vbSpikeTo(b,tx,sp);
+    const sp=(17+p.power*4)*(.88+vbSt(p,0)*.05)*(sig[3]==='cobra'||sig[3]==='bolt'?1.1:1)*(sup?1.45:1)*pk*(VB.onFire===p.team?1.15:1);vbSpikeTo(b,tx,sp);
     if(!sup){const hu=p.team===0?!window.DIAG:VB.vs;
       if(grade==='perf'&&hu){vbPop(p.x,p.y-p.c.h*1.55,'PERFETTO!','#ffd23a',34);VB.rings.push({x:b.x,y:b.y,t:0,col:'#ffd23a',big:1});G.flash=Math.max(G.flash,5)}
       else if(grade==='weak'&&hu)vbPop(p.x,p.y-p.c.h*1.55,'COLPO DEBOLE','#ccc',22);
@@ -554,6 +585,7 @@ function vbStep(){
     if(VB.phase==='over'){
       if(VB.pt===40){for(const p of P)if(p.team===VB.winner&&typeof summonFx==='function'){try{summonFx({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,side:p.team,z:0},3)}catch(e){}}}
       const r=rawFor(0),any=r.LP||r.HP||r.LK||r.HK||r.SP;
+      if(VB.pt===200&&!window.DIAG)vbShareButton();
       if(VB.pt>480||(VB.pt>220&&any&&!VB.endPrev))vbAfterMatch();VB.endPrev=any;
     }
     return;
@@ -608,7 +640,7 @@ function vbStep(){
 function vbBallPhys(b,dead){
   b.x+=b.vx;b.y+=b.vy;b.vy+=b.g||VB_G;if(!dead)b.vx+=VB.wind||0;b.rot+=b.spin+b.vx*.01;if(b.sq>0)b.sq--;if(b.str>0)b.str--;
   {const spd=Math.hypot(b.vx,b.vy),hot=VB.rally>=8?Math.min(1,(VB.rally-7)/6):0;b.hot=hot;
-   if(!dead&&(spd>14||VB.superBall||hot>.3)){const F=VB.fire||(VB.fire=[]),n=VB.superBall?4:spd>14?2:1;
+   if(!dead&&(spd>14||VB.superBall||hot>.3||VB.onFire>=0&&VB.lastTeam===VB.onFire&&VB.spiked)){const F=VB.fire||(VB.fire=[]),n=VB.superBall?4:spd>14?2:1;
      for(let i=0;i<n;i++)F.push({x:b.x+(Math.random()-.5)*10,y:b.y+(Math.random()-.5)*10,vx:-b.vx*.15+(Math.random()-.5)*1.5,vy:-b.vy*.15-Math.random()*1.2,t:0,life:14+Math.random()*10,sz:VB_BR*(.5+Math.random()*.5)});
      if(F.length>160)F.splice(0,F.length-160)}
    if(!dead&&spd>12){const Gh=VB.ghost||(VB.ghost=[]);Gh.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy,rot:b.rot,sq:0,held:false,str:b.str});if(Gh.length>6)Gh.shift()}else if(VB.ghost&&VB.ghost.length)VB.ghost.shift();
@@ -635,7 +667,7 @@ function vbBallPhys(b,dead){
     if(VB.sig&&VB.spiked&&!sup&&(VB.sig.st==='quake'||VB.sig.st==='heavy')){G.shake=Math.max(G.shake,22);vbSand(b.x,FLOOR,120,2.4,0);VB.rings.push({x:b.x,y:FLOOR,t:0,col:VB.sig.c1,big:1})}
     vbMark(b.x,'crater',sup?1.8:1);VB.dirt=Math.min(1,VB.dirt+.02);
     if(sup||VB.spiked){const n=sup?10:4;for(let i=0;i<n;i++)VB.debris.push({x:b.x+(Math.random()-.5)*(sup?160:70),y:FLOOR+4+Math.random()*30,r:2+Math.random()*(sup?6:3),c:Math.random()<.5?'#8a6a3a':'#5c4527'});if(VB.debris.length>220)VB.debris.splice(0,VB.debris.length-220)}addVbFx(b.x,FLOOR-4,'#e9d6a3',sup?30:14);vbSand(b.x,FLOOR,sup?160:VB.spiked?110:45,sup?2.6:VB.spiked?2:1.1,0);
-    G.shake=Math.max(G.shake,sup?18:VB.spiked?12:6);sfx(sup||VB.spiked?'explode':'land',sup?.6:VB.spiked?.9:1.2,.8);
+    G.shake=Math.max(G.shake,sup?18:VB.spiked?12:6);if(sup||VB.spiked)vbBuzz(sup?160:60,1);sfx(sup||VB.spiked?'explode':'land',sup?.6:VB.spiked?.9:1.2,.8);
     if(VB.spiked&&!sup){vfxImpact(vbW(b.x),FLOOR-30,'#ffd23a',0,6);vfxBoom(vbW(b.x),FLOOR,'dust',240,0);VB.slow=24;VB.slowUsed=1}
     const inL=b.x>=VB_L&&b.x<VB_NET,inR=b.x>VB_NET&&b.x<=VB_R;
     b.vy=-Math.abs(b.vy)*.3;b.vx*=.5;
@@ -703,6 +735,9 @@ function vbTrackPoint(team,why){
   if(team===0){S.pts++;if(why==='SCHIACCIATA!')S.spk++;else if(why==='SUPER SCHIACCIATA!'){S.sup++;S.spk++}else if(why==='MURO VINCENTE!')S.blk++;
     if(VB.lastTeam===0&&VB.touches===0&&VB.rally<=1)S.ace++}
   else S.conc++;
+  // IN FIAMME: tre punti di fila
+  if(VB.streak[0]===team)VB.streak[1]++;else{if(VB.onFire>=0&&VB.onFire!==team){vbPop(VB.onFire===0?320:W-320,H*.3,'FUOCO SPENTO!','#7fd8ff',40);VB.onFire=-1}VB.streak=[team,1]}
+  if(VB.streak[1]===3&&VB.onFire!==team){VB.onFire=team;VB.fireNew=team;}
   const sc=VB.lastHit&&VB.lastHit.team===team?VB.lastHit:null;
   if(sc&&(why!=='PUNTO!'||Math.random()<.35))sc.flipQ=true;   // chi chiude il punto fa la capriola
   // animazione principale del punto: ognuno ha la sua
@@ -770,7 +805,7 @@ function vbMenuProg(){
 }
 function vbNextSkin(){const V=vbProg(),ok=VB_SKINS.filter(k=>k[1]<=V.lvl).map(k=>k[0]);V.skin=ok[(ok.indexOf(V.skin)+1)%ok.length]||'CLASSICO';
   const lock=VB_SKINS.find(k=>k[1]>V.lvl);const sm=document.querySelector('#vb-skin small');if(sm)sm.textContent=lock?'Prossimo: '+lock[0]+' al livello '+lock[1]:'Tutti sbloccati!';try{saveGame()}catch(e){}vbMenuProg()}
-function vbAfterMatch(){
+function vbAfterMatch(){{const sb=document.querySelector('#vb-share-btn');if(sb)sb.style.display='none'}
   if(APP.vbK){APP.vbK=null;vbStop();G.phase='menu';stopMusic();show('vb-menu');vbMenuProg();return}
   const C=APP.vbCar;
   if(C){const V=vbProg();if(VB.winner===0&&(V.car||0)<VB_CAR.length&&C.stage+1===(V.car||0)){C.stage=V.car;C.opp=vbCarOpp(C.mine);vbCarStart();return}
@@ -807,6 +842,7 @@ function vbPoint(team,why){
   if(VB.call&&VB.call.t===0){G.bannerT=0;const nm=scorer&&why!=='PUNTO!'&&why!=='FUORI!'?scorer.c.name+' · ':'';VB.call.sub=nm+(team===0?'NOI ':'LORO ')+sc[0]+' - '+sc[1];
     if(nm)vbSay(scorer.c.name);if(VB.call.big)vbParty(VB.comboHit?140:why==='SUPER SCHIACCIATA!'?100:60)}
   if(sc[0]===VB.win-1||sc[1]===VB.win-1)setTimeout(()=>sfx('crowd',1.1,.6),400);
+  if(VB.fireNew===team){VB.fireNew=-1;vbCall('IN FIAMME!','#ff5a1a',true);if(VB.call)VB.call.sub=(team===0?'NOI':'LORO')+' · 3 PUNTI DI FILA';vbParty(80);sfx('super',.9,.9);vbBuzz(200,1)}
 }
 // ---- disegno -------------------------------------------------
 function vbLook(p){
@@ -970,7 +1006,10 @@ function drawVolleyInner(){
     if(VB.superBall&&VB.lastHit===p&&VB.phase==='play'){ctx.save();const g=ctx.createRadialGradient(p.x,p.y-p.c.h*.5,10,p.x,p.y-p.c.h*.5,p.c.h*.8);g.addColorStop(0,p.c.color+'88');g.addColorStop(1,p.c.color+'00');ctx.fillStyle=g;ctx.fillRect(p.x-p.c.h,p.y-p.c.h*1.4,p.c.h*2,p.c.h*1.6);ctx.restore()}
     if(VB.armed[p.team]&&typeof drawAura==='function'){try{drawAura({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,state:'x',aura:300,vis:{},pal:null},L,false)}catch(e){}}
     if(VB.cam&&VB.cam.att===p&&!fxLite()){for(const [ox,oy] of [[-4,0],[4,0],[0,-4],[0,4]]){const L2={...L,ox:ox,oy:oy};drawFighterImage(p,L2,.5,vbW(p.x),p.y,p.face,'lighter')}}
+    if(VB.onFire===p.team&&VB.phase!=='intro'){ctx.save();ctx.globalCompositeOperation='lighter';const hh=p.c.h,T0=G.frame;
+      for(let i=0;i<9;i++){const fx=p.x+Math.sin(i*2.1+T0*.21)*hh*.22,ph=(T0*.08+i*.37)%1,fy=p.y-hh*.05-ph*hh*1.1,r=hh*.22*(1-ph*.6);const g=ctx.createRadialGradient(fx,fy,0,fx,fy,r);g.addColorStop(0,'rgba(255,240,160,.9)');g.addColorStop(.5,'rgba(255,120,20,.6)');g.addColorStop(1,'rgba(255,40,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(fx,fy,r,0,7);ctx.fill()}ctx.restore()}
     drawFighterImage(p,L,1,vbW(p.x),p.y,p.face);
+    if(VB.onFire===p.team&&VB.phase!=='intro'&&G.frame%3===0&&VB.fire)VB.fire.push({x:p.x+(Math.random()-.5)*p.c.h*.4,y:p.y-Math.random()*p.c.h,vx:(Math.random()-.5),vy:-1.5-Math.random()*2,t:0,life:18,sz:6+Math.random()*6});
     if(VB.armed[p.team]&&typeof drawAura==='function'){try{drawAura({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,state:'x',aura:300,vis:{},pal:null},L,true)}catch(e){}}
     const isHum=!window.DIAG&&(p.team===0&&(VB.coop||p===VB.active)||VB.vs&&p===VB.active1),pcol=p.team===0?(VB.coop&&p.slot===1?'#7fd8ff':'#7dff9b'):'#ff9b5a';
     // cerchio del tempo: si stringe verso la mano e diventa verde al punto più alto del salto
@@ -1190,6 +1229,7 @@ function drawVolleyHud(){
     else if(p===VB.active)txt('TU',cx,by+34,22,'#7dff9b','center',5,'#000',FTAG);
     if(VB.server===p&&VB.phase==='serve')txt('BATTE',cx,cy-S/2-12,18,'#ffd23a','center',4,'#000',FTAG);
   }
+  if(VB.onFire>=0&&VB.phase!=='intro'){const x=VB.onFire===0?W/2-90:W/2+90;ctx.save();ctx.translate(x,150);ctx.rotate(VB.onFire===0?-.05:.05);const s2=1+Math.sin(G.frame*.3)*.06;ctx.scale(s2,s2);txt('IN FIAMME',0,0,26,G.frame%8<4?'#ff5a1a':'#ffd23a','center',6,'#000',FDRIP);ctx.restore()}
   // contatore dello scambio, come le combo
   if(VB.phase==='play'&&VB.rally>=4&&!(VB.cut&&VB.freeze>0)){const side=VB.lastTeam===0?0:1,x=side===0?150:W-150,pulse=1+Math.max(0,.3-(VB.pt%1000)*0)*0;
     ctx.save();ctx.translate(x,H*.42);ctx.rotate(side===0?-.08:.08);ctx.scale(pulse,pulse);txt(VB.rally+'',0,0,74,'#ffd23a','center',8,'#000',FDRIP);txt('SCAMBIO',0,36,22,'#fff','center',5,'#000',FTAG);ctx.restore()}
