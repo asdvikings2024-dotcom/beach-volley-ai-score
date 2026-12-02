@@ -103,7 +103,8 @@ function vbImpact(kind,b,p){
   const x=vbW(b.x),y=b.y;
   if(kind==='super'||kind==='block')VB.rings.push({x:b.x,y:b.y,t:0,col:kind==='block'?'#7fd8ff':p.c.color,big:1});
   if(kind==='super'){addSpark(x,y,'super');vfxImpact(x,y,p.c.color,0,8);vfxBoom(x,y,'fire',260,0);vfxKick(x,y,10,0);VB.hs=10;G.flash=8}
-  else if(kind==='spike'){addSpark(x,y,'heavy');addSpark(x,y,'super');vfxKick(x,y,9,0);vfxDrops(x,y,p.face,6,0);vfxImpact(x,y,p.c.color,0,4);VB.rings.push({x:b.x,y:b.y,t:0,col:p.c.color});VB.hs=7;G.flash=3}
+  if(kind==='spike'||kind==='super'||kind==='block')VB.neg=kind==='super'?6:4;
+  if(kind==='spike'){addSpark(x,y,'heavy');addSpark(x,y,'super');vfxKick(x,y,9,0);vfxDrops(x,y,p.face,6,0);vfxImpact(x,y,p.c.color,0,4);VB.rings.push({x:b.x,y:b.y,t:0,col:p.c.color});VB.hs=7;G.flash=3}
   else if(kind==='block'){addSpark(x,y,'block');addSpark(x,y,'heavy');vfxImpact(x,y,'#7fd8ff',0,6);vfxKick(x,y,8,0);VB.hs=9}
   else if(kind==='dig'){addSpark(x,y,'heavy');vfxDrops(x,y,-p.face,5,0);VB.hs=4}
   else {addSpark(x,y,'light');VB.hs=Math.max(VB.hs,1)}
@@ -257,7 +258,17 @@ function vbHuman(p){
   let mv=(r.r?1:0)-(r.l?1:0);p.tvx=mv*p.speed;
   const attacker=live&&VB.lastTeam===0&&VB.touches===2&&b.x<VB_NET;
   const doJump=()=>{p.vy=p.jump;p.y=FLOOR-1;p.state='air';p.t=0;sfx('jump',1,.4);vbMark(p.x,'jump');vbSand(p.x,FLOOR,20,1.1,0)};
-  if(jump&&!prev.jump&&ground&&!['bump','set'].includes(p.state))doJump();
+  const oppBall=live&&VB.lastTeam===1&&b.x>VB_NET;               // attaccano loro: il salto serve solo per il muro
+  if(jump&&!prev.jump&&ground&&!['bump','set'].includes(p.state)){
+    if(attacker){doJump();p.spikeQ=true}                          // attacchi tu: rincorsa e salto per schiacciare
+    else if(oppBall){p.blockQ=true;vbPop(p.x,p.y-p.c.h*1.3,'PRONTO A MURO','#7fd8ff',22)}
+  }
+  if(p.blockQ&&ground){
+    if(!oppBall)p.blockQ=false;
+    else{const tx=VB_NET-62;if(!mv&&Math.abs(p.x-tx)>10)p.tvx=Math.sign(tx-p.x)*p.speed;     // vai a rete da solo
+      const sp=VB.P.find(q=>q.team===1&&q.y<FLOOR-20&&Math.abs(q.x-VB_NET)<340);
+      const now=sp&&Math.hypot(b.x-sp.x,b.y-(sp.y-sp.c.h))<210;                          // il loro attaccante sta per colpire
+      if(now&&Math.abs(p.x-VB_NET)<210){doJump();p.blockQ=false}}}
   if(ground&&p.hitBuf>0&&p.act==='spike'&&live){
     // SCHIACCIA da terra: se attacchi prendi la rincorsa e salti, se attaccano loro salti a muro
     if(attacker&&b.y<p.y-p.c.h*.95&&Math.abs(p.x-VB_NET)<330){doJump();p.spikeQ=true;p.hitBuf=0}
@@ -286,10 +297,11 @@ function vbHint(){
   if(VB.phase==='serve')return null;
   if(b.held)return null;
   const pr=vbPredict(),mine=pr&&pr.x<VB_NET;
-  if(VB.lastTeam===0&&VB.touches===2&&b.x<VB_NET)return 'SCHIACCIA!';
+  if(VB.lastTeam===0&&VB.touches===2&&b.x<VB_NET)return '▲ SALTA E SCHIACCIA!';
   if(VB.lastTeam===0&&VB.touches===1&&mine)return 'ALZATA!';
   if(VB.lastTeam===1&&mine&&pr.t<70)return 'BAGHER!';
-  if(VB.lastTeam===1&&!mine&&Math.abs(A.x-VB_NET)<190&&VB.P.some(q=>q.team===1&&q.y<FLOOR-20))return 'SCHIACCIA = MURO!';
+  if(VB.lastTeam===1&&b.x>VB_NET&&VB.touches>=1&&!A.blockQ)return '▲ SALTA = MURO!';
+  if(A.blockQ)return 'MURO PRONTO...';
   return null;
 }
 // il compagno che non controlli: si piazza bene ma non tocca mai la palla
@@ -467,7 +479,7 @@ function vbStep(){
   vbBlockCheck();
   // telecamera: si avvicina all'attaccante in volo, poi segue la palla schiacciata
   {const att=P.find(p=>p.y<FLOOR-25&&VB.lastTeam===p.team&&VB.touches===2&&Math.abs(p.x-VB_NET)<340&&(b.x<VB_NET)===(p.team===0));
-   if(att){VB.cam={k:1.26,x:(att.x+b.x)/2,y:Math.min(att.y-att.c.h*.8,b.y)+90};
+   if(att){VB.cam={k:1.32,x:(att.x+b.x)/2,y:Math.min(att.y-att.c.h*.8,b.y)+90,att};
      if(VB.btRid!==VB.rid&&Math.hypot(b.x-att.x,b.y-(att.y-att.c.h))<240){VB.btRid=VB.rid;VB.bt=14}}
    else if(VB.spiked&&!VB.superBall)VB.cam={k:1.12,x:b.x,y:Math.max(b.y,FLOOR-300)+60};
    else VB.cam=null}
@@ -722,8 +734,8 @@ function drawVolley(){
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
-  ctx.save();
-  if(Math.abs(ZOOM.k-1)>.002){const fx=clamp(ZOOM.x,W/(2*ZOOM.k),W-W/(2*ZOOM.k)),fy=clamp(ZOOM.y,H/(2*ZOOM.k),H-H/(2*ZOOM.k));
+  ctx.save();VB.camT={k:1,fx:W/2,fy:H/2};
+  if(Math.abs(ZOOM.k-1)>.002){const fx=clamp(ZOOM.x,W/(2*ZOOM.k),W-W/(2*ZOOM.k)),fy=clamp(ZOOM.y,H/(2*ZOOM.k),H-H/(2*ZOOM.k));VB.camT={k:ZOOM.k,fx,fy};
     ctx.translate(W/2,H/2);ctx.scale(ZOOM.k,ZOOM.k);ctx.translate(-fx,-fy)}
   if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake*1.6,(Math.random()-.5)*G.shake);
   drawStage();
@@ -757,6 +769,7 @@ function drawVolley(){
       T.forEach((a,i)=>drawFighterImage(p,a.L,.1+.08*i,vbW(a.x),a.y,p.face,'lighter'))}else p.tr=[];
     if(VB.superBall&&VB.lastHit===p&&VB.phase==='play'){ctx.save();const g=ctx.createRadialGradient(p.x,p.y-p.c.h*.5,10,p.x,p.y-p.c.h*.5,p.c.h*.8);g.addColorStop(0,p.c.color+'88');g.addColorStop(1,p.c.color+'00');ctx.fillStyle=g;ctx.fillRect(p.x-p.c.h,p.y-p.c.h*1.4,p.c.h*2,p.c.h*1.6);ctx.restore()}
     if(VB.armed[p.team]&&typeof drawAura==='function'){try{drawAura({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,state:'x',aura:300,vis:{},pal:null},L,false)}catch(e){}}
+    if(VB.cam&&VB.cam.att===p&&!fxLite()){for(const [ox,oy] of [[-4,0],[4,0],[0,-4],[0,4]]){const L2={...L,ox:ox,oy:oy};drawFighterImage(p,L2,.5,vbW(p.x),p.y,p.face,'lighter')}}
     drawFighterImage(p,L,1,vbW(p.x),p.y,p.face);
     if(VB.armed[p.team]&&typeof drawAura==='function'){try{drawAura({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,state:'x',aura:300,vis:{},pal:null},L,true)}catch(e){}}
     if(p===VB.active&&VB.phase!=='intro'&&VB.phase!=='over'){const y=p.y-p.c.h*1.12-(L.lift||0)-Math.abs(Math.sin(G.frame*.15))*8;ctx.save();ctx.fillStyle='#7dff9b';ctx.strokeStyle='#000';ctx.lineWidth=4;
@@ -783,6 +796,7 @@ function drawVolley(){
   if(typeof drawSummonFront==='function')drawSummonFront();
   for(const o of VB.pops){const k=o.t/60,s=o.t<6?1.5-o.t/12:1;ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*2);ctx.translate(o.x,o.y-k*40);ctx.scale(s,s);txt(o.txt,0,0,o.size,o.col,'center',6,'#000',FTAG);ctx.restore()}
   ctx.restore();
+  vbCinema();
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
   if(VB.phase==='intro'){vbDrawIntro();return}
   if(VB.phase==='kwait'){vbDrawKwait();return}
@@ -917,6 +931,27 @@ function drawVolleyHud(){
   if(VB.phase==='serve'&&VB.server&&VB.server.team===0&&VB.pt>20)
     txt(document.body.classList.contains('touch')?'BATTUTA: BAGHER = dal basso  ·  SCHIACCIA = in salto':'BATTUTA: U = dal basso  ·  J = in salto',W/2,H-58,20,'#ffd23a','center',4,'#000',FTAG);
 }
+// effetti da film durante lo zoom sulla schiacciata
+function vbCinema(){
+  const on=VB.cam&&VB.cam.att&&VB.phase==='play'?1:0;VB.cine=(VB.cine||0)+(on-(VB.cine||0))*.18;const c=VB.cine,T=VB.camT||{k:1,fx:W/2,fy:H/2};
+  if(c>.02){
+    const a=VB.cam&&VB.cam.att,sx2=a?(a.x-T.fx)*T.k+W/2:W/2,sy2=a?(a.y-a.c.h*.7-T.fy)*T.k+H/2:H/2;
+    ctx.save();
+    // colori più intensi e bordi scuri
+    const v=ctx.createRadialGradient(sx2,sy2,120,sx2,sy2,W*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.5,`rgba(20,0,40,${.4*c})`);v.addColorStop(1,`rgba(0,0,0,${.9*c})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='overlay';ctx.fillStyle=`rgba(255,110,30,${.3*c})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
+    // linee di concentrazione da fumetto
+    {let sd=Math.floor(G.frame/2)*7;const rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};ctx.fillStyle=`rgba(255,255,255,${.55*c})`;
+      for(let i=0,n=fxLite()?36:60;i<n;i++){const an=rr()*6.283,w=.006+rr()*.014,r0=170+rr()*140;ctx.beginPath();ctx.moveTo(sx2+Math.cos(an)*r0,sy2+Math.sin(an)*r0);
+        ctx.lineTo(sx2+Math.cos(an-w)*1600,sy2+Math.sin(an-w)*1600);ctx.lineTo(sx2+Math.cos(an+w)*1600,sy2+Math.sin(an+w)*1600);ctx.fill()}}
+    // bande nere da cinema
+    const bh=58*c;ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);
+    if(a&&c>.6)txt((VB_SIG[a.c.id]||['SCHIACCIATA'])[0],W/2,H-bh/2+10,26,(VB_SIG[a.c.id]||[0,'#fff'])[1],'center',4,'#000',FDRIP);
+    ctx.restore()}
+  // fotogramma negativo all'impatto, come nei picchiaduro
+  if(VB.neg>0){VB.neg--;ctx.save();ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
+    if(VB.neg%2===0){ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore()}}
+}
 function vbDrawCall(){
   const c=VB.call;if(!c)return;const k=c.t,pop=k<8?2.3-1.3*easeOut(k/8):1+Math.sin(k*.3)*.02,a=k>60?1-(k-60)/15:1;
   ctx.save();ctx.globalAlpha=a;ctx.translate(W/2+(k<10?(Math.random()-.5)*14:0),H*.36);ctx.rotate(c.rot-.06);
@@ -929,9 +964,10 @@ function vbDrawCall(){
   ctx.restore();
 }
 function vbLegend(){
+  if((VB.cine||0)>.3)return;
   const touch=document.body.classList.contains('touch');
-  const t=touch?'LEVETTA muovi  ·  BAGHER ricezione  ·  ALZATA palleggio  ·  SCHIACCIA attacco, battuta, muro  ·  SUPER'
-                :'A D muovi  ·  U bagher  ·  I alzata  ·  J schiaccia / battuta / muro  ·  W salto  ·  L super  ·  P pausa';
+  const t=touch?'LEVETTA muovi · LEVETTA SU salta (muro / schiacciata)  ·  BAGHER  ·  ALZATA  ·  SCHIACCIA attacco e battuta  ·  SUPER'
+                :'A D muovi  ·  W salta (muro / schiacciata)  ·  U bagher  ·  I alzata  ·  J schiaccia / battuta  ·  L super  ·  P pausa';
   ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0a0a0c';roughPath(W/2-470,H-34,940,30,0,7,3);ctx.fill();ctx.restore();
   txt(t,W/2,H-12,17,'#fff','center',3,'#000',FTAG);
 }
