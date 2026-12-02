@@ -52,7 +52,7 @@ function vbCall(t,col,big){
 }
 function vbPop(x,y,t,col,size){VB.pops.push({x,y,t:0,txt:t,col:col||'#fff',size:size||30})}
 function vbSetupServe(){
-  const tm=VB.serveTeam,P=VB.P;VB.sig=null;VB.claw=null;VB.bolt=null;VB.rid=(VB.rid||0)+1;VB.slowUsed=0;VB.blocker=null;VB.phase='serve';VB.pt=0;VB.touches=0;VB.lastTeam=-1;VB.superBall=false;VB.trail=[];VB.rally=0;VB.spiked=0;VB.lastHit=null;
+  const tm=VB.serveTeam,P=VB.P;VB.hotCalled=0;VB.ghost=[];VB.fire=[];VB.cone=null;VB.sig=null;VB.claw=null;VB.bolt=null;VB.rid=(VB.rid||0)+1;VB.slowUsed=0;VB.blocker=null;VB.phase='serve';VB.pt=0;VB.touches=0;VB.lastTeam=-1;VB.superBall=false;VB.trail=[];VB.rally=0;VB.spiked=0;VB.lastHit=null;
   for(const p of P){p.state='ready';p.vx=p.tvx=0;p.vy=0;p.y=FLOOR;p.t=0;p.face=p.team===0?1:-1;p.wait=0;p.blockRoll=-1;
     p.x=vbHome(p)}
   const srv=P.find(p=>p.team===tm&&p.slot===VB.serveSlot[tm])||P.find(p=>p.team===tm);
@@ -109,6 +109,7 @@ function vbImpact(kind,b,p){
   else if(kind==='dig'){addSpark(x,y,'heavy');vfxDrops(x,y,-p.face,5,0);VB.hs=4}
   else {addSpark(x,y,'light');VB.hs=Math.max(VB.hs,1)}
   b.sq=7;b.sqA=Math.atan2(b.vy,b.vx);
+  if(kind==='spike'||kind==='super'){b.str=kind==='super'?30:22;VB.cone={x:b.x,y:b.y,a:Math.atan2(b.vy,b.vx),t:0,big:kind==='super'}}
 }
 function vbHit(p,kind,sup,auto){
   const b=VB.ball,P=VB.P,mate=P.find(q=>q.team===p.team&&q!==p),dir=p.team===0?1:-1;
@@ -395,6 +396,8 @@ function vbFxStep(){
   for(const m of VB.marks)m.t++;VB.marks=VB.marks.filter(m=>m.t<900);
   for(const o of VB.pops)o.t++;VB.pops=VB.pops.filter(o=>o.t<60);
   if(VB.call&&++VB.call.t>75)VB.call=null;
+  if(VB.fire){for(const f of VB.fire){f.t++;f.x+=f.vx;f.y+=f.vy;f.vy-=.05}VB.fire=VB.fire.filter(f=>f.t<f.life)}
+  if(VB.cone&&++VB.cone.t>12)VB.cone=null;
   if(VB.sigP){for(const q of VB.sigP){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=q.st==='gold'?.25:q.st==='water'?.4:.05;q.vx*=.95}VB.sigP=VB.sigP.filter(q=>q.t<q.life)}
   if(VB.claw&&++VB.claw.t>30)VB.claw=null;if(VB.bolt&&++VB.bolt.t>14)VB.bolt=null;
   // scia firmata mentre la palla vola
@@ -486,7 +489,13 @@ function vbStep(){
   if(VB.touches>3){vbPoint(VB.lastTeam===0?1:0,'4 TOCCHI!')}
 }
 function vbBallPhys(b,dead){
-  b.x+=b.vx;b.y+=b.vy;b.vy+=b.g||VB_G;b.rot+=b.spin+b.vx*.01;if(b.sq>0)b.sq--;
+  b.x+=b.vx;b.y+=b.vy;b.vy+=b.g||VB_G;b.rot+=b.spin+b.vx*.01;if(b.sq>0)b.sq--;if(b.str>0)b.str--;
+  {const spd=Math.hypot(b.vx,b.vy),hot=VB.rally>=8?Math.min(1,(VB.rally-7)/6):0;b.hot=hot;
+   if(!dead&&(spd>14||VB.superBall||hot>.3)){const F=VB.fire||(VB.fire=[]),n=VB.superBall?4:spd>14?2:1;
+     for(let i=0;i<n;i++)F.push({x:b.x+(Math.random()-.5)*10,y:b.y+(Math.random()-.5)*10,vx:-b.vx*.15+(Math.random()-.5)*1.5,vy:-b.vy*.15-Math.random()*1.2,t:0,life:14+Math.random()*10,sz:VB_BR*(.5+Math.random()*.5)});
+     if(F.length>160)F.splice(0,F.length-160)}
+   if(!dead&&spd>12){const Gh=VB.ghost||(VB.ghost=[]);Gh.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy,rot:b.rot,sq:0,held:false,str:b.str});if(Gh.length>6)Gh.shift()}else if(VB.ghost&&VB.ghost.length)VB.ghost.shift();
+   if(hot>=.99&&!VB.hotCalled&&!dead){VB.hotCalled=1;vbCall('PALLA ROVENTE!','#ff5a1a')}}
   if(b.float&&!dead)b.x+=Math.sin(VB.pt*.31)*.55;  // la float "balla" in aria
   const fast=VB.superBall||Math.hypot(b.vx,b.vy)>13;
   if(fast&&!dead){VB.trail.push({x:b.x,y:b.y});if(VB.trail.length>14)VB.trail.shift()}else if(VB.trail.length)VB.trail.shift();
@@ -674,7 +683,9 @@ function vbDrawBall(b){
   const r=VB_BR,sp=Math.hypot(b.vx,b.vy),ang=Math.atan2(b.vy,b.vx);
   ctx.save();ctx.translate(b.x,b.y);
   if(b.sq>0){const k=b.sq/8*.28;ctx.rotate(b.sqA);ctx.scale(1-k,1+k*.7);ctx.rotate(-b.sqA)}
-  else if(sp>9&&!b.held){const k=Math.min(.32,(sp-9)/40);ctx.rotate(ang);ctx.scale(1+k,1-k*.5);ctx.rotate(-ang)}
+  else if((sp>9||b.str>0)&&!b.held){const k=Math.min(.45,(sp-9)/34)+(b.str>0?b.str/22*.85:0);ctx.rotate(ang);ctx.scale(1+k,1-Math.min(.45,k*.45));ctx.rotate(-ang)}
+  if(b.float&&!b.held&&!b.ghost)ctx.translate(Math.sin(G.frame*1.7)*1.5,Math.cos(G.frame*2.3)*1.5);   // la float tremola
+  if(b.hot>0&&!VB.superBall){const g=ctx.createRadialGradient(0,0,r*.5,0,0,r*2.2);g.addColorStop(0,`rgba(255,90,20,${.7*b.hot})`);g.addColorStop(1,'rgba(255,40,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*2.2,0,7);ctx.fill()}
   if(VB.superBall){const g=ctx.createRadialGradient(0,0,4,0,0,r*2.6);g.addColorStop(0,'rgba(255,240,150,.95)');g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*2.6,0,7);ctx.fill()}
   const sk=(typeof SAVE!=='undefined'&&SAVE.vb&&SAVE.vb.skin)||'CLASSICO',SKC={CLASSICO:['#f6c21a','#fbf7ea','#1e56c8','#fbf7ea'],FUOCO:['#ff3a0a','#ffd23a','#8b0000','#ffe9c2'],ORO:['#ffd700','#fff3a0','#b8860b','#fff7d0'],NEON:['#ff3df0','#151520','#3dfcff','#202030'],GALASSIA:['#7a3dff','#0b0b2a','#3dfcff','#1a1240']}[sk]||['#f6c21a','#fbf7ea','#1e56c8','#fbf7ea'];
   if(!VB.superBall&&sk!=='CLASSICO'&&!b.held){const gl=ctx.createRadialGradient(0,0,r*.6,0,0,r*1.9);gl.addColorStop(0,SKC[0]+'88');gl.addColorStop(1,SKC[0]+'00');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.9,0,7);ctx.fill()}
@@ -689,7 +700,10 @@ function vbDrawBall(b){
   const sh=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r*1.05);sh.addColorStop(0,'rgba(255,255,255,.55)');sh.addColorStop(.45,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(40,30,10,.5)');
   ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(-r*.38,-r*.45,r*.22,r*.13,-.6,0,7);ctx.fill();
+  if(b.hot>0){ctx.globalCompositeOperation='source-atop';ctx.fillStyle=`rgba(255,60,0,${.45*b.hot})`;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
   ctx.strokeStyle='#2a2118';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();
+  // archi di rotazione quando gira forte
+  if(!b.held&&Math.abs(b.spin)>.25){ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.5;for(let i=0;i<2;i++){const a0=b.rot*1.3+i*Math.PI;ctx.beginPath();ctx.arc(0,0,r*1.45,a0,a0+1.1);ctx.stroke()}}
   ctx.restore();
 }
 function vbDrawSig(b){
@@ -781,7 +795,12 @@ function drawVolley(){
    if(A&&att&&A.y>=FLOOR&&Math.abs(A.x-VB_NET)<160&&VB.lastTeam===1&&G.frame%12<8)txt('SALTA! MURO!',A.x,A.y-A.c.h*1.35,30,'#7fd8ff','center',6,'#000',FTAG)}
   // palla con scia
   if(b){
-    ctx.save();for(let i=0;i<VB.trail.length;i++){const t=VB.trail[i],k=i/VB.trail.length;ctx.globalAlpha=k*.5;ctx.fillStyle=VB.superBall?(i%2?'#ffd23a':'#ff3a0a'):'#fffbe8';ctx.beginPath();ctx.arc(t.x,t.y,VB_BR*(.35+.6*k),0,7);ctx.fill()}ctx.restore();
+    if(VB.fire&&VB.fire.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const f of VB.fire){const k=f.t/f.life;ctx.globalAlpha=(1-k)*.8;
+      ctx.fillStyle=k<.3?'#fff3b0':k<.6?(VB.superBall?'#ff3a0a':'#ff9b2a'):'#ff3a1a';ctx.beginPath();ctx.arc(f.x,f.y,f.sz*(1-k*.6),0,7);ctx.fill()}ctx.restore()}
+    if(VB.ghost){VB.ghost.forEach((g,i)=>{ctx.save();ctx.globalAlpha=(i+1)/VB.ghost.length*.35;g.ghost=1;g.hot=b.hot;vbDrawBall(g);ctx.restore()})}
+    if(VB.cone){const c=VB.cone,k=c.t/12,L=(c.big?160:110)*(0.4+k);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.globalAlpha=(1-k)*.85;ctx.strokeStyle='#fff';ctx.lineWidth=4*(1-k)+1;
+      ctx.beginPath();ctx.moveTo(-L,-L*.45);ctx.quadraticCurveTo(-L*.2,-8,8,0);ctx.quadraticCurveTo(-L*.2,8,-L,L*.45);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(-L*.25,0,10+k*30,26+k*60,0,0,7);ctx.stroke();ctx.restore()}
     vbDrawSig(b);vbDrawBall(b);
   }
   // linee di velocità quando la palla vola (come negli anime)
@@ -957,7 +976,7 @@ function vbDrawCall(){
   ctx.save();ctx.globalAlpha=a;ctx.translate(W/2+(k<10?(Math.random()-.5)*14:0),H*.36);ctx.rotate(c.rot-.06);
   // raggi a fumetto dietro la scritta
   ctx.save();ctx.rotate(k*.01);for(let i=0;i<18;i++){ctx.rotate(Math.PI*2/18);ctx.fillStyle=i%2?c.col:'#fff';ctx.globalAlpha=a*.22;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(420*pop,-26);ctx.lineTo(420*pop,26);ctx.fill()}ctx.restore();
-  ctx.globalAlpha=a;const fit=Math.min(1,13/Math.max(1,c.txt.length));ctx.scale(pop*fit,pop*fit);
+  ctx.globalAlpha=a;const fit=Math.min(1,10/Math.max(1,c.txt.length)),pp=fit<1?1+(pop-1)*.4:pop;ctx.scale(pp*fit,pp*fit);
   txt(c.txt,6,6,c.big?120:90,'#000','center',0,'#000',FDRIP);
   txt(c.txt,0,0,c.big?120:90,c.col,'center',12,'#000',FDRIP);
   if(c.sub)txt(c.sub,0,c.big?82:66,34,'#fff','center',6,'#000',FTAG);
