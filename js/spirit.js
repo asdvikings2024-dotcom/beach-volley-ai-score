@@ -5,14 +5,14 @@
 // ============================================================
 const SPIRIT={
   fonzie:{name:'LEVIATANO DEL COURT'}, pask:{name:'TITANO SONICO'},      presidente:{name:'CERBERO DEL POTERE'},
-  mamba:{name:'TITANO REGGAE'},        ironhand:{name:'COLOSSO DI FERRO'}, showbird:{name:'FENICE NEON'},
+  mamba:{name:'COLOSSO SMERALDO'},        ironhand:{name:'COLOSSO DI FERRO'}, showbird:{name:'FENICE NEON'},
   titanico:{name:'ATLANTE SISMICO'},   cris:{name:'CICLONE SMERALDO'},   re:{name:'LEONE IMPERIALE'},
   mirko:{name:'ZEUS DELLA BIRRA'},     principe:{name:'DRAGO DELL’AURORA'},bagheer:{name:'PANTERA DELL’ABISSO'},
   coach:{name:'MINOTAURO STRATEGA'},
 };
 // immagini dei mostri disponibili (assets/spirits/<id>.webp); chi non ce l'ha usa la propria sagoma gigante
-const SPIRIT_IMG=['fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach'];
-function spiritLoad(){for(const id of SPIRIT_IMG)loadImg(`assets/spirits/${id}.webp?v=1`).then(v=>{if(v)IMG.spirit[id]=v})}
+const SPIRIT_IMG=['pask','mamba','fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach'];
+function spiritLoad(){for(const id of SPIRIT_IMG)loadImg(`assets/spirits/${id}.webp?v=2`).then(v=>{if(v)IMG.spirit[id]=v})}
 IMG.spirit={};
 function spiritEvent(e){
   let side=null,str=0;
@@ -25,6 +25,78 @@ function spiritEvent(e){
   if(cur&&age<cur.life*.6&&cur.str>str)return;          // non interrompere un mostro più grande
   if(cur&&cur.str===3&&str===3&&age<20)return;
   f.vis.sp={at:G.frame,str,life:str===3?70:str===2?34:16,named:e.type!=='hit'};
+  if(str===3||(str===2&&G.frame-(f.vis.lastSum||-999)>90)){f.vis.lastSum=G.frame;summonFx(f,str)}
+}
+// ------------------------------------------------------------
+//  EVOCAZIONE: tempesta, fulmini, nuvole, terremoto, onde d'urto
+// ------------------------------------------------------------
+const SUMMON=[];
+function makeBolt(x0,y0,x1,y1,depth){
+  // fulmine a zig-zag con ramificazioni
+  const pts=[[x0,y0]],n=9;
+  for(let i=1;i<n;i++){const k=i/n;pts.push([x0+(x1-x0)*k+rnd(-38,38),y0+(y1-y0)*k+rnd(-10,10)])}
+  pts.push([x1,y1]);const br=[];
+  if(depth>0)for(let i=2;i<n-1;i+=2)if(Math.random()<.55){const [bx,by]=pts[i];br.push(makeBolt(bx,by,bx+rnd(-160,160),by+rnd(60,170),depth-1))}
+  return {pts,br};
+}
+function summonFx(f,str){
+  const col=f.c.color||'#ffcf2e',x=sx(f.x)-f.face*50*f.sz,big=str===3;
+  const s={t:0,life:big?84:30,str,x,wx:f.x,col,face:f.face,bolts:[],rocks:[],clouds:[],sparks:[]};
+  const nb=big?4:1;
+  for(let i=0;i<nb;i++)s.bolts.push({at:i*(big?9:0)+(big?4:0),x:x+rnd(-260,260)*(big?1:.4),seed:makeBolt(0,0,0,0,0)});
+  if(big)for(let i=0;i<11;i++)s.clouds.push({x:rnd(-80,W+80),y:rnd(-40,150),r:rnd(120,240),v:rnd(-.6,.6)});
+  for(let i=0;i<(big?26:10);i++)s.rocks.push({x:x+rnd(-90,90),y:FLOOR,vx:rnd(-7,7),vy:rnd(-16,-6)*(big?1.2:.8),r:rnd(5,13),rot:rnd(0,6),vr:rnd(-.3,.3),col:Math.random()<.5?'#3a2e26':'#6b5846'});
+  for(let i=0;i<(big?40:14);i++)s.sparks.push({a:rnd(0,6.283),d:rnd(20,80),v:rnd(4,11),y:rnd(.2,.9)});
+  SUMMON.push(s);
+  G.shake=Math.max(G.shake,big?20:9);
+  vfxRing(f.x,col,true,f.z);if(big){vfxRing(f.x,'#ffffff',true,f.z)}
+  vfxKick(f.x,f.y-f.c.h*.6,big?10:5,f.z);
+  if(big){sfx('explode',.42,1);sfx('heavy',.4,.9);sfx('super',.55,.6);setTimeout(()=>sfx('explode',.5,.7),160);setTimeout(()=>sfx('crowd',.9,.5),300);buzz(f.side,320,1)}
+  else {sfx('explode',.6,.45);sfx('heavy',.55,.5)}
+}
+function drawSummonBack(){
+  for(const s of SUMMON){
+    const k=s.t/s.life,inn=Math.min(1,s.t/8),out=k>.7?1-(k-.7)/.3:1,a=inn*out;
+    if(s.str===3){
+      // il cielo si oscura e arrivano le nuvole di tempesta
+      ctx.save();const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(10,6,30,${.75*a})`);g.addColorStop(.6,`rgba(20,10,40,${.45*a})`);g.addColorStop(1,`rgba(0,0,0,${.25*a})`);
+      ctx.fillStyle=g;ctx.fillRect(-60,-60,W+120,H+120);
+      for(const c of s.clouds){c.x+=c.v;const flick=s.bolts.some(b=>s.t-b.at>=0&&s.t-b.at<4)?.55:0;
+        const rg=ctx.createRadialGradient(c.x,c.y,10,c.x,c.y,c.r);rg.addColorStop(0,`rgba(${60+flick*180},${55+flick*170},${80+flick*160},${.85*a})`);rg.addColorStop(1,'rgba(20,15,35,0)');
+        ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(c.x,c.y,c.r*1.5,c.r*.7,0,0,6.283);ctx.fill()}
+      // colonna di luce del colore del lottatore
+      const lg=ctx.createLinearGradient(s.x-120,0,s.x+120,0);lg.addColorStop(0,s.col+'00');lg.addColorStop(.5,s.col+'66');lg.addColorStop(1,s.col+'00');
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.6+.4*Math.sin(s.t*.5));ctx.fillStyle=lg;ctx.fillRect(s.x-120,-60,240,FLOOR+60);
+      ctx.restore();
+    }
+    // crepa nel terreno
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=s.col;ctx.lineWidth=3;ctx.shadowColor=s.col;ctx.shadowBlur=14;
+    const w=(s.str===3?260:120)*Math.min(1,s.t/6);ctx.beginPath();
+    for(let i=-6;i<=6;i++){const xx=s.x+i/6*w,yy=FLOOR+4+Math.sin(i*2.3)*5;i===-6?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke();ctx.restore();
+  }
+}
+function strokeBolt(b,w){ctx.beginPath();b.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.stroke();for(const c of b.br)strokeBolt(c,w*.6)}
+function drawSummonFront(){
+  for(let i=SUMMON.length-1;i>=0;i--){
+    const s=SUMMON[i];s.t++;if(s.t>s.life){SUMMON.splice(i,1);continue}
+    const k=s.t/s.life,a=k>.7?1-(k-.7)/.3:1;
+    ctx.save();
+    // fulmini: cadono dal cielo sul mostro, tremolano e si rigenerano
+    for(const b of s.bolts){const bt=s.t-b.at;if(bt<0||bt>(s.str===3?14:9))continue;
+      if(bt%3===0)b.g=makeBolt(b.x+rnd(-40,40),-40,s.x+rnd(-60,60),FLOOR-rnd(40,180),2);
+      const g=b.g;if(!g)continue;ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.globalAlpha=.35*a;ctx.strokeStyle=s.col;strokeBolt(g,18);ctx.globalAlpha=.7*a;strokeBolt(g,7);ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';strokeBolt(g,2.5);
+      if(bt<2){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(s.str===3?.55:.25)*(1-bt/2);ctx.fillStyle='#fff';ctx.fillRect(-60,-60,W+120,H+120)}}
+    // rocce e detriti che saltano dal terreno
+    ctx.globalCompositeOperation='source-over';
+    for(const r of s.rocks){r.x+=r.vx;r.y+=r.vy;r.vy+=.75;r.rot+=r.vr;if(r.y>FLOOR+6){r.y=FLOOR+6;r.vy*=-.3;r.vx*=.7}
+      ctx.globalAlpha=a;ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle=r.col;ctx.fillRect(-r.r/2,-r.r/2,r.r,r.r*.8);ctx.restore()}
+    // scintille di energia che spiralano verso l'alto
+    ctx.globalCompositeOperation='lighter';
+    for(const p of s.sparks){const ang=p.a+s.t*.12,d=p.d+s.t*p.v*.6,yy=FLOOR-p.y*300-s.t*p.v*.8;
+      ctx.globalAlpha=a*(1-k);ctx.fillStyle=Math.random()<.3?'#fff':s.col;ctx.fillRect(s.x+Math.cos(ang)*d,yy,4,4)}
+    ctx.restore();
+  }
 }
 const SP_CV=document.createElement('canvas');
 function spiritTint(f,L,col){
@@ -69,6 +141,6 @@ function drawSpirit(f,L){
   // nome del mostro sulle super e sull'AURA
   if(sp.named&&a>6&&a<sp.life-8&&SPIRIT[f.c.id]){
     const ta=Math.min(1,(a-6)/6)*Math.min(1,(sp.life-8-a)/8);ctx.save();ctx.globalAlpha=ta;
-    txt(SPIRIT[f.c.id].name,Math.max(160,Math.min(W-160,bx)),Math.max(118,by-f.c.h*sc*.98),30,col,'center',6);ctx.restore();
+    txt(SPIRIT[f.c.id].name,Math.max(160,Math.min(W-160,bx)),Math.max(160,by-f.c.h*sc*.98),30,col,'center',6);ctx.restore();
   }
 }
