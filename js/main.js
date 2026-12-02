@@ -733,7 +733,7 @@ async function boot(){
     if(cv.width!==Math.round(W*RS)){cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}};
   fit();addEventListener('resize',fit);
   APP.diff='normal';APP.voice=true;
-  splashSparks();pwaSetup();arenaUnlockSync();onlineInit();
+  splashSparks();pwaSetup();arenaUnlockSync();onlineInit();if(typeof netCheckLink==='function')netCheckLink();
   $('#b-account').onclick=()=>{initAudio();accountOpen()};$('#b-leader').onclick=()=>{initAudio();leaderOpen()};
   $('#b-medals').onclick=()=>{initAudio();showMedals()};medalTitle();
   document.querySelectorAll('[data-tsize]').forEach(b=>b.onclick=()=>{TM.size=+b.dataset.tsize;tmDefaultSlots(TM.size);tmRenderSetup();sfx('menu_move',1,.5)});

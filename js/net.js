@@ -45,7 +45,11 @@ function netView(st,extra=''){
   const codeBox=(id,ro,ph)=>`<textarea id="${id}" ${ro?'readonly':''} spellcheck="false" placeholder="${ph||''}"></textarea>`;
   const V={
     home:`${NET.game==='volley'?'<p class="net-p" style="color:#ffd23a"><b>🏐 BEACH VOLLEY · 1 VS 1 ONLINE</b></p>':''}<p class="net-p">Giocate ognuno sul proprio telefono o tablet. Funziona meglio con <b>lo stesso Wi-Fi</b> o con l'hotspot di uno dei due telefoni.<br>Uno <b>crea</b> la partita, l'altro <b>entra</b>: vi scambiate due codici (per esempio su WhatsApp) e si gioca.</p>
-      <button id="n-host" class="primary">CREA PARTITA<small>Sarai il Giocatore 1 e sceglierai l'arena</small></button>
+      ${ONLINE.on?`<button id="n-quick" class="primary">⚡ PARTITA VELOCE<small>Sfida subito chi è online adesso, da qualsiasi rete</small></button>
+      <button id="n-room">🔗 INVITA UN AMICO CON UN LINK<small>Crei la stanza e mandi il link: l'amico lo tocca e si gioca</small></button>
+      <button id="n-rcode">🔑 HO UN CODICE STANZA<small>5 lettere ricevute dall'amico</small></button>
+      <p class="net-p" style="opacity:.7;margin-top:10px">Senza internet (stesso Wi-Fi), scambiandovi codici lunghi:</p>`:''}
+      <button id="n-host" class="${ONLINE.on?'':'primary'}">CREA PARTITA<small>Sarai il Giocatore 1 e sceglierai l'arena</small></button>
       <button id="n-join">ENTRA IN PARTITA<small>Hai ricevuto un codice dall'amico</small></button>
       <button id="n-back">INDIETRO</button>`,
     wait:`<p class="net-p">${extra||'Preparo il codice…'}</p><button id="n-cancel">ANNULLA</button>`,
@@ -60,13 +64,22 @@ function netView(st,extra=''){
     guest2:`<p class="net-p">Ora manda <b>questo codice di risposta</b> all'amico e aspetta che lo incolli.</p>${codeBox('n-code',1)}
       <div class="net-row"><button id="n-copy">COPIA</button>${share?'<button id="n-share">CONDIVIDI</button>':''}</div>
       <p class="net-p net-wait">In attesa del collegamento…</p><button id="n-cancel">ANNULLA</button>`,
+    room:`<p class="net-p">Manda il link all'amico: appena lo tocca, la partita parte.</p>
+      <div class="room-code">${NET.room||''}</div><div class="net-row"><button id="n-rshare" class="primary">INVIA IL LINK</button><button id="n-rcopy">COPIA</button></div>
+      <p class="net-p net-wait">${extra||'In attesa dell’amico…'}</p><button id="n-cancel">ANNULLA</button>`,
+    roomjoin:`<p class="net-p">Scrivi il codice della stanza (5 lettere).</p><input id="n-rin" maxlength="5" autocapitalize="characters" autocomplete="off" class="room-in" placeholder="ABCDE">
+      <div class="net-row"><button id="n-rgo" class="primary">ENTRA</button></div><button id="n-cancel">ANNULLA</button>`,
+    quick:`<div class="room-code" style="font-size:34px">⚡ ${NET.game==='volley'?'BEACH VOLLEY':'LOTTA'}</div><p class="net-p net-wait">${extra||'Cerco un avversario…'}</p>
+      <p class="net-p" style="opacity:.75">Intanto puoi mandare il link a un amico: <b>${NET.room||''}</b></p><div class="net-row"><button id="n-rshare">INVITA UN AMICO</button></div><button id="n-cancel">ANNULLA</button>`,
     error:`<p class="net-p net-err">${extra}</p><button id="n-retry" class="primary">RIPROVA</button><button id="n-back">INDIETRO</button>`,
   };
   b.innerHTML=V[st];
   const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
-  on('n-host',netHost);on('n-join',()=>netView('guest1'));
+  on('n-host',netHost);on('n-quick',netQuick);on('n-room',()=>netRoomHost(false));on('n-rcode',()=>netView('roomjoin'));
+  on('n-rshare',netRoomShare);on('n-rcopy',()=>{navigator.clipboard&&navigator.clipboard.writeText(netRoomLink()).then(()=>toast('LINK COPIATO'),()=>toast(netRoomLink()))});
+  on('n-rgo',()=>{const c=($('#n-rin').value||'').trim().toUpperCase();if(c.length<5)return toast('Il codice ha 5 lettere');netRoomJoin(c)});on('n-join',()=>netView('guest1'));
   on('n-back',()=>{const v=NET.game==='volley';netClose(true);if(v){show('vb-menu');if(typeof vbMenuProg==='function')vbMenuProg()}else{show('vs-menu');updatePadInfo()}});
-  on('n-cancel',()=>{netClose(true);netView('home')});on('n-retry',()=>{netClose(true);netView('home')});
+  on('n-cancel',()=>{netRoomCleanup(true);netClose(true);netView('home')});on('n-retry',()=>{netClose(true);netView('home')});
   on('n-copy',()=>netCopy());on('n-share',()=>netShare());
   on('n-paste',async()=>{try{const t=await navigator.clipboard.readText();$('#n-in').value=t}catch(e){$('#n-in').focus();toast('Tieni premuto nel riquadro e scegli Incolla')}});
   on('n-go',()=>st==='host1'?netHostAnswer():netJoin());
@@ -80,6 +93,58 @@ function netCopy(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
 }
 function netShare(){navigator.share({text:NET.code}).catch(()=>netCopy())}
+// ---------- stanze online (Firebase): link da toccare, codice di 5 lettere, partita veloce ----------
+const ROOM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+function netRoomLink(){return location.origin+location.pathname+'?stanza='+NET.room}
+function netRoomShare(){const url=netRoomLink(),txt=`Sfidami a King of the Court${NET.game==='volley'?' · Beach Volley':''}! Tocca il link: ${url}`;
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('LINK COPIATO'))}
+function netRoomCleanup(del){try{NET.roomUnsub&&NET.roomUnsub()}catch(e){}NET.roomUnsub=null;clearTimeout(NET.quickT);
+  if(del&&NET.room&&NET.roomMine&&ONLINE.on){const F=ONLINE.fb;F.deleteDoc(F.doc(ONLINE.db,'rooms',NET.room)).catch(()=>{})}if(del){NET.room=null;NET.roomMine=false}}
+async function netRoomHost(quick,msg){
+  if(!netSupported())return;if(!ONLINE.on)return netView('error','Online non disponibile: controlla la connessione.');
+  netView('wait','Preparo la stanza…');NET.host=true;NET.side=0;
+  try{
+    const pc=netNewPC();netBindDC(pc.createDataChannel('kotc',{ordered:true}));
+    await pc.setLocalDescription(await pc.createOffer());await gatherDone(pc);
+    const offer=await encodeDesc(pc.localDescription),F=ONLINE.fb;let code='';
+    for(let i=0;i<5;i++)code+=ROOM_ABC[Math.floor(Math.random()*ROOM_ABC.length)];
+    await F.setDoc(F.doc(ONLINE.db,'rooms',code),{game:NET.game||'fight',offer,answer:'',state:'open',quick:!!quick,t:Date.now()});
+    NET.room=code;NET.roomMine=true;netView(quick?'quick':'room',msg);
+    NET.roomUnsub=F.onSnapshot(F.doc(ONLINE.db,'rooms',code),async snap=>{const d=snap.data();if(!d)return;
+      if(d.state==='taken'&&!d.answer&&(APP.screen==='net'))$('#net-body .net-wait')&&($('#net-body .net-wait').textContent='Avversario trovato! Collego…');
+      if(d.answer&&NET.pc&&!NET.pc.remoteDescription){try{await NET.pc.setRemoteDescription(await decodeDesc(d.answer));netTimeout(25000)}catch(e){console.warn(e)}}});
+  }catch(e){console.error(e);netView('error','Non riesco a creare la stanza. Riprova tra poco.')}
+}
+async function netRoomJoin(code,room){
+  if(!netSupported())return;if(!ONLINE.on)return netView('error','Online non disponibile: controlla la connessione.');
+  netView('wait','Entro nella stanza '+code+'…');const F=ONLINE.fb,ref=F.doc(ONLINE.db,'rooms',code);
+  try{
+    let d=room;
+    if(!d){await F.runTransaction(ONLINE.db,async tr=>{const s2=await tr.get(ref);if(!s2.exists())throw new Error('nostanza');const v=s2.data();if(v.state!=='open')throw new Error('piena');tr.update(ref,{state:'taken'});d=v})}
+    NET.game=d.game==='volley'?'volley':'fight';NET.host=false;NET.side=1;NET.room=code;NET.roomMine=false;
+    const pc=netNewPC();pc.ondatachannel=e=>netBindDC(e.channel);
+    await pc.setRemoteDescription(await decodeDesc(d.offer));await pc.setLocalDescription(await pc.createAnswer());await gatherDone(pc);
+    await F.updateDoc(ref,{answer:await encodeDesc(pc.localDescription),state:'taken'});
+    netView('wait','Collegamento in corso…');netTimeout(30000);
+  }catch(e){console.warn(e);netView('error',e.message==='nostanza'?'Stanza '+code+' non trovata: chiedi un nuovo link all’amico.':e.message==='piena'?'Questa stanza è già piena.':'Non riesco a entrare nella stanza. Riprova.')}
+}
+async function netQuick(){
+  if(!ONLINE.on)return netView('error','Online non disponibile: controlla la connessione.');
+  netView('wait','Cerco un avversario…');const F=ONLINE.fb,g=NET.game||'fight';
+  try{
+    const snap=await F.getDocs(F.query(F.collection(ONLINE.db,'rooms'),F.where('quick','==',true),F.limit(30)));
+    const open=snap.docs.map(x=>({id:x.id,...x.data()})).filter(r=>r.state==='open'&&r.game===g&&Math.abs(Date.now()-(r.t||0))<300000).sort((a,b)=>b.t-a.t);
+    for(const r of open){let ok=false,v=null;try{await F.runTransaction(ONLINE.db,async tr=>{const s2=await tr.get(F.doc(ONLINE.db,'rooms',r.id));v=s2.data();if(!s2.exists()||v.state!=='open')throw 0;tr.update(F.doc(ONLINE.db,'rooms',r.id),{state:'taken'});ok=true})}catch(e){}
+      if(ok)return netRoomJoin(r.id,v)}
+  }catch(e){console.warn(e)}
+  await netRoomHost(true,'Nessuno in attesa: sei in coda. Appena qualcuno cerca una partita, si parte!');
+  NET.quickT=setTimeout(()=>{if(APP.screen==='net'&&!NET.on){const w=$('#net-body .net-wait');if(w)w.textContent='Ancora nessuno… invita un amico col link o riprova più tardi.'}},90000);
+}
+// link aperto: ?stanza=ABCDE
+function netCheckLink(){
+  const m=location.search.match(/[?&]stanza=([A-Za-z]{5})/);if(!m)return;
+  const go=()=>{if(!ONLINE.on||APP.screen==='loading'){if((NET.linkTry=(NET.linkTry||0)+1)<60)setTimeout(go,500);return}
+    history.replaceState(null,'',location.pathname);show('net');netRoomJoin(m[1].toUpperCase())};go()}
 function netSupported(){
   if(typeof RTCPeerConnection==='undefined'){netView('error','Questo browser non permette il collegamento diretto tra telefoni. Prova con Chrome o Safari aggiornati.');return false}
   return true;
@@ -116,7 +181,7 @@ async function netJoin(){
 function netTimeout(ms=20000){clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Controllate di essere sulla stessa rete Wi-Fi (o usate l’hotspot di uno dei due) e riprovate.')},ms)}
 function netBindDC(dc){
   NET.dc=dc;
-  dc.onopen=()=>{clearTimeout(NET.toH);NET.on=true;NET.code='';toast('COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
+  dc.onopen=()=>{clearTimeout(NET.toH);NET.on=true;NET.code='';netRoomCleanup(true);toast('COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
     APP.mode='versus';APP.vsKind='net';openSelect('versus');netPingLoop()};
   dc.onclose=()=>netLost();
   dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}netMsg(m)};

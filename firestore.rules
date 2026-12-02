@@ -1,6 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // stanze per collegare due telefoni (si cancellano appena collegati)
+    match /rooms/{code} {
+      allow read: if true;
+      allow create: if code.size() == 5
+        && request.resource.data.keys().hasOnly(['game','offer','answer','state','quick','t'])
+        && request.resource.data.offer is string && request.resource.data.offer.size() < 20000
+        && request.resource.data.state == 'open';
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer','state'])
+        && request.resource.data.answer is string && request.resource.data.answer.size() < 20000;
+      allow delete: if true;
+    }
     // classifiche pubbliche in lettura; ognuno scrive solo il proprio profilo
     match /players/{uid} {
       allow read: if true;
