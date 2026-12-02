@@ -38,7 +38,7 @@ function vbSetupServe(){
     const side=p.team===0?-1:1;p.x=VB_NET+side*(p.slot===0?400:170)}
   const srv=P.find(p=>p.team===tm&&p.slot===VB.serveSlot[tm]);
   srv.x=tm===0?VB_L+40:VB_R-40;srv.state='serve';VB.server=srv;
-  VB.ball={x:srv.x+srv.face*28,y:FLOOR-srv.c.h*.62,vx:0,vy:0,g:VB_G,held:true,spin:0,rot:0,sq:0,sqA:0,float:0,bounces:0};
+  const hh=vbHand(srv);VB.ball={x:hh.x,y:hh.y,vx:0,vy:0,g:VB_G,held:true,spin:0,rot:0,sq:0,sqA:0,float:0,bounces:0};
   const s=VB.score;if((s[0]>=VB_WIN-1||s[1]>=VB_WIN-1)&&s[0]!==s[1])vbBanner('MATCH POINT',(s[0]>s[1]?'NOI':'LORO')+' A UN PUNTO DALLA VITTORIA',90,'#ff4d5e');
 }
 // ---- traiettorie ---------------------------------------------
@@ -181,6 +181,13 @@ function vbHuman(p){
   }
 }
 function vbDive(p,d){p.face=d;p.state='dive';p.t=0;p.vx=d*p.speed*2.5;p.vy=-4.5;p.y=FLOOR-1;sfx('dash',1,.7);addDust(vbW(p.x),FLOOR,.8)}
+// punto delle mani nella posa "pronto": la palla appoggiata sui palmi
+function vbHand(p){
+  const d=ANIM[p.c.id]&&ANIM[p.c.id].vbA&&ANIM[p.c.id].vbA[0],im=IMG.anim[p.c.id]&&IMG.anim[p.c.id].vbA&&IMG.anim[p.c.id].vbA[0];
+  if(!d||!im||d.hx===undefined)return {x:p.x+p.face*p.c.h*.18,y:p.y-p.c.h*.6};
+  const k=charScale(p)*d.k,w=im.width*k,h=im.height*k,bob=p.state==='serve'?Math.sin(VB.pt*.12)*2:0;
+  return {x:p.x+p.face*(d.hx*w-VB_BR*.55),y:p.y-d.hy*h-VB_BR*.75+bob};
+}
 function vbServe(p,jumpServe){
   p.state='serveToss';p.t=0;VB.ball.held=false;VB.ball.g=VB_G;VB.ball.vy=-9.5;VB.ball.vx=p.face*.6;VB.ball.spin=.1;p.jumpServe=!!jumpServe;
 }
@@ -290,7 +297,7 @@ function vbStep(){
     if(p.state!=='dive'&&b&&!b.held&&Math.abs(b.x-p.x)>20&&p.state!=='serveToss')p.face=p.team===0?1:-1;
   }
   if(!b)return;
-  if(b.held){const s=VB.server;b.x=s.x+s.face*28;b.y=s.y-s.c.h*.62+Math.sin(VB.pt*.15)*3;return}
+  if(b.held){const h=vbHand(VB.server);b.x=h.x;b.y=h.y;return}
   vbBallPhys(b,false);
   if(VB.phase!=='play'&&VB.phase!=='serve')return;
   vbBlockCheck();
@@ -348,8 +355,8 @@ function vbLook(p){
   const t=p.t,b=VB.ball,ballOther=b&&!b.held&&(b.x<VB_NET)!==(p.team===0);
   switch(p.state){
     case 'ready':use('vbA',0)||use('crouch',0)||use('idle',0);L.sy=1+Math.sin(G.frame*.12+p.slot*2)*.012;break;
-    case 'serve':use('idle',Math.floor(G.frame/9)%4);break;
-    case 'walk':{const n=A&&A.walk?A.walk.length:4;if(Math.abs(p.vx)<2.2&&use('vbA',0)){L.lift=Math.abs(Math.sin(G.frame*.4))*5}else use('walk',Math.floor(G.frame/4)%n);L.rot=p.vx*p.face*.012;break}
+    case 'serve':use('vbA',0)||use('idle',0);L.sy=1+Math.sin(VB.pt*.12)*.01;break;
+    case 'walk':{if(use('vbA',0)){const ph=p.x*.09;L.lift=Math.abs(Math.sin(ph))*7;L.rot=Math.sin(ph)*.03+p.vx*p.face*.01}else use('walk',Math.floor(G.frame/4)%4);break}
     case 'land':use('vbA',0)||use('crouch',0);L.sy=.94;break;
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140))use('vbA',2)||use('jump',2); // muro: mani alte
@@ -360,7 +367,7 @@ function vbLook(p){
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbB',2);else use('vbB',0)||use('fireball',0);break;
     case 'serveHit':p.y<FLOOR?use('vbB',3):use('vbB',1)||use('fireball',1);break;
     case 'dive':use('vbA',3)||use('fall',1);break;
-    case 'cheer':use('taunt',Math.floor((G.frame+p.slot*7)/10)%3)||use('win',0)||use('idle',0);break;
+    case 'cheer':{const ph=(G.frame+p.slot*9)%36;use('vbB',1)||use('idle',0);L.lift=ph<18?Math.sin(ph/18*Math.PI)*28:0;break}
     case 'sad':use('vbA',0)||use('idle',0);L.sy=.97;L.rot=-.04;break;
   }
   return L;
