@@ -312,6 +312,9 @@ function dossier(i){
   const st=(n,v)=>`<div class="stat"><span>${n}</span><i style="--v:${Math.max(1,Math.min(5,v))}"></i></div>`;
   const pw=Math.round((c.dmg-.9)*25+2),sp=Math.round((c.walkF-3.2)*2+1),df=Math.round((c.hp-1100)/45+2);
   const list=Object.values(s).map(x=>x.name).concat([c.super.name+' (SUPER)']);
+  if(APP.mode==='volley'&&typeof VB_ST!=='undefined'){const v=VB_ST[c.id]||[3,3,3,3],g=VB_SIG[c.id]||['SCHIACCIATA'];
+    return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>Beach volley</small>
+    ${st('POTENZA',v[0])}${st('SALTO',v[1])}${st('DIFESA',v[2])}${st('MURO',v[3])}<ul><li>Schiacciata firmata: <b>${g[0]}</b></li></ul><button id="pal-btn" class="locked" style="display:none"></button></div>`}
   return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>${c.style}</small>
     ${st('POTENZA',pw)}${st('VELOCITÀ',sp)}${st('RESISTENZA',df)}<ul>${list.map(n=>`<li>${n}</li>`).join('')}</ul>
     <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?PAL_NAME[APP.altPick]+' · cambia':'COLORE 2 🔒 finisci la Storia'}</button>
@@ -749,7 +752,7 @@ async function boot(){
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{if(b.dataset.vs==='net')return netOpen();if(b.dataset.vs==='tourney')return tourneyOpen();APP.vsKind=b.dataset.vs;openSelect('versus')});
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
   $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();show('vb-menu')};
-  document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t'};APP.vbTour=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
+  document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t',kotc:k[0]==='k'};APP.vbTour=null;APP.vbK=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
   $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
   $('#b-rumble').onclick=()=>{initAudio();show('rumble-menu');$('#rp-info').textContent=rumbleControlsText(1)};
