@@ -241,9 +241,9 @@ function readHuman(f,o){
     for(const t of pick)if(s[t]){want.push(t+(lv?'H':'L'));c.shortcut=true;break}
   }
   // comandi alla Street Fighter, tolleranti: la diagonale si può saltare (giù poi avanti basta)
-  const dp=motion(h,[6,2,3],18)||motion(h,[6,3,2,3],20);
+  const dp=motion(h,[6,2,3],18)||motion(h,[6,3,2,3],20)||motion(h,[6,2],12)||motion(h,[6,3],10);   // → ↓ basta
   const hcf=motion(h,[4,1,2,3,6],28)||motion(h,[4,2,6],26),hcb=motion(h,[6,3,2,1,4],28)||motion(h,[6,2,4],26);
-  const qcf=motion(h,[2,3,6],22)||motion(h,[2,6],14),qcb=motion(h,[2,1,4],22)||motion(h,[2,4],14);
+  const qcf=motion(h,[2,3,6],24)||motion(h,[2,6],18),qcb=motion(h,[2,1,4],24)||motion(h,[2,4],18);
   const add=(L,lv)=>{const t=L.find(x=>f.c.specials&&f.c.specials[x]&&(x!=='dive'||airborne(f)));if(t)want.push(t+lv)};   // la prima speciale che il personaggio ha
   if(P){const lv=LV(exP,lvlP);
     if(dp) add(['rising','rush'],lv);
@@ -308,7 +308,7 @@ function updateFighter(f,o){
       const threat=incomingThreat(o,f);
       if(f.crouching){f.state='crouch';f.vx=0}
       else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1)}
-      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB} }
+      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.2/*passi indietro più svelti*/} }
       else {f.state='idle';f.vx=0}
       if(G.ring&&f.cmd.zdir&&!f.crouching){f.z=clamp((f.z||0)+f.cmd.zdir*f.c.walkF*.8,0,ZDEPTH);if(f.state==='idle')f.state='walk'}
       f.guardPose=threat&&holdingBack(f);

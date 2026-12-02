@@ -129,10 +129,11 @@ function say(text){
   }catch(e){}
 }
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>pickVoice();
+const NATIVE_RANDOM=Math.random;   // i suoni non devono toccare il caso condiviso dell'online
 function sfx(name,rate=1,vol=.8){
   if(name==='whoosh'&&rate<1){name='whooshH';rate*=1.15}
   const V=SFX_VARS[name];
-  if(V){const ok=V.filter(v=>AUDIO.buf[v]);if(ok.length){let k=Math.floor(Math.random()*ok.length);if(ok.length>1&&ok[k]===SFX_LAST[name])k=(k+1)%ok.length;SFX_LAST[name]=ok[k];name=ok[k]}}
+  if(V){const ok=V.filter(v=>AUDIO.buf[v]);if(ok.length){let k=Math.floor(NATIVE_RANDOM()*ok.length);if(ok.length>1&&ok[k]===SFX_LAST[name])k=(k+1)%ok.length;SFX_LAST[name]=ok[k];name=ok[k]}}
   if(name==='cheer'){const now=AUDIO.ctx&&AUDIO.ctx.currentTime;if(SFX_LAST.cheerT&&now-SFX_LAST.cheerT<1.2)return;SFX_LAST.cheerT=now}
   const a=AUDIO.ctx,b=AUDIO.buf[name]; if(!a||!b)return;
   const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(a.destination);s.start();
@@ -405,13 +406,13 @@ function pause(on){
 function moveListHTML(ci){
   const c=CHARS[ci],s=c.specials,row=(n,k,d='')=>`<tr><td>${n}</td><td class="k">${k}</td><td>${d}</td></tr>`;
   let h=`<h3 style="color:${c.color}">${c.name}</h3><table>`;
-  if(s.fireball)h+=row(s.fireball.name,'↓ ↘ → + PUGNO','a distanza');
-  if(s.rising)h+=row(s.rising.name,'→ ↓ ↘ + PUGNO','anti-aereo, invincibile all’inizio');
-  if(s.rush)h+=row(s.rush.name,'↓ ↙ ← + CALCIO',s.rush.armor?'carica con armatura':'carica in avanti');
-  if(s.grab)h+=row(s.grab.name,'← ↙ ↓ ↘ → + PUGNO','presa di comando, non si para');
-  if(s.dive)h+=row(s.dive.name,'in salto ↓ ↘ → + CALCIO','picchiata, va parata in piedi');
-  if(s.counter)h+=row(s.counter.name,'↓ ↙ ← + PUGNO','para e risponde se ti colpiscono');
-  h+=row('SUPER · '+c.super.name,'↓ ↘ → ↓ ↘ → + PUGNO','oppure tasto SUPER · costa 1 barra');
+  if(s.fireball)h+=row(s.fireball.name,'↓ → + PUGNO','a distanza (anche ↓↘→)');
+  if(s.rising)h+=row(s.rising.name,'→ ↓ + PUGNO','anti-aereo, invincibile all’inizio');
+  if(s.rush)h+=row(s.rush.name,'↓ ← + CALCIO',s.rush.armor?'carica con armatura':'carica in avanti');
+  if(s.grab)h+=row(s.grab.name,'← ↓ → + PUGNO','presa di comando, non si para');
+  if(s.dive)h+=row(s.dive.name,'in salto ↓ → + CALCIO','picchiata, va parata in piedi');
+  if(s.counter)h+=row(s.counter.name,'↓ ← + PUGNO','para e risponde se ti colpiscono');
+  h+=row('SUPER · '+c.super.name,'↓ → ↓ → + PUGNO','oppure tasto SUPER · costa 1 barra');
   h+=row('LAUNCHER','↓ + PUGNO FORTE','poi ↑ per il super salto e combo aerea');
   h+=row('SPAZZATA','↓ + CALCIO FORTE','atterra, va parata bassa');
   h+=row('PRESA','→ o ← + PUGNO FORTE da vicino','');
@@ -606,7 +607,7 @@ function fixedStep(){
     const r=netAdvance();
     if(r.sampled)for(const k in TAPS)delete TAPS[k];
     if(!r.go)return;
-    fixedInner();netAfterFrame();return;
+    if(VB.on&&APP.mode==='volley')netWithRng(fixedInner);else fixedInner();netAfterFrame();return;
   }
   fixedInner();
   for(const k in TAPS)delete TAPS[k];
@@ -753,6 +754,7 @@ async function boot(){
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
   $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();vbMenuProg();show('vb-menu')};
   $('#vb-skin').onclick=()=>{vbNextSkin();sfx('menu_move',1.2,.5)};
+  $('#vb-online').onclick=()=>{initAudio();netOpen('volley')};
   $('#vb-cost').onclick=()=>{vbNextCost();sfx('menu_move',1.2,.5)};
   $('#vb-rank').onclick=()=>{initAudio();typeof leaderOpen==='function'?leaderOpen('volley'):toast('Classifica non disponibile')};
   $('#vb-pl').onclick=()=>{APP.vbPlayers={'1':'coop',coop:'vs',vs:'1'}[APP.vbPlayers||'1'];vbMenuPl();sfx('menu_move',1.2,.5)};
@@ -776,7 +778,7 @@ async function boot(){
   $('#p-resume').onclick=()=>pause(false);
   $('#p-moves').onclick=()=>{$('#movelist').innerHTML=moveListHTML(APP.p1);show('moves')};
   $('#m-back').onclick=()=>show('pause');
-  $('#p-replay').onclick=()=>{if(!VB.on||!VB.lastRec){toast('Nessuna azione da rivedere: gioca prima un punto');return}G.paused=false;show(null);playMusic(fightTrack());vbStartReplay(VB.lastRec)};
+  $('#p-replay').onclick=()=>{if(VB.net){toast('Online non si può rivedere l’azione');return}if(!VB.on||!VB.lastRec){toast('Nessuna azione da rivedere: gioca prima un punto');return}G.paused=false;show(null);playMusic(fightTrack());vbStartReplay(VB.lastRec)};
   $('#p-save').onclick=()=>{if(!VB.on||!VB.lastRec){toast('Nessuna azione da salvare: gioca prima un punto');return}G.paused=false;show(null);if(vbStartReplay(VB.lastRec)){vbRecordStart();toast('Registrazione in corso…',2500)}};
   $('#p-restart').onclick=()=>{G.paused=false;if(APP.mode==='volley'&&APP.vbLast)startVolley(...APP.vbLast);else if(G.rumble)startRumble(APP.p1);else startMatch(APP.p1,APP.p2)};
   $('#p-menu').onclick=()=>{if(typeof vbStop==='function')vbStop();if(NET.on){netSend({t:'bye'});netClose(true)}G.paused=false;G.phase='menu';stopMusic();show('title')};

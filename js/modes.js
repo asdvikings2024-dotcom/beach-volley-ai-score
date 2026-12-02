@@ -179,9 +179,9 @@ const TUTORIAL=[
  {t:'Para: tieni INDIETRO mentre il manichino attacca',dummy:'attack',ok:(a,d,T)=>(a.state==='blockstun'&&a.t===1&&!a.crouching&&++T.cnt>=2),prog:T=>T.cnt+'/2'},
  {t:'Para in basso: tieni GIÙ-INDIETRO contro il calcio basso',dummy:'attackLow',ok:(a,d,T)=>(a.state==='blockstun'&&a.t===1&&a.crouching&&++T.cnt>=2),prog:T=>T.cnt+'/2'},
  {t:'Combo: avvicinati e colpisci 3 volte di fila (es. GIÙ+CL, GIÙ+PL, PF)',ok:(a,d,T)=>T.combo>=3},
- {t:'Mossa speciale: ↓↘→ + pugno, oppure il tasto SP',ok:a=>a.state==='attack'&&a.move&&a.move.special&&!a.move.super},
+ {t:'Mossa speciale: ↓ → + pugno, oppure il tasto SP',ok:a=>a.state==='attack'&&a.move&&a.move.special&&!a.move.super},
  {t:'Presa: da vicino premi PL + CL insieme',ok:a=>a.state==='throwing'},
- {t:'SUPER: premi il tasto SUPER (o ↓↘→↓↘→ + pugno)',ok:a=>a.state==='superRush'||(a.state==='attack'&&a.move&&a.move.super)},
+ {t:'SUPER: premi il tasto SUPER (o ↓→↓→ + pugno)',ok:a=>a.state==='superRush'||(a.state==='attack'&&a.move&&a.move.super)},
 ];
 // ------------------------------------------------------------
 //  Prove combo (uguali per tutti, con le speciali di ognuno)

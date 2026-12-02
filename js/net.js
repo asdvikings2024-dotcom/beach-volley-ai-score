@@ -36,12 +36,15 @@ function gatherDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='comp
   const t=setTimeout(res,3000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
 
 // ---------- schermata di collegamento ----------
-function netOpen(){netClose(true);show('net');netView('home')}
+function netOpen(game){netClose(true);NET.game=game==='volley'?'volley':'fight';show('net');netView('home')}
+// generatore di numeri casuali uguale sui due telefoni (beach volley online)
+function netRng(){let t=NET.rs=(NET.rs+0x6D2B79F5)>>>0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function netWithRng(fn){const R=Math.random;Math.random=netRng;try{return fn()}finally{Math.random=R}}
 function netView(st,extra=''){
   const b=$('#net-body'),share=!!navigator.share;
   const codeBox=(id,ro,ph)=>`<textarea id="${id}" ${ro?'readonly':''} spellcheck="false" placeholder="${ph||''}"></textarea>`;
   const V={
-    home:`<p class="net-p">Giocate ognuno sul proprio telefono o tablet. Funziona meglio con <b>lo stesso Wi-Fi</b> o con l'hotspot di uno dei due telefoni.<br>Uno <b>crea</b> la partita, l'altro <b>entra</b>: vi scambiate due codici (per esempio su WhatsApp) e si gioca.</p>
+    home:`${NET.game==='volley'?'<p class="net-p" style="color:#ffd23a"><b>🏐 BEACH VOLLEY · 1 VS 1 ONLINE</b></p>':''}<p class="net-p">Giocate ognuno sul proprio telefono o tablet. Funziona meglio con <b>lo stesso Wi-Fi</b> o con l'hotspot di uno dei due telefoni.<br>Uno <b>crea</b> la partita, l'altro <b>entra</b>: vi scambiate due codici (per esempio su WhatsApp) e si gioca.</p>
       <button id="n-host" class="primary">CREA PARTITA<small>Sarai il Giocatore 1 e sceglierai l'arena</small></button>
       <button id="n-join">ENTRA IN PARTITA<small>Hai ricevuto un codice dall'amico</small></button>
       <button id="n-back">INDIETRO</button>`,
@@ -62,7 +65,7 @@ function netView(st,extra=''){
   b.innerHTML=V[st];
   const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
   on('n-host',netHost);on('n-join',()=>netView('guest1'));
-  on('n-back',()=>{netClose(true);show('vs-menu');updatePadInfo()});
+  on('n-back',()=>{const v=NET.game==='volley';netClose(true);if(v){show('vb-menu');if(typeof vbMenuProg==='function')vbMenuProg()}else{show('vs-menu');updatePadInfo()}});
   on('n-cancel',()=>{netClose(true);netView('home')});on('n-retry',()=>{netClose(true);netView('home')});
   on('n-copy',()=>netCopy());on('n-share',()=>netShare());
   on('n-paste',async()=>{try{const t=await navigator.clipboard.readText();$('#n-in').value=t}catch(e){$('#n-in').focus();toast('Tieni premuto nel riquadro e scegli Incolla')}});
@@ -126,12 +129,14 @@ function netClose(silent){
   try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}
   NET.dc=null;NET.pc=null;NET.picks=[null,null];
   if(NET.prevSpeed!=null){APP.speed=NET.prevSpeed;NET.prevSpeed=null}
+  if(NET.prevFx!=null){APP.fx=NET.prevFx;NET.prevFx=null}if(NET.prevPl!=null){APP.vbPlayers=NET.prevPl;NET.prevPl=null}
   document.body.classList.remove('net-guest','net');
   return was;
 }
 function netLost(){
   if(!NET.dc&&!NET.pc)return;
   const was=netClose(true);if(!was&&APP.screen!=='net')return;
+  if(typeof VB!=='undefined'&&VB.on&&typeof vbStop==='function')vbStop();
   G.paused=false;G.phase='menu';stopMusic();show('net');
   netView('error','Collegamento perso con l’amico. Potete ricollegarvi creando una nuova partita.');
 }
@@ -148,6 +153,8 @@ function netMsg(m){
   if(m.t==='rematch'){if(NET.host)netRestart();else{NET.wantRematch=true;toast('L’AMICO VUOLE LA RIVINCITA')}return}
   if(m.t==='select'){NET.picks[1-NET.side]=null;if(APP.screen!=='select'){toast('L’AMICO HA CAMBIATO LOTTATORE');APP.mode='versus';APP.vsKind='net';openSelect('versus')}return}
   if(m.t==='pause'){NET.remotePause=!!m.on;return}
+  if(m.t==='vbp'){if(NET.vbRec)NET.vbRec.set(m.n,m);return}
+  if(m.t==='vbend'){if(typeof VB!=='undefined'&&VB.on&&VB.net)vbNetEnd(false);return}
   if(m.t==='bye'){toast('L’AMICO È USCITO');netLost();return}
 }
 // selezione: chiamata da openSelect
@@ -170,7 +177,7 @@ function netRestart(){
   if(!NET.picks[0]||!NET.picks[1])return;
   // ritardo dei comandi in base al ping (circa 2 fotogrammi + metà del viaggio andata/ritorno)
   const delay=Math.max(2,Math.min(8,Math.ceil((NET.ping/2)/16.7)+2));
-  const msg={t:'start',m:NET.m+1,p1:NET.picks[0].ci,p2:NET.picks[1].ci,a1:NET.picks[0].alt,a2:NET.picks[1].alt,arena:APP.arena,speed:APP.speed,delay};
+  const msg={t:'start',m:NET.m+1,p1:NET.picks[0].ci,p2:NET.picks[1].ci,a1:NET.picks[0].alt,a2:NET.picks[1].alt,arena:NET.game==='volley'?'beach':APP.arena,speed:APP.speed,delay,game:NET.game||'fight',seed:(Math.random()*4294967295)>>>0,fx:APP.fx};
   netSend(msg);netBegin(msg);
 }
 function netBegin(m){
@@ -181,6 +188,10 @@ function netBegin(m){
   APP.mode='versus';APP.vsKind='net';APP.arena=m.arena;APP.alt=[m.a1||false,m.a2||false];
   if(NET.prevSpeed==null)NET.prevSpeed=APP.speed;APP.speed=m.speed;
   G.paused=false;G.phase='menu';G.frame=0;NET.live=true;
+  if(m.game==='volley'){NET.game='volley';NET.seed=m.seed>>>0;NET.rs=NET.seed||1;NET.vbRec=new Map();
+    if(NET.prevFx==null)NET.prevFx=APP.fx;APP.fx=m.fx||APP.fx;if(NET.prevPl==null)NET.prevPl=APP.vbPlayers;APP.vbPlayers='vs';APP.vbTour=null;APP.vbK=null;APP.vbCar=null;
+    netWithRng(()=>startVolley([m.p1],[m.p2]));VB.net=true;VB.vs=true;VB.coop=false;VB.ptN=0;VB.fixed=0;VB.netHold=0;
+    $('#vs-info').textContent='';toast(NET.side?'TU SEI G2 · A DESTRA':'TU SEI G1 · A SINISTRA',2500);return}
   startMatch(m.p1,m.p2);
   $('#vs-info').textContent=`DUE TELEFONI · ${ARENA_NAMES[G.arena]} · TU SEI ${NET.side?'G2 (DESTRA)':'G1 (SINISTRA)'}`;
 }
@@ -209,7 +220,7 @@ function netRaw(side){
 function netAfterFrame(){
   const k=nkey(NET.m,NET.f);NET.loc.delete(k);NET.rem.delete(k);
   if(NET.f%30===0){
-    let h=0;const s=G.fighters.map(f=>`${f.x.toFixed(2)},${f.y.toFixed(2)},${f.hp.toFixed(1)},${f.state},${f.meter|0}`).join('|')+G.timer;
+    let h=0;const s=(typeof VB!=='undefined'&&VB.on&&VB.ball?`${VB.ball.x.toFixed(1)},${VB.ball.y.toFixed(1)},${VB.score}|`:'')+G.fighters.map(f=>`${f.x.toFixed(2)},${f.y.toFixed(2)},${f.hp.toFixed(1)},${f.state},${f.meter|0}`).join('|')+G.timer;
     for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
     const mine=NET.hash.get(k);if(mine!=null&&mine!==h)NET.desync=true;NET.hash.set(k,h);netSend({t:'h',m:NET.m,f:NET.f,h});
     if(NET.hash.size>40)NET.hash.delete(NET.hash.keys().next().value);
