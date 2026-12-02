@@ -344,6 +344,7 @@ function vbCpu(p){
   else tx=vbHome(p);
   // il ricevitore insegue la palla anche se ha già toccato il compagno
   if(role==='spiker'&&b&&!b.held&&mine(b.x)){const f=vbPredict();if(f)tx=f.x-dir*p.c.h*(Math.abs(f.x-VB_NET)<p.c.h*1.3?.28:.1)}
+  if(VB.lastHit===p&&VB.lastTeam===p.team&&VB.touches<3&&!VB.solo)tx=VB_NET-dir*330;  // ho alzato o ricevuto: lascio spazio all'attaccante e vado a coprire
   tx=Math.max(VB_L+20,Math.min(VB_R-20,tx));if(p.team===0)tx=Math.min(tx,VB_NET-34);else tx=Math.max(tx,VB_NET+34);
   // riflessi: appena la palla cambia direzione ci mette un attimo a reagire
   if(VB.hitT<react+(VB.spiked?7:0)&&VB.lastTeam!==p.team&&p.tx!==undefined)tx=p.tx;p.tx=tx;
@@ -443,6 +444,7 @@ function vbStep(){
       const acc=ground?.32:.06;p.vx+=(p.tvx-p.vx)*acc;
     }
     if(p.state==='land'&&p.t>7)p.state='ready';
+    if((p.state==='bump'||p.state==='set')&&p.t>16&&p.y>=FLOOR)p.state='ready';   // dopo il tocco si torna pronti
     p.x+=p.vx;
     if(ground&&Math.abs(p.vx)>1.2){p.step+=Math.abs(p.vx);if(p.step>46){p.step=0;vbMark(p.x,'foot',p.sz);vbSand(p.x-Math.sign(p.vx)*20,FLOOR,Math.abs(p.vx)>p.speed*.6?7:3,.7,-Math.sign(p.vx))}}
     if(p.y<FLOOR||p.vy<0){p.y+=p.vy;p.vy+=.75;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;
@@ -572,7 +574,7 @@ function vbLook(p){
       use('vbD',i);if(i>=2)L.dx=0;break}
     case 'serve':use('vbA',0);L.lift=Math.max(0,Math.sin(VB.pt*.12))*3;break;
     case 'walk':{const ph=p.x*.09,st=Math.floor(Math.abs(p.x)/34)%2,run=Math.abs(p.vx)>p.speed*.6;
-      if((ours&&toNet)||run)use('vbE',st);else use('vbD',st?1:0);   // corsa o rincorsa / passetti in posizione
+      if((ours&&toNet)||(run&&toNet))use('vbE',st);else use('vbD',st?1:0);   // indietreggiando: passetti all'indietro, mai la corsa in avanti   // corsa o rincorsa / passetti in posizione
       L.lift=Math.abs(Math.sin(ph))*(run?8:5);L.rot=p.vx*p.face*.01;L.sy=1-Math.abs(Math.sin(ph))*.02;L.dx=0;break}
     case 'land':{const k=Math.min(1,t/7);use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
@@ -678,7 +680,8 @@ function drawVolley(){
   // ombra della palla (fondamentale per capire dove cade)
   const b=VB.ball;
   if(b){const hgt=FLOOR-b.y,s=Math.max(.25,1-hgt/520);ctx.fillStyle=`rgba(0,0,0,${.45*s})`;ctx.beginPath();ctx.ellipse(b.x,FLOOR+5,VB_BR*1.6*s,VB_BR*.5*s,0,0,7);ctx.fill()}
-  for(const p of VB.P){const L=vbLook(p);
+  const order=[...VB.P].sort((a,b)=>(a.y<FLOOR-5?1:0)-(b.y<FLOOR-5?1:0));
+  for(const p of order){const L=vbLook(p);
     // scia come negli scatti del picchiaduro
     if(!fxLite()&&(p.state==='dive'||p.state==='spike'&&p.t<8)){const T=p.tr||(p.tr=[]);T.push({x:p.x,y:p.y,L:{...L,anim:L.anim?{...L.anim}:null}});while(T.length>4)T.shift();
       T.forEach((a,i)=>drawFighterImage(p,a.L,.1+.08*i,vbW(a.x),a.y,p.face,'lighter'))}else p.tr=[];
