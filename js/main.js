@@ -138,7 +138,7 @@ function sfx(name,rate=1,vol=.8){
   const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(a.destination);s.start();
 }
 // Colonna sonora originale 8-bit: un brano per arena, uno per il round finale e uno per il ring
-const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'sabbia-rovente',shore:'sabbia-rovente',cascella:'sabbia-rovente',silvi:'notte-di-fuoco',moon:'notte-di-fuoco',cerrano:'notte-di-fuoco',
+const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'tramonto-di-piombo',shore:'lungomare-furioso',cascella:'arrembaggio',silvi:'tempesta',moon:'notte-di-fuoco',cerrano:'la-torre',
   vikings:'sangue-e-acciaio',juice:'caos-in-ufficio',marcucci:'inchiostro-e-neon',cipollone:'parcella-ko',palazzetto:'royal-rumble',ring:'royal-rumble'};
 function fightTrack(){
   if(G.rumble)return 'royal-rumble';
