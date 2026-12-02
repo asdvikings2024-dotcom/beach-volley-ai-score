@@ -58,14 +58,60 @@ function fighterLook(f){
     case 'thrown': L.pose=POSE.hit; L.rot=f.rot||(-.2); break;
     case 'superRush': L.pose=f.rushPose??POSE.strong; L.dx=18; break;
     case 'win': L.pose=POSE.win; break;
+    case 'dizzy': L.pose=POSE.hit; break;
     case 'defeated': L.pose=POSE.ko; break;
   }
   animLook(f,L);
+  lookExtras(f,L);
   if(f.vis.squash>0)L.sy*=1-.06*f.vis.squash/5;
   if(f.vis.squash<0)L.sy*=1+.05*(-f.vis.squash)/6;
   return L;
 }
 
+// ------------------------------------------------------------
+//  Animazione "da cartone": elasticità, reazioni, stordimento, ingressi, vittorie
+// ------------------------------------------------------------
+const ENTRANCE={fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
+function introOffset(f){
+  if(G.phase!=='intro'||G.round!==1||G.rumble||G.tag||G.training||f.state!=='idle')return null;
+  const e=G.phaseT,type=ENTRANCE[f.c.id]||'walk',back=-f.face;
+  if(type==='walk'){const k=Math.min(1,e/52);return {type,ox:back*(1-easeOut(k))*460,oy:0,k}}
+  if(type==='slide'){const k=Math.min(1,e/30);return {type,ox:back*(1-easeOut(k))*520,oy:0,k}}
+  if(type==='drop'){const k=Math.min(1,e/34);return {type,ox:0,oy:-(1-k*k)*760,k}}
+  if(type==='pounce'){const k=Math.min(1,e/36);return {type,ox:back*(1-k)*560,oy:-Math.sin(k*Math.PI)*300,k}}
+  if(type==='spin'){const k=Math.min(1,e/40);return {type,ox:back*(1-easeOut(k))*380,oy:-Math.sin(k*Math.PI)*90,k}}
+  return {type,ox:0,oy:0,k:Math.min(1,e/60)};
+}
+function lookExtras(f,L){
+  const A=ANIM[f.c.id]&&IMG.anim[f.c.id]?ANIM[f.c.id]:null;
+  const set=(s,i)=>{if(A&&A[s]){L.anim={set:s,i:Math.max(0,Math.min(A[s].length-1,i))};return true}return false};
+  // ingresso in arena (solo round 1)
+  const io=introOffset(f);f.vis.io=io;
+  if(io){
+    const e=G.phaseT;L.rot=0;
+    if(io.type==='walk'&&io.k<1){const n=A&&A.walk?A.walk.length:4;set('walk',Math.floor(e/6)%n)}
+    else if(io.type==='slide'&&io.k<1){set('crouch',2)||set('jump',0);L.rot=.05*f.face}
+    else if(io.type==='drop'){if(io.k<1)set('jump',3);else if(e<46){set('crouch',1)||set('jump',0);L.sy=.9+.1*(e-34)/12}else if(e<70)set('win',1)}
+    else if(io.type==='pounce'){if(io.k<1)set('jump',io.k<.5?1:3);else if(e<44){set('crouch',1);L.sy=.92}}
+    else if(io.type==='spin'){if(io.k<1){set('jump',2);L.spin=true}else if(e<70)set('win',Math.min(2,Math.floor((e-40)/10)))}
+    else if(io.type==='pose'){if(e<62)set('win',e<14?0:e<38?1:2);L.sy=1+.015*Math.sin(e*.3)}
+    return;
+  }
+  // elasticità: chi colpisce si allunga sul colpo pesante, chi subisce si schiaccia
+  if(f.state==='attack'&&f.move&&f.move.heavy&&!f.move.air){
+    const a=f.t-f.move.su;
+    if(a>=0&&a<4){L.sxk=(L.sxk||1)*1.05;L.sy=(L.sy||1)*.975}
+    else if(a<0&&f.t>f.move.su-4){L.sxk=(L.sxk||1)*.95;L.sy=(L.sy||1)*1.02}
+  }
+  if(f.vis.hit>0&&['hitstun','launched'].includes(f.state)){
+    const k=f.vis.hit/10*f.vis.hitK;L.sxk=(L.sxk||1)*(1-.09*k);L.sy=(L.sy||1)*(1+.04*k);
+  }
+  if(f.state==='launched'&&!f.bounced&&f.t<8&&!L.rot)L.rot=-.04*f.t;
+  // stordito: barcolla
+  if(f.state==='dizzy'){L.rot=Math.sin(G.frame*.09)*.12;L.dx=Math.sin(G.frame*.09+1)*10}
+  // vittoria: piccolo saltello di gioia a tempo
+  if(f.state==='win'&&f.t>=40){const p=((f.t-40)%26)/26;L.lift=(L.lift||0)+Math.max(0,Math.sin(p*Math.PI))*(p<.5?14:0);if(p<.08)L.sy=(L.sy||1)*.95}
+}
 // Sceglie il disegno giusto quando il personaggio ha sequenze animate
 function animLook(f,L){
   const A=ANIM[f.c.id]; if(!A||!IMG.anim[f.c.id])return;
@@ -108,7 +154,8 @@ function animLook(f,L){
       else if((m.type==='rising'||m.key==='risingX')&&A.upper){const up=Math.max(0,A.upper.findIndex(fr=>fr.x));const u=up||2;use('upper',t<m.su?Math.max(0,u-2):airborne(f)?(f.vy<0?u:Math.min(A.upper.length-1,u+1)):Math.max(0,u-1))}
       else if(m.type==='fireball'||(m.super&&m.proj))phase('fireball',2);
       break}
-    case 'hitstun': use('hit',f.stun<=4&&f.stun<900?2:f.t<6?0:1); break;
+    case 'hitstun': if(f.stun<=4&&f.stun<900)use('hit',2);else{const g=f.vis.gut;use('hit',g?(f.t<3?0:1):0);L.rot=(g?.07:-.09)*Math.min(1,f.vis.hit/6+.3)*(f.vis.hitK+.4)} break;
+    case 'dizzy': use('hit',f.t<6?2:1); break;
     case 'launched':{
       const F=A.fall; if(!F)break;
       if(f.out){use('fall',1);L.rot=-f.t*.09;break}
@@ -121,7 +168,7 @@ function animLook(f,L){
       break}
     case 'knockdown': case 'ko': case 'defeated': use('fall',2); break;
     case 'wakeup': if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
-    case 'win': use('win',f.t<8?0:f.t<40?1:2); break;
+    case 'win':{const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
   }
 }
 // ------------------------------------------------------------
@@ -177,7 +224,8 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   ctx.save();
   ctx.globalAlpha=alpha;
   if(mode)ctx.globalCompositeOperation=mode;
-  let px=sx(x)+(f.jitter>0?(G.frame%2?5:-5):0), py=y-(L.lift||0);
+  const amp=3+8*(f.vis&&f.vis.hitK||.4);
+  let px=sx(x)+(f.jitter>0?(G.frame%2?amp:-amp)*Math.min(1,f.jitter/6+.3):0)+(L.ox||0), py=y-(L.lift||0)+(L.oy||0);
   ctx.translate(px,py);
   ctx.scale(face,1);
   if(L.lying){
@@ -195,6 +243,7 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
 
 function drawFighter(f){
   const L=fighterLook(f);
+  if(f.vis.io){L.ox=f.vis.io.ox;L.oy=f.vis.io.oy}
   // scie (scatti, super)
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
   vfxTrail(f,L);
@@ -205,6 +254,7 @@ function drawFighter(f){
     for(let i=0;i<3;i++){const kk=(k*3+i/3)%1;kiCell(2,sx(f.x+f.face*80),f.y-f.c.h*.5,120+520*kk,G.frame*.1+i,1,(1-kk)*.9)}
   }
   if(f.flash>0) drawFighterImage(f,L,.55*f.flash/5,f.x,f.y,f.face,'lighter');
+  if(f.state==='dizzy')drawDizzy(f);
   if(f.invuln>0&&f.state==='wakeup'&&G.frame%4<2) drawFighterImage(f,L,.25,f.x,f.y,f.face,'lighter');
   // linee di velocità nei colpi pesanti
   if(f.state==='attack'&&f.move&&f.move.heavy&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac+2&&f.move.box){
@@ -214,11 +264,22 @@ function drawFighter(f){
   }
 }
 
+function drawDizzy(f){
+  const cx=sx(f.x)+Math.sin(G.frame*.09+1)*10,cy=f.y-f.c.h*1.02;
+  ctx.save();
+  for(let i=0;i<5;i++){
+    const a=G.frame*.11+i*Math.PI*2/5,x=cx+Math.cos(a)*62*f.sz,y=cy+Math.sin(a)*16*f.sz,s=(Math.sin(a)>0?1:.7)*13*f.sz;
+    ctx.globalAlpha=Math.sin(a)>0?1:.6;ctx.fillStyle=i%2?'#ffe14d':'#fff6c2';ctx.strokeStyle='#7a4a00';ctx.lineWidth=2;
+    ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?s*.45:s,t=k*Math.PI/5-Math.PI/2+G.frame*.05;ctx.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawShadow(f){
   const hgt=FLOOR-f.y, s=Math.max(.35,1-hgt/420);
   ctx.save();ctx.fillStyle=`rgba(0,0,0,${.38*s})`;ctx.beginPath();
   const lying=f.state==='knockdown'||f.state==='ko';
-  ctx.ellipse(sx(f.x),FLOOR+4,(lying?95:70)*f.sz*s,14*s,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  const io=f.vis&&f.vis.io,ox=io?io.ox:0,ks=io?Math.max(.2,1+io.oy/700):1;
+  ctx.ellipse(sx(f.x+ox),FLOOR+4,(lying?95:70)*f.sz*s*ks,14*s*ks,0,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 
 // ------------------------------------------------------------

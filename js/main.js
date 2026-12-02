@@ -427,6 +427,7 @@ function handleEvents(){
     if(e.type==='sfx')sfx(e.name,e.rate,e.vol);
     if(e.type==='super'){sfx('super',1,1);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
     if(e.type==='elim')rumbleOnElim(e);
+    if(e.type==='dizzy'){addText('STORDITO!',e.x,e.y-40,'#ffe14d');sfx('ooh',1,.7);sfx('crowd',1.15,.45);buzz(e.who,120,.6)}
     if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner('ULTIMA SPIAGGIA!',f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
     if(e.type==='wall'){ambientWall(e.x,e.y,e.dir,e.big);G.shake=Math.max(G.shake,e.big?9:5);sfx('body',.55,.8)}
     if(e.type==='combo'){comboCallout(e);const cf=G.fighters.find(g=>g.side===e.who);if(cf)cf.comboShow={n:e.n,dmg:e.dmg,at:G.frame};if(e.who===0&&G.ms)G.ms.maxCombo=Math.max(G.ms.maxCombo,e.n)}
@@ -447,6 +448,12 @@ function handleEvents(){
 function phaseStep(){
   G.phaseT++;
   if(G.phase==='intro'){
+    if(G.round===1&&!G.rumble&&!G.tag)for(const f of G.fighters){const ty=ENTRANCE[f.c.id];
+      if((ty==='drop'&&G.phaseT===34)||(ty==='pounce'&&G.phaseT===36)){G.shake=Math.max(G.shake,ty==='drop'&&f.c.h>335?12:7);addDust(f.x,FLOOR,1.4);sfx('land',.8,1);sfx('heavy',.6,.6)}
+      if((ty==='walk'||ty==='slide')&&G.phaseT<(ty==='slide'?30:52)&&G.phaseT%12===0)sfx('step',1,.35);
+      if(ty==='slide'&&G.phaseT===1)sfx('dash',1,.6);
+      if(ty==='spin'&&G.phaseT===1)sfx('whoosh',1,.6);
+      if(ty==='pose'&&G.phaseT===16)sfx('crowd',1.1,.35)}
     if(G.phaseT===70){setBanner('FIGHT!','',45,'#ffcf2e');sfx('super',1.3,.6);say('Fight!')}
     if(G.phaseT>=88){G.phase='fight'}
   } else if(G.phase==='fight'&&!G.training&&!G.rumble){

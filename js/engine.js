@@ -32,7 +32,7 @@ function makeFighter(side,ci,control){
     cmd:{dir:5,press:{},held:{},action:null,shortcut:false},
     hist:[],lastTap:{6:-99,4:-99},tapClean:{6:false,4:false},prevDir:5,
     flash:0,jitter:0,rot:0,afterimg:[],wins:0,ai:null,
-    vis:{squash:0},
+    vis:{squash:0,hit:0,hitK:0,gut:false},dz:0,dzT:0,dizzyUsed:false,
   };
 }
 
@@ -273,6 +273,8 @@ function updateFighter(f,o){
   if(f.flash>0)f.flash--;
   if(f.vis.squash>0)f.vis.squash--; else if(f.vis.squash<0)f.vis.squash++;
   if(f.vis.turn>0)f.vis.turn--;
+  if(f.vis.hit>0)f.vis.hit--;
+  if(!['hitstun','launched','knockdown','dizzy'].includes(f.state)&&++f.dzT>90&&f.dz>0)f.dz=Math.max(0,f.dz-5);
   // memoria direzioni per le mezzelune
   f.hist.push(f.cmd.dir); if(f.hist.length>48)f.hist.shift();
 
@@ -299,7 +301,7 @@ function updateFighter(f,o){
     case 'attack': updateAttack(f,o); break;
     case 'hitstun': case 'blockstun':
       if(f.state==='blockstun')f.crouching=isDown(d);
-      f.stun--; if(f.stun<=0){f.state=f.crouching?'crouch':'idle';f.combo=0;f.juggle=0}
+      f.stun--; if(f.stun<=0){if(f.state==='hitstun'&&dizzyCheck(f))break;f.state=f.crouching?'crouch':'idle';f.combo=0;f.juggle=0}
       break;
     case 'launched': break;
     case 'knockdown':{
@@ -311,7 +313,12 @@ function updateFighter(f,o){
       const lie=f.quickRise?18:f.hardKD?48:36;
       if(f.t>=(f.hp<=0?9999:lie)){f.state='wakeup';f.t=0;f.invuln=16;f.quickRise=false;f.hardKD=false}
       break}
-    case 'wakeup': if(f.t>=14){f.state='idle';f.combo=0;f.juggle=0} break;
+    case 'wakeup': if(f.t>=14){if(dizzyCheck(f))break;f.state='idle';f.combo=0;f.juggle=0} break;
+    case 'dizzy':{
+      f.vx=0;
+      if(f.control!=='cpu'){const pr=Object.values(f.cmd.press).some(v=>v>0);if(pr&&!f.mashHeld)f.mash+=5;f.mashHeld=pr;if(f.cmd.dir!==f.prevDir)f.mash+=2}
+      if(f.t+f.mash>=110){f.state='idle';f.t=0}
+      break}
     case 'throwing': updateThrow(f,o); break;
     case 'thrown': break;
     case 'superRush': updateSuperRush(f,o); break;
@@ -463,6 +470,8 @@ function resolveHit(a,d,m,box,hb,fromProj){
   const n=d.combo, scale=n<=2?1:Math.max(.3,1-(n-2)*.12);
   let dmg=Math.round(m.dmg*a.c.dmg*scale*(counter?1.2:punish?1.15:1)*(a.cmd.shortcut&&m.special&&!m.super?.85:1));
   d.hp-=dmg; d.comboDmg=(n===1?0:d.comboDmg)+dmg; d.redDelay=40; d.flash=5;
+  if(d.state!=='dizzy'){d.dz+=dmg;d.dzT=0}
+  d.vis.hit=10;d.vis.hitK=m.super?1:m.heavy?.85:.45;d.vis.gut=!!(m.box&&m.box.y>-235)||m.level==='low';
   a.meter=Math.min(3000,a.meter+(m.super?0:Math.round(dmg*1.1)));d.meter=Math.min(3000,d.meter+Math.round(dmg*.6));
   G.hitstop=Math.max(G.hitstop,(m.stop||8)+(counter?3:punish?5:0));
   if(m.heavy)G.shake=Math.max(G.shake,m.super?10:5);
@@ -492,6 +501,11 @@ function resolveHit(a,d,m,box,hb,fromProj){
   }
   if(m.dive){a.vy=-9;a.vx=-a.face*2.5;a.state='air';a.move=null}
   if(m.superRush&&!fromProj){startSuperRush(a,d)}
+}
+function dizzyCheck(f){
+  if(G.training||G.rumble||f.dizzyUsed||f.hp<=0||f.dz<f.c.hp*.3)return false;
+  f.state='dizzy';f.t=0;f.dizzyUsed=true;f.dz=0;f.vx=0;f.combo=0;f.juggle=0;f.mash=0;
+  emit('dizzy',{who:f.side,x:f.x,y:f.y-f.c.h});return true;
 }
 function pushApart(a,d,amt){
   // chi subisce scivola indietro; contro il muro respinge l'attaccante
