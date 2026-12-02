@@ -50,6 +50,7 @@ function onlineMerge(c) {
   SAVE.rumble = SAVE.rumble || {}; for (const k in c.rumble || {}) { const a = SAVE.rumble[k] || { wins: 0, best: 9, elims: 0 }, b = c.rumble[k]; SAVE.rumble[k] = { wins: max(a.wins, b.wins), best: Math.min(a.best || 9, b.best || 9), elims: max(a.elims, b.elims) } }
   SAVE.trials = SAVE.trials || {}; for (const k in c.trials || {}) SAVE.trials[k] = (c.trials[k] || []).map((v, i) => v || (SAVE.trials[k] || [])[i]);
   for (const k of ['secret', 'tut', 'allAlt', 'arenaRing', 'shadowPal', 'crown']) SAVE[k] = SAVE[k] || c[k];
+  if (c.vb && (!SAVE.vb || (c.vb.tot || 0) > (SAVE.vb.tot || 0))) SAVE.vb = c.vb;
   SAVE.tourneyWins = max(SAVE.tourneyWins, c.tourneyWins); SAVE.stats = SAVE.stats || {}; for (const k in c.stats || {}) SAVE.stats[k] = max(SAVE.stats[k], c.stats[k]);
   SAVE.top = [...(SAVE.top || []), ...(c.top || [])].sort((a, b) => b.score - a.score).filter((t, i, A) => i === A.findIndex(x => x.score === t.score && x.cid === t.cid && x.d === t.d)).slice(0, 10);
   saveGame(); if (typeof medalTitle === 'function') medalTitle(); if (typeof arenaUnlockSync === 'function') arenaUnlockSync();
@@ -57,7 +58,8 @@ function onlineMerge(c) {
 function onlineStats() {
   const best = Math.max(0, ...Object.values(SAVE.best || {})), bestCid = Object.keys(SAVE.best || {}).sort((a, b) => SAVE.best[b] - SAVE.best[a])[0] || '';
   return { arcade: best, arcadeCid: bestCid, surv: Math.max(0, ...Object.values(SAVE.surv || {})),
-    rumble: Object.values(SAVE.rumble || {}).reduce((s, r) => s + (r.wins || 0), 0), medals: typeof medalCount === 'function' ? medalCount() : 0 };
+    rumble: Object.values(SAVE.rumble || {}).reduce((s, r) => s + (r.wins || 0), 0), medals: typeof medalCount === 'function' ? medalCount() : 0,
+    volley: Math.round((SAVE.vb && SAVE.vb.tot) || 0), volleyLvl: (SAVE.vb && SAVE.vb.lvl) || 1 };
 }
 // salva nel cloud (al massimo una volta ogni 4 secondi)
 function onlinePush(now) {
@@ -106,21 +108,23 @@ function accountRender(needName) {
 }
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ---------- classifiche ----------
-const LB = [['arcade', 'PUNTEGGIO ARCADE'], ['surv', 'SOPRAVVIVENZA'], ['rumble', 'RUMBLE VINTI'], ['medals', 'MEDAGLIE']];
+const LB = [['arcade', 'PUNTEGGIO ARCADE'], ['surv', 'SOPRAVVIVENZA'], ['rumble', 'RUMBLE VINTI'], ['medals', 'MEDAGLIE'], ['volley', 'BEACH VOLLEY']];
 async function leaderOpen(kind = 'arcade') {
   show('leader');
   $('#lb-tabs').innerHTML = LB.map(([k, n]) => `<button data-lb="${k}" class="${k === kind ? 'sel' : ''}">${n}</button>`).join('');
   $('#lb-tabs').querySelectorAll('button').forEach(b => b.onclick = () => leaderOpen(b.dataset.lb));
   const body = $('#lb-body');
   if (!ONLINE.on) { body.innerHTML = '<p class="net-p">Classifiche online non attive.</p>'; return }
+  if (kind === 'volley' && !ONLINE.user) body.innerHTML = '';
+  const note = kind === 'volley' && !ONLINE.user ? '<p class="net-p">Entra con 👤 ACCEDI dal menu principale per comparire in classifica.</p>' : '';
   body.innerHTML = '<p class="net-p">Carico…</p>';
   try {
     const F = ONLINE.fb, q = F.query(F.collection(ONLINE.db, 'players'), F.orderBy(kind, 'desc'), F.limit(50));
     const rows = (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.name && r[kind] > 0);
-    if (!rows.length) { body.innerHTML = '<p class="net-p">Ancora nessuno in classifica: sii il primo!</p>'; return }
-    body.innerHTML = '<ol class="lb">' + rows.map((r, i) => {
+    if (!rows.length) { body.innerHTML = note + '<p class="net-p">Ancora nessuno in classifica: sii il primo!</p>'; return }
+    body.innerHTML = note + '<ol class="lb">' + rows.map((r, i) => {
       const c = CHARS.find(x => x.id === (kind === 'arcade' && r.arcadeCid ? r.arcadeCid : r.fav)) || CHARS[0], me = ONLINE.user && r.id === ONLINE.user.uid;
-      return `<li class="${me ? 'me' : ''}"><b>${i + 1}</b><img src="assets/chars/${c.id}/portrait.webp" alt=""><span>${escH(r.name)}</span><i>${Number(r[kind]).toLocaleString('it-IT')}</i></li>`;
+      return `<li class="${me ? 'me' : ''}"><b>${i + 1}</b><img src="assets/chars/${c.id}/portrait.webp" alt=""><span>${escH(r.name)}${kind === 'volley' && r.volleyLvl ? ' <small>LV ' + Number(r.volleyLvl) + '</small>' : ''}</span><i>${Number(r[kind]).toLocaleString('it-IT')}${kind === 'volley' ? ' XP' : ''}</i></li>`;
     }).join('') + '</ol>';
   } catch (e) { console.warn(e); body.innerHTML = '<p class="net-p">Non riesco a caricare la classifica. Controlla la connessione.</p>' }
 }

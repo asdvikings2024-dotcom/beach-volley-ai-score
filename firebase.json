@@ -1,2 +1,24 @@
-{ "hosting": { "public": ".", "ignore": ["firebase.json", "**/.*", "firestore.rules"],
-  "headers": [ { "source": "**/*.@(webp|png|jpg|wav)", "headers": [ { "key": "Cache-Control", "value": "max-age=604800" } ] } ] } }
+{
+ "hosting": {
+  "public": ".",
+  "ignore": [
+   "firebase.json",
+   "**/.*",
+   "firestore.rules"
+  ],
+  "headers": [
+   {
+    "source": "**/*.@(webp|png|jpg|wav)",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "max-age=604800"
+     }
+    ]
+   }
+  ]
+ },
+ "firestore": {
+  "rules": "firestore.rules"
+ }
+}

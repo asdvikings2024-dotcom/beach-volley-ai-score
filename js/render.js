@@ -203,6 +203,10 @@ function palImg(im,pal){
         let [h,sa,v]=rgb2hsv(r,g,b);
         const skin=h>=8&&h<=42&&sa>.18&&sa<.72&&v>.35;
         if(skin)continue;
+        if(pal==='gold'){ // costume d'oro: tutto ciò che non è pelle diventa oro
+          if(sa<.28||h<55||h>340)continue;[p[i],p[i+1],p[i+2]]=hsv2rgb(46,.8,Math.min(1,.3+v*.9));continue}
+        if(pal[0]==='h'){ // costume: colori dei vestiti ruotati, neri e bianchi intatti
+          if(sa<.42||h<58&&sa<.8&&v>.25)continue;h=(h+(+pal.slice(1)))%360;[p[i],p[i+1],p[i+2]]=hsv2rgb(h,Math.min(1,sa*1.1),v);continue}
         if(sa<.22&&v<.35){ // nero/grigio scuro dei vestiti -> blu notte
           [p[i],p[i+1],p[i+2]]=hsv2rgb(215,.55,Math.max(.12,v*1.1));continue}
         if(sa<.15)continue; // bianchi e grigi

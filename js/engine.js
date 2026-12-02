@@ -240,15 +240,22 @@ function readHuman(f,o){
     else pick.push('fireball','rush','rising');
     for(const t of pick)if(s[t]){want.push(t+(lv?'H':'L'));c.shortcut=true;break}
   }
-  if(P){
-    if(motion(h,[6,2,3],16)) want.push('rising'+LV(exP,lvlP));
-    if(motion(h,[4,2,6],24)) want.push('grab'+LV(exP,lvlP));
-    if(motion(h,[2,3,6],15)) want.push('fireball'+LV(exP,lvlP));
-    if(motion(h,[2,1,4],15)) want.push('counter'+LV(exP,lvlP));
+  // comandi alla Street Fighter, tolleranti: la diagonale si può saltare (giù poi avanti basta)
+  const dp=motion(h,[6,2,3],18)||motion(h,[6,3,2,3],20);
+  const hcf=motion(h,[4,1,2,3,6],28)||motion(h,[4,2,6],26),hcb=motion(h,[6,3,2,1,4],28)||motion(h,[6,2,4],26);
+  const qcf=motion(h,[2,3,6],22)||motion(h,[2,6],14),qcb=motion(h,[2,1,4],22)||motion(h,[2,4],14);
+  const add=(L,lv)=>{const t=L.find(x=>f.c.specials&&f.c.specials[x]&&(x!=='dive'||airborne(f)));if(t)want.push(t+lv)};   // la prima speciale che il personaggio ha
+  if(P){const lv=LV(exP,lvlP);
+    if(dp) add(['rising','rush'],lv);
+    if(hcf) add(['grab'],lv);
+    if(qcf) add(['fireball','rush','rising'],lv);
+    if(qcb||hcb) add(['counter','rush','fireball'],lv);
   }
-  if(K){
-    if(airborne(f)&&motion(h,[2,3,6],15)) want.push('dive'+LV(exK,lvlK));
-    if(motion(h,[2,1,4],15)) want.push('rush'+LV(exK,lvlK));
+  if(K){const lv=LV(exK,lvlK);
+    if(airborne(f)&&qcf) add(['dive'],lv);
+    if(dp) add(['rising'],lv);
+    if(qcf&&!airborne(f)) add(['rush','fireball'],lv);
+    if(qcb||hcb) add(['rush','counter','fireball'],lv);
   }
   // presa: PL+CL insieme (come in SF) oppure avanti/indietro + pugno forte, da vicino
   const throwable=zNear(f,o)&&!airborne(f)&&dist(f,o)<(95+40)*f.sz&&!airborne(o)&&!['hitstun','blockstun','knockdown','wakeup','thrown'].includes(o.state);
