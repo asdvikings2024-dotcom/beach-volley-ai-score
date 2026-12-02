@@ -1,0 +1,18 @@
+{
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "relay": {
+   "$room": {
+    ".read": "$room.length === 5",
+    ".write": "$room.length === 5",
+    "$side": {
+     ".validate": "$side === 's0' || $side === 's1'",
+     "$msg": {
+      ".validate": "newData.isString() && newData.val().length < 4000"
+     }
+    }
+   }
+  }
+ }
+}

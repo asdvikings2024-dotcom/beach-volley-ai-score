@@ -15,6 +15,7 @@ async function onlineInit() {
     const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
     const a = app.initializeApp(cfg);
     ONLINE.fb = { ...auth, ...fs }; ONLINE.auth = auth.getAuth(a); ONLINE.db = fs.getFirestore(a); ONLINE.on = true;
+    import(base + 'firebase-database.js').then(rd => { ONLINE.rd = rd; ONLINE.rtdb = rd.getDatabase(a) }).catch(e => console.warn('relay non disponibile', e));
     document.body.classList.add('online');
     auth.onAuthStateChanged(ONLINE.auth, u => onlineUser(u));
   } catch (e) { console.warn('online non disponibile', e) }

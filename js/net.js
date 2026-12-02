@@ -115,6 +115,7 @@ async function netRoomHost(quick,msg){
     NET.roomUnsub=F.onSnapshot(F.doc(ONLINE.db,'rooms',code),async snap=>{const d=snap.data();if(!d)return;
       if(d.state==='taken'&&!NET.takenT){NET.takenT=setTimeout(()=>{NET.takenT=null;if(!NET.on&&APP.screen==='net'&&NET.roomMine){const q=!!quick;netRoomCleanup(true);netClose(true);netRoomHost(q,'L’avversario non è riuscito a collegarsi: ti rimetto in attesa…')}},30000)}
       if(d.state==='taken'&&!d.answer&&(APP.screen==='net'))$('#net-body .net-wait')&&($('#net-body .net-wait').textContent='Avversario trovato! Collego…');
+      if(d.state==='taken')netRelayArm(code,7000);
       if(d.answer&&NET.pc&&!NET.pc.remoteDescription){try{await NET.pc.setRemoteDescription(await decodeDesc(d.answer));netTimeout(25000)}catch(e){console.warn(e)}}});
   }catch(e){console.error(e);netView('error','Non riesco a creare la stanza. Riprova tra poco.')}
 }
@@ -128,7 +129,7 @@ async function netRoomJoin(code,room){
     const pc=netNewPC();pc.ondatachannel=e=>netBindDC(e.channel);
     await pc.setRemoteDescription(await decodeDesc(d.offer));await pc.setLocalDescription(await pc.createAnswer());await gatherDone(pc);
     await F.updateDoc(ref,{answer:await encodeDesc(pc.localDescription),state:'taken'});
-    netView('wait','Collegamento in corso…');netTimeout(30000);
+    netView('wait','Collegamento in corso…');netTimeout(30000);netRelayArm(code,6000);
   }catch(e){console.warn(e);netView('error',e.message==='nostanza'?'Stanza '+code+' non trovata: chiedi un nuovo link all’amico.':e.message==='piena'?'Questa stanza è già piena.':'Non riesco a entrare nella stanza. Riprova.')}
 }
 async function netQuick(){
@@ -181,12 +182,27 @@ async function netJoin(){
     NET.code=await encodeDesc(pc.localDescription);netView('guest2');netTimeout(90000);
   }catch(e){console.error(e);netView('error','Non riesco a entrare: chiedi all’amico di creare una nuova partita.')}
 }
-function netTimeout(ms=20000){clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Riprova; se non va, mettetevi sulla stessa rete Wi-Fi o usate l’hotspot di uno dei due.')},ms)}
+function netTimeout(ms=20000){if(ONLINE.rtdb&&NET.room)ms=Math.max(ms,25000);clearTimeout(NET.toH);NET.toH=setTimeout(()=>{if(!NET.on&&APP.screen==='net')netView('error','Non riesco a collegare i due telefoni. Riprova; se non va, mettetevi sulla stessa rete Wi-Fi o usate l’hotspot di uno dei due.')},ms)}
+function netConnected(){clearTimeout(NET.toH);clearTimeout(NET.relayT);NET.on=true;NET.code='';const rm=NET.room;netRoomCleanup(true);NET.relayRoom=NET.relayRoom||rm;
+  toast(NET.relay?'COLLEGATI (VIA SERVER)! SCEGLIETE':'COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
+  APP.mode='versus';APP.vsKind='net';openSelect('versus');netPingLoop()}
+// ---------- ripiego: i messaggi passano dal database in tempo reale (funziona da qualsiasi rete) ----------
+function netRelayStart(room){
+  if(NET.on||NET.relay||!ONLINE.rtdb)return;const R=ONLINE.rd,db=ONLINE.rtdb,me='s'+NET.side,him='s'+(1-NET.side),base='relay/'+room;
+  const q=[],relay={readyState:'open',send:t=>q.push(t),close(){relay.readyState='closed';clearInterval(fl);clearInterval(hi);try{unsub()}catch(e){}R.remove(R.ref(db,base+'/'+me)).catch(()=>{})}};
+  NET.relay=relay;NET.relayRoom=room;NET.relaySeen=performance.now();
+  R.remove(R.ref(db,base+'/'+me)).catch(()=>{});try{R.onDisconnect(R.ref(db,base+'/'+me)).remove()}catch(e){}
+  const fl=setInterval(()=>{if(!q.length)return;const pack=JSON.stringify(q.splice(0));R.push(R.ref(db,base+'/'+me),pack).catch(()=>{})},25);
+  const hi=setInterval(()=>{if(!NET.on)relay.send(JSON.stringify({t:'hello'}));else if(performance.now()-NET.relaySeen>15000&&NET.dc===relay)netLost()},800);
+  const unsub=R.onChildAdded(R.ref(db,base+'/'+him),snap=>{let arr;try{arr=JSON.parse(snap.val())}catch(e){return}NET.relaySeen=performance.now();
+    if(!NET.on){NET.dc=relay;try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=null;relay.send(JSON.stringify({t:'hello'}));netConnected()}
+    if(NET.dc!==relay)return;for(const t of arr){let m;try{m=JSON.parse(t)}catch(e){continue}if(m.t!=='hello')netMsg(m)}});
+  const w=$('#net-body .net-wait');if(w)w.textContent='Collegamento diretto lento: passo dal server…';
+}
+function netRelayArm(room,ms){clearTimeout(NET.relayT);NET.relayT=setTimeout(()=>{if(!NET.on)netRelayStart(room)},ms||6000)}
 function netBindDC(dc){
-  NET.dc=dc;
-  dc.onopen=()=>{clearTimeout(NET.toH);NET.on=true;NET.code='';netRoomCleanup(true);toast('COLLEGATI! SCEGLIETE I LOTTATORI');sfx('super',1.2,.6);
-    APP.mode='versus';APP.vsKind='net';openSelect('versus');netPingLoop()};
-  dc.onclose=()=>netLost();
+  dc.onopen=()=>{if(NET.on)return;NET.dc=dc;netConnected()};
+  dc.onclose=()=>{if(NET.dc===dc)netLost()};
   dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}netMsg(m)};
 }
 function netSend(o){try{NET.dc&&NET.dc.readyState==='open'&&NET.dc.send(JSON.stringify(o))}catch(e){}}
@@ -194,7 +210,7 @@ function netPingLoop(){clearInterval(NET.pingH);NET.pingH=setInterval(()=>netSen
 function netClose(silent){
   clearInterval(NET.pingH);clearTimeout(NET.toH);
   const was=NET.on;NET.on=false;NET.live=false;NET.code='';
-  try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}
+  clearTimeout(NET.relayT);try{NET.dc&&NET.dc.close()}catch(e){}try{NET.relay&&NET.relay!==NET.dc&&NET.relay.close()}catch(e){}NET.relay=null;try{NET.pc&&NET.pc.close()}catch(e){}
   NET.dc=null;NET.pc=null;NET.picks=[null,null];
   if(NET.prevSpeed!=null){APP.speed=NET.prevSpeed;NET.prevSpeed=null}
   if(NET.prevFx!=null){APP.fx=NET.prevFx;NET.prevFx=null}if(NET.prevPl!=null){APP.vbPlayers=NET.prevPl;NET.prevPl=null}
@@ -202,7 +218,7 @@ function netClose(silent){
   return was;
 }
 function netLost(){
-  if(!NET.dc&&!NET.pc)return;
+  if(!NET.dc&&!NET.pc&&!NET.relay)return;
   const was=netClose(true);if(!was&&APP.screen!=='net')return;
   if(typeof VB!=='undefined'&&VB.on&&typeof vbStop==='function')vbStop();
   G.paused=false;G.phase='menu';stopMusic();show('net');
@@ -244,7 +260,7 @@ function netMaybeStart(){
 function netRestart(){
   if(!NET.picks[0]||!NET.picks[1])return;
   // ritardo dei comandi in base al ping (circa 2 fotogrammi + metà del viaggio andata/ritorno)
-  const delay=Math.max(2,Math.min(8,Math.ceil((NET.ping/2)/16.7)+2));
+  const delay=Math.max(2,Math.min(NET.relay&&NET.dc===NET.relay?16:8,Math.ceil((NET.ping/2)/16.7)+2));
   const msg={t:'start',m:NET.m+1,p1:NET.picks[0].ci,p2:NET.picks[1].ci,a1:NET.picks[0].alt,a2:NET.picks[1].alt,arena:NET.game==='volley'?'beach':APP.arena,speed:APP.speed,delay,game:NET.game||'fight',seed:(Math.random()*4294967295)>>>0,fx:APP.fx};
   netSend(msg);netBegin(msg);
 }
