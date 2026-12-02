@@ -456,7 +456,7 @@ function startRound(){
 function setBanner(t,sub,frames,color){G.banner=t;G.sub=sub;G.bannerT=frames;G.bannerAge=0;G.bannerColor=color}
 function handleEvents(){
   for(const e of G.events){
-    vfxEvent(e);crowdEvent(e);medalEvent(e);afxEvent(e);
+    vfxEvent(e);spiritEvent(e);crowdEvent(e);medalEvent(e);afxEvent(e);
     if(e.type==='sfx')sfx(e.name,e.rate,e.vol);
     if(e.type==='super'){sfx('super',1,1);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
     if(e.type==='elim')rumbleOnElim(e);
@@ -716,7 +716,7 @@ async function boot(){
   $('#tb-quit').onclick=()=>{G.phase='menu';show('title')};
   addEventListener('keydown',()=>{if(G.replay&&!APP.screen)replaySkip()});
   $('#game').addEventListener('pointerdown',()=>{if(G.replay)replaySkip()});
-  await loadAll();
+  await loadAll();spiritLoad();
   await splashWait();
   $('#loading').classList.remove('active');show('title');
   try{APP.speed=+localStorage.getItem('kotc-speed')||.85}catch(e){APP.speed=.85}

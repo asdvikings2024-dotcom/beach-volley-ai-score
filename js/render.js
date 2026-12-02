@@ -251,6 +251,7 @@ function drawFighter(f){
   if(f.vis.io){L.ox=f.vis.io.ox;L.oy=f.vis.io.oy}
   // scie (scatti, super)
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
+  drawSpirit(f,L);
   vfxTrail(f,L);
   if(f.aura>0||f.state==='powerup')drawAura(f,L,false);
   drawFighterImage(f,L,1);
