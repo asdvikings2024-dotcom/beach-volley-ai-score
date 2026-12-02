@@ -223,9 +223,9 @@ body.in-fight:not(.touch):not(.nohelp) #keyhelp{display:block}
 body.in-fight #g-pause{display:block}body.demo #g-pause,body.in-fight.touch #g-pause{display:none!important}
 #touch{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
 body.in-fight.touch #touch{display:block}
-#t-zone{position:absolute;left:0;top:18%;bottom:0;width:46%;pointer-events:auto;touch-action:none}
+#t-zone{position:absolute;left:0;top:14%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
 #t-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));--s:clamp(130px,26vmin,230px);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:none}
-#t-knob{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.4);border:2px solid #fff}
+#t-knob{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);will-change:transform;transition:none;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid #fff}
 #t-btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));--b:clamp(56px,11.5vmin,96px);display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b));gap:clamp(8px,1.6vmin,16px);pointer-events:auto;touch-action:none}
 #t-dummy{display:none;position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#9fe8ff;border:1px solid #9fe8ff;font-size:13px;padding:6px 10px}
 body.training #t-dummy{display:block}

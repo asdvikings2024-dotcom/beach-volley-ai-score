@@ -315,7 +315,7 @@ function updateFighter(f,o){
       if(f.state==='blockstun')f.crouching=isDown(d);
       f.stun--; if(f.stun<=0){if(f.state==='hitstun'&&dizzyCheck(f))break;f.state=f.crouching?'crouch':'idle';f.combo=0;f.juggle=0}
       break;
-    case 'launched': break;
+    case 'launched': if(f.t>200&&!f.out){f.y=FLOOR;f.vy=0;f.state='knockdown';f.t=0;f.rot=0} break;
     case 'knockdown':{
       f.vx*=.86;if(Math.abs(f.vx)>1&&G.frame%3===0)addDust(f.x,FLOOR,.35);
       if(f.t<12&&!f.hardKD&&!f.quickRise){
@@ -334,7 +334,10 @@ function updateFighter(f,o){
       if(f.t+f.mash>=110){f.state='idle';f.t=0}
       break}
     case 'throwing': updateThrow(f,o); break;
-    case 'thrown': break;
+    case 'thrown':
+      // presa interrotta (chi afferrava è stato colpito o ha smesso): liberalo invece di lasciarlo bloccato
+      if((o&&o.state!=='throwing'&&o.state!=='superRush')||f.t>70){f.state='launched';f.t=0;f.vy=-6;f.vx=0;f.rot=0;f.y=Math.min(f.y,FLOOR-2);f.bounced=true}
+      break;
     case 'superRush': updateSuperRush(f,o); break;
     case 'win': case 'ko': f.vx*=.8; break;
   }
@@ -344,7 +347,7 @@ function updateFighter(f,o){
   if(f.push){f.x+=f.push;f.push*=.8;if(Math.abs(f.push)<.3)f.push=0}
   if(f.state!=='thrown'){
     f.x+=f.vx;
-    if(airborne(f)||f.vy<0||f.out){
+    if(f.y<FLOOR||f.vy<0||f.out){  // anche mezzo pixel sopra il suolo: deve ricadere (prima restava sospeso e scivolava)
       f.y+=f.vy;f.vy+=f.state==='launched'?.78:GRAV;
       if(f.y>=FLOOR&&!f.out){ f.y=FLOOR;land(f,o) }
     }

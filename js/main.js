@@ -230,16 +230,24 @@ function pollInput(f){
 function setupTouch(){
   // levetta: si tocca in qualsiasi punto della metà sinistra, la levetta si sposta sotto il dito
   const zone=$('#t-zone'),stick=$('#t-stick'),knob=$('#t-knob');let sid=null,cx=0,cy=0,home=null;
-  const upd=(x,y)=>{const max=stick.offsetWidth*.36,dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy),k=Math.min(1,d/max);
-    knob.style.transform=`translate(calc(-50% + ${dx/(d||1)*max*k}px),calc(-50% + ${dy/(d||1)*max*k}px))`;
-    const a=Math.atan2(dy,dx),dead=d<max*.22;
-    TOUCH.r=!dead&&Math.cos(a)>.42;TOUCH.l=!dead&&Math.cos(a)<-.42;TOUCH.d=!dead&&Math.sin(a)>.42;TOUCH.u=!dead&&Math.sin(a)<-.42};
+  let lastDir='';
+  const upd=(x,y)=>{const max=stick.offsetWidth*.3;let dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy);
+    // la base segue il dito: invertire direzione è immediato
+    if(d>max){const k=(d-max)/d;cx+=dx*k;cy+=dy*k;dx=x-cx;dy=y-cy;d=max;
+      const r=stick.getBoundingClientRect();stick.style.left=(cx-r.width/2)+'px';stick.style.bottom=(innerHeight-cy-r.height/2)+'px'}
+    knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+    const a=Math.atan2(dy,dx),dead=d<max*.14;
+    TOUCH.r=!dead&&Math.cos(a)>.38;TOUCH.l=!dead&&Math.cos(a)<-.38;TOUCH.d=!dead&&Math.sin(a)>.5;TOUCH.u=!dead&&Math.sin(a)<-.5;
+    const nd=(TOUCH.l?'l':'')+(TOUCH.r?'r':'')+(TOUCH.u?'u':'')+(TOUCH.d?'d':'');
+    if(nd!==lastDir){lastDir=nd;if(nd&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}};
   zone.addEventListener('touchstart',e=>{e.preventDefault();initAudio();const t=e.changedTouches[0];sid=t.identifier;
     const r=stick.getBoundingClientRect();home=home||{l:stick.style.left,b:stick.style.bottom};
     stick.style.left=(t.clientX-r.width/2)+'px';stick.style.bottom=(innerHeight-t.clientY-r.height/2)+'px';
     cx=t.clientX;cy=t.clientY;upd(cx,cy)},{passive:false});
   zone.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===sid)upd(t.clientX,t.clientY)},{passive:false});
-  const end=e=>{for(const t of e.changedTouches)if(t.identifier===sid){sid=null;knob.style.transform='';TOUCH.l=TOUCH.r=TOUCH.u=TOUCH.d=0;
+  addEventListener('touchmove',e=>{if(sid==null||e.target===zone)return;for(const t of e.changedTouches)if(t.identifier===sid)upd(t.clientX,t.clientY)},{passive:true});
+  addEventListener('touchend',e=>{if(sid!=null&&e.target!==zone)end(e)},{passive:true});
+  const end=e=>{for(const t of e.changedTouches)if(t.identifier===sid){sid=null;knob.style.transform='';TOUCH.l=TOUCH.r=TOUCH.u=TOUCH.d=0;lastDir='';
     if(home){stick.style.left=home.l;stick.style.bottom=home.b}}};
   zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',end);
   // al primo tocco dello schermo i comandi compaiono (salvo che siano stati spenti a mano)
