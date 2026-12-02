@@ -332,7 +332,7 @@ function highlight(){
   if(APP.tagSel)return tagSelHighlight();
   if(APP.mode==='rumble'&&(APP.rumbleN||1)>1){document.querySelectorAll('.card').forEach((el,i)=>{el.querySelector('.tag').textContent=APP.rumblePicks.map((c,k)=>c===i?'G'+(k+1):'').filter(Boolean).join(' · ')});
     $('#select-title').textContent='G'+(APP.rumblePicks.length+1)+' · SCEGLI IL LOTTATORE';return}
-  $('#select-title').textContent=APP.selecting===0?(two?'GIOCATORE 1 · SCEGLI':'SCEGLI IL TUO LOTTATORE'):(two?'GIOCATORE 2 · SCEGLI':APP.mode==='versus'?'SCEGLI L’AVVERSARIO':'SCEGLI IL MANICHINO');
+  $('#select-title').textContent=APP.selecting===0?(two?'GIOCATORE 1 · SCEGLI':'SCEGLI IL TUO LOTTATORE'):(two?'GIOCATORE 2 · SCEGLI':APP.mode==='versus'?'SCEGLI L’AVVERSARIO':APP.mode==='volley'?'SCEGLI IL COMPAGNO':'SCEGLI IL MANICHINO');
 }
 function openSelect(mode){
   APP.mode=mode;APP.selecting=0;APP.cursor=APP.p1||0;APP.dual=null;APP.rumblePicks=[];
@@ -360,6 +360,7 @@ function tagSelHighlight(){
 }
 function pick(){
   sfx('menu_ok',1,.6);
+  if(APP.mode==='volley')return vbPick();
   if(APP.tagSel)return tagPick();
   if(APP.selecting===0){
     APP.p1=APP.cursor;APP.alt=[APP.altPick,false];APP.altPick=false;
@@ -423,6 +424,7 @@ function moveListHTML(ci){
 //  Partita e round
 // ------------------------------------------------------------
 function startMatch(p1,p2){
+  if(typeof vbStop==='function')vbStop();
   G.rumble=null;G.ring=null;document.body.classList.remove('rumble');
   APP.p1=p1;APP.p2=p2;
   G.training=APP.mode==='training';G.dummyMode='stand';G.trainInfo=null;document.body.classList.toggle('training',G.training);
@@ -608,6 +610,7 @@ function fixedStep(){
 }
 function fixedInner(){
   if(G.paused||G.phase==='menu')return;
+  if(VB.on&&APP.mode==='volley'){vbStep();return}
   // effetti
   for(const s of G.sparks)s.t++;G.sparks=G.sparks.filter(s=>s.t<s.life);
   for(const t of G.texts)t.t++;G.texts=G.texts.filter(t=>t.t<t.life);
@@ -745,6 +748,7 @@ async function boot(){
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{if(b.dataset.vs==='net')return netOpen();if(b.dataset.vs==='tourney')return tourneyOpen();APP.vsKind=b.dataset.vs;openSelect('versus')});
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
+  $('#b-volley').onclick=()=>{initAudio();APP.arena='beach';APP.vbPicks=[];openSelect('volley')};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
   $('#b-rumble').onclick=()=>{initAudio();show('rumble-menu');$('#rp-info').textContent=rumbleControlsText(1)};
   document.querySelectorAll('[data-rp]').forEach(b=>{b.onmouseenter=b.onfocus=()=>{$('#rp-info').textContent=rumbleControlsText(+b.dataset.rp)};b.onclick=()=>{APP.rumbleN=+b.dataset.rp;openSelect('rumble')}});
@@ -763,8 +767,8 @@ async function boot(){
   $('#p-resume').onclick=()=>pause(false);
   $('#p-moves').onclick=()=>{$('#movelist').innerHTML=moveListHTML(APP.p1);show('moves')};
   $('#m-back').onclick=()=>show('pause');
-  $('#p-restart').onclick=()=>{G.paused=false;if(G.rumble)startRumble(APP.p1);else startMatch(APP.p1,APP.p2)};
-  $('#p-menu').onclick=()=>{if(NET.on){netSend({t:'bye'});netClose(true)}G.paused=false;G.phase='menu';stopMusic();show('title')};
+  $('#p-restart').onclick=()=>{G.paused=false;if(APP.mode==='volley'&&APP.vbLast)startVolley(...APP.vbLast);else if(G.rumble)startRumble(APP.p1);else startMatch(APP.p1,APP.p2)};
+  $('#p-menu').onclick=()=>{if(typeof vbStop==='function')vbStop();if(NET.on){netSend({t:'bye'});netClose(true)}G.paused=false;G.phase='menu';stopMusic();show('title')};
   $('#t-pause').addEventListener('click',()=>{if(['fight','intro'].includes(G.phase))pause(true)});
   const gp=()=>{const r=$('#game').getBoundingClientRect(),b=$('#g-pause'),k=Math.min(r.width/W,r.height/H),oy=r.top+(r.height-H*k)/2;b.style.top=(oy+100*k)+'px';b.style.left=(r.left+r.width/2)+'px'};gp();addEventListener('resize',gp);setInterval(gp,1000);
   $('#g-pause').addEventListener('click',e=>{e.stopPropagation();initAudio();if(['fight','intro'].includes(G.phase)&&!G.replay)pause(true);else if(G.phase==='ko'||G.replay){replaySkip()}});

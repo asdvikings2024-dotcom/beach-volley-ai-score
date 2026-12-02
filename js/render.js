@@ -525,7 +525,7 @@ function drawSuperCutin(){
 //  Frame completo
 // ------------------------------------------------------------
 const ZOOM={k:1,x:W/2,y:H*.6};
-function render(){withReplay(renderInner);drawReplayOverlay()}
+function render(){if(VB.on&&APP.mode==='volley')return drawVolley();withReplay(renderInner);drawReplayOverlay()}
 function renderInner(){
   ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   // zoom: sulle super verso chi la lancia, al K.O. verso chi cade
