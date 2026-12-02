@@ -34,7 +34,7 @@ function startVolley(teamA,teamB){
   const P=teamA.map((ci,i)=>vbPlayer(ci,0,i,'team')).concat(teamB.map((ci,i)=>vbPlayer(ci,1,i,'cpu')));
   const tour=APP.vbTour,kotc=!!APP.vbK;
   Object.assign(VB,{on:true,P,ball:null,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
-    kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
+    stats:{spk:0,blk:0,blkAll:0,save:0,sup:0,ace:0,pts:0,conc:0},ended:0,result:null,cam:null,bt:0,btRid:-1,kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
   for(const p of P)p.x=vbHome(p);VB.active=P[0];
   document.body.classList.add('volley');vbButtons(true);
   show(null);G.phase='fight';G.paused=false;
@@ -160,6 +160,7 @@ function vbHit(p,kind,sup,auto){
     if(wasSuper){b.vx*=.6;p.state='dive';p.t=0;p.vx=-p.face*4;G.shake=Math.max(G.shake,12);vbPop(p.x,p.y-p.c.h*1.2,'CHE BOTTA!','#ff4d5e',30)} // ricevere una super ti butta giù
     else{p.state=p.state==='dive'?'dive':'bump';p.t=0}
     VB.superBall=false;
+    if(wasSpiked&&!shank&&p.team===0&&p.state==='dive')VB.stats.save++;
     if(wasSpiked&&!shank){if(p.state==='dive'||Math.random()<.5)vbCall(p.state==='dive'?'SALVATAGGIO!':'CHE DIFESA!','#7dff9b');vbImpact('dig',b,p);vbPop(p.x,p.y-p.c.h*1.25,p.state==='dive'?'SALVATAGGIO!':'DIFESA!','#7dff9b',30);sfx('crowd',1.1,.45)}
     else vbImpact('light',b,p);
     if(shank){vbLob(b,VB_NET-dir*(Math.random()<.6?150+Math.random()*350:600+Math.random()*120),FLOOR-VB_BR,150);vbPop(p.x,p.y-p.c.h*1.2,'RICEZIONE SBAGLIATA','#ff4d5e',26)}
@@ -193,7 +194,7 @@ function vbBlockCheck(){
       const soft=!VB.superBall&&Math.random()<.35;
       if(soft){b.g=VB_G;b.vx=-dir*(1.5+Math.random()*2);b.vy=-(7+Math.random()*3);b.spin=-dir*.2;b.x=VB_NET-dir*(VB_BR+8);VB.softBlock=1}   // tocco a muro: la palla resta nel tuo campo, si continua
       else{b.g=VB_G*1.5;b.vx=dir*(3+Math.abs(b.vx)*.3);b.vy=Math.abs(b.vy)*.4+7;b.spin=dir*.4;b.x=VB_NET+dir*(VB_BR+8);VB.softBlock=0}
-      if(!VB.softBlock)VB.spiked=1;VB.blocker=p;
+      if(!VB.softBlock)VB.spiked=1;VB.blocker=p;if(p.team===0)VB.stats.blkAll++;
       vbImpact('block',b,p);sfx('block',1,1);sfx('heavy',.9,.8);sfx('crowd',1.15,.7);if(typeof crowdHype==='function')crowdHype(60);
       if(VB.superBall){b.vy+=4;b.vx*=1.4}
       vbSand(p.x,FLOOR,24,1.2,0);
@@ -250,7 +251,7 @@ function vbHuman(p){
   if(p.hitBuf>0)p.hitBuf--;
   // battuta: BAGHER = battuta dal basso sicura, SCHIACCIA = battuta in salto potente
   if(p.state==='serve'){if(p.hitBuf>0){p.hitBuf=0;vbServe(p,p.act==='spike'||VB.armed[0])}return}
-  if(p.state==='serveToss'||p.state==='dive')return;
+  if(p.state==='serveToss'||p.state==='dive'||p.state==='roll')return;
   if(['spike','set','serveHit'].includes(p.state)&&p.t<10)return;
   const ground=p.y>=FLOOR,b=VB.ball,live=b&&!b.held&&VB.phase==='play';
   let mv=(r.r?1:0)-(r.l?1:0);p.tvx=mv*p.speed;
@@ -322,7 +323,7 @@ function vbCpu(p){
   if(VB.tm[p.team]>=100&&!VB.armed[p.team]&&VB.phase==='play'&&Math.random()<.02)vbArm(p.team);
   if(p.state==='serve'){p.wait=(p.wait||0)+1;if(p.wait>38){p.wait=0;vbServe(p,VB.armed[p.team]||Math.random()<.5)}return}
   if(p.state==='serveToss')return;
-  if(['spike','set','serveHit','dive'].includes(p.state)&&p.t<12)return;
+  if(['spike','set','serveHit','dive'].includes(p.state)&&p.t<12||p.state==='roll')return;
   const ground=p.y>=FLOOR;let tx=p.x;
   const pred=b&&!b.held&&VB.phase==='play'?vbPredict():null;
   const comingHere=pred&&mine(pred.x);
@@ -406,6 +407,7 @@ function vbStep(){
   vbFxStep();
   if(VB.freeze>0){VB.freeze--;return}           // stacco della super
   if(VB.hs>0){VB.hs--;return}                   // hitstop come nel picchiaduro
+  if(VB.bt>0){VB.bt--;if(VB.bt%2)return}       // un attimo di rallentatore prima della schiacciata
   if(VB.slow>0){VB.slow--;if(VB.slow%3)return}  // rallentatore sul punto finale
   const P=VB.P,b=VB.ball;VB.pt++;VB.hitT++;vbPickActive();
   if(VB.phase==='kwait'){for(const p of P){p.t++;p.state=p.team===0?'sad':'ready'}
@@ -420,8 +422,11 @@ function vbStep(){
     if(VB.pt>160||(VB.pt>40&&any&&!VB.introPrev)){VB.introPrev=true;vbBanner(VB.kotc?'KING OF THE COURT':APP.vbTour?['QUARTI DI FINALE','SEMIFINALE','FINALE'][APP.vbTour.round]:VB.solo?'1 VS 1':'BEACH VOLLEY',VB.kotc?'SOLO IL RE FA PUNTI · A '+APP.vbK.target:'PRIMO A '+VB.win,110);vbCall(APP.vbTour?['QUARTI!','SEMIFINALE!','FINALE!'][APP.vbTour.round]:'SI GIOCA!','#ffd23a');vbSetupServe()}
     VB.introPrev=any;return;
   }
+  if(VB.phase==='over'&&!VB.ended){VB.ended=1;vbMatchEnd()}
   if(VB.phase==='point'||VB.phase==='over'){
     for(const p of P){p.t++;p.vx*=.85;p.x+=p.vx;if(p.y<FLOOR||p.vy<0){p.y+=p.vy;p.vy+=.75;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0}}
+      if(p.state==='flip'){if(p.y>=FLOOR&&p.t>4){p.state='cheer';p.t=0;vbSand(p.x,FLOOR,26,1.2,0);G.shake=Math.max(G.shake,5)}continue}
+      if(p.flipQ&&p.y>=FLOOR&&p.t>8&&p.state!=='dive'){p.flipQ=false;p.vy=-14.5;p.y=FLOOR-1;p.state='flip';p.t=0;p.vx=-p.face*1.5;vbSand(p.x,FLOOR,22,1.1,0);sfx('jump',1.1,.5);continue}
       if(p.y>=FLOOR&&p.t>14&&p.state!=='dive'||p.state==='dive'&&p.t>40){const win=p.team===(VB.phase==='over'?VB.winner:VB.ptTeam);p.state=win?'cheer':'sad'}}
     if(b)vbBallPhys(b,true);
     if(VB.phase==='point'&&VB.pt>(VB.slowUsed?96:82)){if(VB.kotc)vbKotcNext();else vbSetupServe()}
@@ -439,7 +444,8 @@ function vbStep(){
     if(p.state==='serveToss'){p.tvx=p.vx=0;if(p.jumpServe&&p.t===14){p.vy=p.jump*.85;p.y=FLOOR-1}
       if(p.t>=(p.jumpServe?30:26)&&b.held===false&&VB.phase==='serve'){VB.phase='play';b.x=p.x+p.face*20;vbHit(p,'serve',p.jumpServe)}}
     const ground=p.y>=FLOOR;
-    if(p.state==='dive'){if(ground){p.vx*=.9;if(p.t%4===0&&Math.abs(p.vx)>1)addDust(vbW(p.x),FLOOR,.4)}if(p.t>36){p.state='ready';p.vx=p.tvx=0}}
+    if(p.state==='dive'){if(ground){p.vx*=.9;if(p.t%4===0&&Math.abs(p.vx)>1)addDust(vbW(p.x),FLOOR,.4)}if(p.t>30&&ground){p.state='roll';p.t=0;p.vx=p.face*2.5;vbSand(p.x,FLOOR,14,.8,p.face)}}
+    else if(p.state==='roll'){p.vx*=.93;if(p.t>18){p.state='ready';p.vx=p.tvx=0}}
     else if(!['serveToss'].includes(p.state)){ // sulla sabbia si accelera e si frena, non si scatta da fermi
       const acc=ground?.32:.06;p.vx+=(p.tvx-p.vx)*acc;
     }
@@ -459,6 +465,12 @@ function vbStep(){
   vbBallPhys(b,false);
   if(VB.phase!=='play'&&VB.phase!=='serve')return;
   vbBlockCheck();
+  // telecamera: si avvicina all'attaccante in volo, poi segue la palla schiacciata
+  {const att=P.find(p=>p.y<FLOOR-25&&VB.lastTeam===p.team&&VB.touches===2&&Math.abs(p.x-VB_NET)<340&&(b.x<VB_NET)===(p.team===0));
+   if(att){VB.cam={k:1.26,x:(att.x+b.x)/2,y:Math.min(att.y-att.c.h*.8,b.y)+90};
+     if(VB.btRid!==VB.rid&&Math.hypot(b.x-att.x,b.y-(att.y-att.c.h))<240){VB.btRid=VB.rid;VB.bt=14}}
+   else if(VB.spiked&&!VB.superBall)VB.cam={k:1.12,x:b.x,y:Math.max(b.y,FLOOR-300)+60};
+   else VB.cam=null}
   if(VB.touches>3){vbPoint(VB.lastTeam===0?1:0,'4 TOCCHI!')}
 }
 function vbBallPhys(b,dead){
@@ -522,15 +534,66 @@ function vbKotcNext(){
     if(K.pts[king]>=K.target)K.champ=king;else ch=K.queue.shift()}
   K.king=king;K.onR=king;VB.phase='kwait';VB.pt=0;VB.score=[K.pts[0],K.pts[king]];
 }
+function vbTrackPoint(team,why){
+  const S=VB.stats;
+  if(team===0){S.pts++;if(why==='SCHIACCIATA!')S.spk++;else if(why==='SUPER SCHIACCIATA!'){S.sup++;S.spk++}else if(why==='MURO VINCENTE!')S.blk++;
+    if(VB.lastTeam===0&&VB.touches===0&&VB.rally<=1)S.ace++}
+  else S.conc++;
+  const sc=VB.lastHit&&VB.lastHit.team===team?VB.lastHit:null;
+  if(sc&&(why!=='PUNTO!'||Math.random()<.35))sc.flipQ=true;   // chi chiude il punto fa la capriola
+}
+// ---------------- progressi: livelli, palloni, sfida del giorno ----------------
+const VB_SKINS=[['CLASSICO',1],['FUOCO',2],['ORO',3],['NEON',5],['GALASSIA',7]];
+const VB_DAILY=[['Fai 4 muri','blkAll',4],['Fai 8 schiacciate vincenti','spk',8],['Salva 3 palloni in tuffo','save',3],['Fai 2 super colpi a punto','sup',2],['Fai 2 ace in battuta','ace',2],['Vinci una partita','win',1]];
+function vbProg(){const S=SAVE;S.vb=S.vb||{xp:0,lvl:1,skin:'CLASSICO',best:null,daily:null,games:0};return S.vb}
+function vbToday(){const d=new Date().toISOString().slice(0,10),V=vbProg();
+  if(!V.daily||V.daily.date!==d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))%997;V.daily={date:d,i:h%VB_DAILY.length,n:0,done:false}}return V.daily}
+function vbNeed(l){return 80+l*60}
+function vbMatchEnd(){
+  const S=VB.stats,V=vbProg(),D=vbToday(),won=VB.winner===0;
+  const style=S.spk*10+S.blk*16+S.save*12+S.sup*20+S.ace*14+S.blkAll*4+(won?40:0)-S.conc*2,per=style/Math.max(4,S.pts+S.conc);
+  const grade=per>=14?'S':per>=9?'A':per>=5?'B':'C';
+  let xp=20+S.pts*4+S.spk*3+S.blkAll*4+S.save*4+S.sup*5+(won?60:0)+(APP.vbTour&&won?40:0)+(VB.kotc&&won?60:0)+{S:50,A:30,B:15,C:0}[grade];
+  const dc=VB_DAILY[D.i];let daily=false;
+  if(!D.done){D.n+=dc[1]==='win'?(won?1:0):S[dc[1]]||0;if(D.n>=dc[2]){D.done=true;daily=true;xp+=150}}
+  const lv0=V.lvl;V.xp+=xp;while(V.xp>=vbNeed(V.lvl)){V.xp-=vbNeed(V.lvl);V.lvl++}V.games++;
+  if(!V.best||'SABC'.indexOf(grade)<'SABC'.indexOf(V.best))V.best=grade;
+  const unl=VB_SKINS.filter(k=>k[1]>lv0&&k[1]<=V.lvl).map(k=>k[0]);
+  VB.result={grade,xp,daily,dailyName:dc[0],lvlUp:V.lvl>lv0,lvl:V.lvl,unl,t:0};
+  try{saveGame()}catch(e){}
+}
+function vbDrawResult(){
+  const R=VB.result;if(!R)return;R.t++;const V=vbProg(),x=W-120,y=H-196,k=Math.min(1,R.t/20);
+  ctx.save();ctx.globalAlpha=1;ctx.translate(x,y);ctx.rotate(.04);ctx.scale(k,k);
+  ctx.fillStyle='rgba(10,10,12,.92)';roughPath(-110,-80,220,190,0,7,4);ctx.fill();
+  txt('STILE',0,-52,20,'#fff','center',4,'#000',FTAG);
+  const gc={S:'#ffd23a',A:'#7dff9b',B:'#5ab4ff',C:'#ccc'}[R.grade];txt(R.grade,0,24,96,gc,'center',9,'#000',FDRIP);
+  txt('+'+R.xp+' XP',0,58,24,'#fff','center',5,'#000',FDIRT);
+  const f=Math.min(1,V.xp/vbNeed(V.lvl));ctx.fillStyle='#222';ctx.fillRect(-90,72,180,12);ctx.fillStyle='#ffd23a';ctx.fillRect(-90,72,180*f,12);
+  txt('LIVELLO '+V.lvl,0,104,18,R.lvlUp&&G.frame%20<12?'#ffd23a':'#fff','center',4,'#000',FTAG);
+  ctx.restore();
+  let yy=H*.5-160;
+  if(R.lvlUp)txt('NUOVO LIVELLO '+R.lvl+'!',x,yy,26,'#ffd23a','center',5,'#000',FTAG),yy+=34;
+  if(R.unl.length)txt('SBLOCCATO: PALLONE '+R.unl.join(', '),x-40,yy,18,'#7dff9b','center',4,'#000',FTAG),yy+=30;
+  if(R.daily)txt('SFIDA DEL GIORNO FATTA! +150',x-40,yy,18,'#ffd23a','center',4,'#000',FTAG);
+}
+function vbMenuProg(){
+  const e=document.querySelector('#vb-prog');if(!e)return;const V=vbProg(),D=vbToday(),dc=VB_DAILY[D.i];
+  e.innerHTML=`<div class="vbp-l">LIVELLO ${V.lvl}<i style="--f:${Math.round(V.xp/vbNeed(V.lvl)*100)}%"></i><small>${V.xp}/${vbNeed(V.lvl)} XP${V.best?' · miglior stile '+V.best:''}</small></div>
+  <div class="vbp-d">SFIDA DEL GIORNO: <b>${dc[0]}</b> ${D.done?'✔ fatta':`(${Math.min(D.n,dc[2])}/${dc[2]}) · +150 XP`}</div>`;
+  const b=document.querySelector('#vb-skin');if(b)b.firstChild.textContent='PALLONE: '+V.skin;
+}
+function vbNextSkin(){const V=vbProg(),ok=VB_SKINS.filter(k=>k[1]<=V.lvl).map(k=>k[0]);V.skin=ok[(ok.indexOf(V.skin)+1)%ok.length]||'CLASSICO';
+  const lock=VB_SKINS.find(k=>k[1]>V.lvl);const sm=document.querySelector('#vb-skin small');if(sm)sm.textContent=lock?'Prossimo: '+lock[0]+' al livello '+lock[1]:'Tutti sbloccati!';try{saveGame()}catch(e){}vbMenuProg()}
 function vbAfterMatch(){
-  if(APP.vbK){APP.vbK=null;vbStop();G.phase='menu';stopMusic();show('vb-menu');return}
+  if(APP.vbK){APP.vbK=null;vbStop();G.phase='menu';stopMusic();show('vb-menu');vbMenuProg();return}
   const T=APP.vbTour;
   if(T&&VB.winner===0&&T.round<2){T.round++;startVolley(T.mine,T.opps[T.round]);return}
   if(T)APP.vbTour=null;
-  vbStop();G.phase='menu';stopMusic();show('vb-menu');
+  vbStop();G.phase='menu';stopMusic();show('vb-menu');vbMenuProg();
 }
 function vbPoint(team,why){
-  VB.phase='point';VB.pt=0;VB.ptTeam=team;
+  VB.phase='point';VB.pt=0;VB.ptTeam=team;vbTrackPoint(team,why);
   if(VB.kotc)return vbKotcPoint(team,why);VB.score[team]++;const sc=VB.score;
   const P=VB.P;VB.tm[team]=Math.min(100,VB.tm[team]+10);VB.tm[1-team]=Math.min(100,VB.tm[1-team]+6);
   if(VB.serveTeam!==team&&!VB.solo){VB.serveSlot[team]=1-VB.serveSlot[team]}VB.serveTeam=team;
@@ -587,6 +650,8 @@ function vbLook(p){
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?use('vbF',1):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
     case 'dive':use('vbA',3);L.lift=t<14?Math.sin(t/14*Math.PI)*22:0;L.dx=0;L.sy=1;break;
+    case 'flip':{use('vbE',3);const k=Math.min(1,t/26);L.rot=-k*Math.PI*2*p.face*dir;L.sy=t<5?1.08:1;L.dx=0;break}   // salto mortale
+    case 'roll':{use('vbD',3);const k=Math.min(1,t/18);L.rot=k*Math.PI*2*p.face;L.lift=Math.sin(k*Math.PI)*18;L.dx=0;break}  // capriola dopo il tuffo
     case 'cheer':{const ph=(F+p.slot*13+sd*5)%48;use('vbC',ph<24?2:3);L.lift=ph<12?Math.sin(ph/12*Math.PI)*24:ph>=24&&ph<34?Math.sin((ph-24)/10*Math.PI)*10:0;break}
     case 'sad':use('vbC',Math.floor((F+sd*7)/90)%2);L.sy=.97;L.rot=-.03+Math.sin(F*.03+sd)*.015;break;
   }
@@ -599,9 +664,12 @@ function vbDrawBall(b){
   if(b.sq>0){const k=b.sq/8*.28;ctx.rotate(b.sqA);ctx.scale(1-k,1+k*.7);ctx.rotate(-b.sqA)}
   else if(sp>9&&!b.held){const k=Math.min(.32,(sp-9)/40);ctx.rotate(ang);ctx.scale(1+k,1-k*.5);ctx.rotate(-ang)}
   if(VB.superBall){const g=ctx.createRadialGradient(0,0,4,0,0,r*2.6);g.addColorStop(0,'rgba(255,240,150,.95)');g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*2.6,0,7);ctx.fill()}
-  ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle='#fbf7ea';ctx.fill();
+  const sk=(typeof SAVE!=='undefined'&&SAVE.vb&&SAVE.vb.skin)||'CLASSICO',SKC={CLASSICO:['#f6c21a','#fbf7ea','#1e56c8','#fbf7ea'],FUOCO:['#ff3a0a','#ffd23a','#8b0000','#ffe9c2'],ORO:['#ffd700','#fff3a0','#b8860b','#fff7d0'],NEON:['#ff3df0','#151520','#3dfcff','#202030'],GALASSIA:['#7a3dff','#0b0b2a','#3dfcff','#1a1240']}[sk]||['#f6c21a','#fbf7ea','#1e56c8','#fbf7ea'];
+  if(!VB.superBall&&sk!=='CLASSICO'&&!b.held){const gl=ctx.createRadialGradient(0,0,r*.6,0,0,r*1.9);gl.addColorStop(0,SKC[0]+'88');gl.addColorStop(1,SKC[0]+'00');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.9,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle=SKC[3];ctx.fill();
   ctx.save();ctx.clip();ctx.rotate(b.rot);
-  const bands=[['#f6c21a',1.15],['#fbf7ea',1.62],['#1e56c8',2.1]];
+  const bands=[[SKC[0],1.15],[SKC[1],1.62],[SKC[2],2.1]];
+  if(sk==='GALASSIA'){for(let i=0;i<8;i++){ctx.fillStyle='#fff';ctx.fillRect(Math.cos(i*2.4)*r*.7,Math.sin(i*1.7)*r*.7,1.5,1.5)}}
   for(const s of [1,-1])for(const [col,rr] of bands){ctx.strokeStyle=col;ctx.lineWidth=r*.5;ctx.beginPath();ctx.arc(s*r*2.05,0,r*rr,0,7);ctx.stroke()}
   ctx.strokeStyle='rgba(60,50,30,.55)';ctx.lineWidth=1.2;for(const s of [1,-1])for(const rr of [.9,1.4,1.86,2.35]){ctx.beginPath();ctx.arc(s*r*2.05,0,r*rr,0,7);ctx.stroke()}
   ctx.restore();
@@ -649,6 +717,8 @@ function drawVolley(){
   // telecamera: spinta sui colpi forti, zoom sulla super
   let tk=1,tx=W/2,ty=H*.6;
   if(VB.cut&&VB.cut.p){tk=1.2;tx=VB.cut.p.x;ty=VB.cut.p.y-VB.cut.p.c.h*.7}
+  else if(VB.cam&&VB.phase==='play'&&!(typeof fxLite==='function'&&fxLite()&&false)){tk=VB.cam.k;tx=VB.cam.x;ty=VB.cam.y}
+  else if(VB.phase==='point'&&VB.pt<40&&VB.ball&&VB.slowUsed){tk=1.22;tx=VB.ball.x;ty=FLOOR-140}
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
@@ -939,7 +1009,7 @@ function vbDrawWinners(){
     ord.forEach((ti,r)=>{const y=190+r*118;ctx.fillStyle=ti===K.champ?'rgba(255,210,60,.35)':'rgba(255,255,255,.08)';roughPath(W/2-360,y-50,720,100,0,r*3+1,4);ctx.fill();
       txt((r+1)+'°',W/2-310,y+14,44,'#fff','center',6,'#000',FDIRT);K.teams[ti].forEach((ci,j)=>vbCard({c:CHARS[ci],ci,glow:0},W/2-170+j*100,y,84,0,false,{}));
       txt(ti===0?'NOI':'',W/2+20,y+12,26,'#7dff9b','center',5,'#000',FTAG);txt(K.pts[ti]+' PUNTI',W/2+220,y+14,40,'#ffd23a','center',6,'#000',FDIRT);if(ti===K.champ)vbCrown(W/2-170,y-58,1.1)});
-    if(VB.pt>220&&G.frame%40<26)txt('TOCCA PER IL MENU',W/2,H-22,22,'#fff','center',5,'#000',FTAG);ctx.restore();return}
+    if(VB.pt>220&&G.frame%40<26)txt('TOCCA PER IL MENU',W/2,H-22,22,'#fff','center',5,'#000',FTAG);ctx.restore();vbDrawResult();return}
   const k=Math.min(1,(VB.pt-150)/20),w=VB.winner,Pw=VB.P.filter(p=>p.team===w),T=APP.vbTour;
   ctx.save();ctx.globalAlpha=k;ctx.fillStyle='rgba(5,3,12,.72)';ctx.fillRect(0,0,W,H);
   const champ=T&&w===0&&T.round===2;
@@ -963,6 +1033,7 @@ function vbDrawWinners(){
     txt(w===0?'HAI VINTO!':'HANNO VINTO LORO',W/2,H*.48-180,56,w===0?'#ffd23a':'#ff4d5e','center',9,'#000',FDRIP);
     txt(VB.score[0]+' - '+VB.score[1],W/2,H*.48+190,48,'#fff','center',8,'#000',FDIRT);
   }
+  vbDrawResult();
   if(VB.pt>220&&G.frame%40<26)txt(T&&w===0&&!champ?'TOCCA PER LA PROSSIMA PARTITA':'TOCCA PER IL MENU',W/2,H-22,22,'#fff','center',5,'#000',FTAG);
   ctx.restore();
 }

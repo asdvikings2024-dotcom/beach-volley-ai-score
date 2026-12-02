@@ -751,7 +751,8 @@ async function boot(){
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{if(b.dataset.vs==='net')return netOpen();if(b.dataset.vs==='tourney')return tourneyOpen();APP.vsKind=b.dataset.vs;openSelect('versus')});
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
-  $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();show('vb-menu')};
+  $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();vbMenuProg();show('vb-menu')};
+  $('#vb-skin').onclick=()=>{vbNextSkin();sfx('menu_move',1.2,.5)};
   document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t',kotc:k[0]==='k'};APP.vbTour=null;APP.vbK=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
   $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
