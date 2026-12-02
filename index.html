@@ -313,6 +313,9 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 #vb-prog .vbp-l i:after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--f);background:linear-gradient(90deg,#ff9b3d,#ffd23a)}
 #vb-prog small{font-size:12px;color:#ddd}#vb-prog .vbp-d{font-size:14px;margin-top:6px;padding:6px 8px;background:rgba(255,210,60,.15);border-left:4px solid #ffd23a}
 #vb-prog .vbp-d b{color:#ffd23a}
+.vb-only{display:none!important}body.volley .vb-only{display:block!important}body.volley #p-moves{display:none!important}
+#vb-save-btn{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:60;display:none;padding:16px 26px;font:20px KOTCTAG,sans-serif;color:#000;background:#ffd23a;border:4px solid #000;border-radius:14px;box-shadow:0 6px 0 #000;animation:vbpulse 1s infinite}
+@keyframes vbpulse{50%{transform:translateX(-50%) scale(1.06)}}
 </style>
 </head>
 <body>
@@ -373,6 +376,7 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
   <button data-vb="1">1 VS 1<small>Testa a testa: fai tutti e tre i tocchi da solo. A 11.</small></button>
   <button data-vb="t2">TORNEO 2 VS 2<small>Quarti, semifinale e finale. Vinci la coppa.</small></button>
   <button data-vb="t1">TORNEO 1 VS 1<small>Tre avversari, uno più forte dell'altro.</small></button>
+  <button id="vb-pl">GIOCATORI: 1<small>Collega 2 joypad (o dividi la tastiera) per giocare in due.</small></button>
   <button id="vb-skin">PALLONE: CLASSICO<small>Sali di livello per sbloccare Fuoco, Oro, Neon, Galassia.</small></button>
   <button id="vb-diff">DIFFICOLTÀ: NORMALE<small>Tocca per cambiare.</small></button>
   <button class="back">INDIETRO</button></div></section>
@@ -410,7 +414,7 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 <section id="tourney" class="screen"><div class="panel menu tb-panel"><h2>TABELLONE</h2><div id="tb-bracket"></div><div id="tb-next"></div>
   <div class="net-row"><button id="tb-play" class="primary">GIOCA</button><button id="tb-sim">SIMULA</button><button id="tb-quit">ESCI</button></div></div></section>
 <section id="pause" class="screen"><div class="panel menu"><h2>PAUSA</h2><p class="net-p" style="font-size:13px;margin:-4px 0 8px">Tasto P o ESC · START sul joypad</p>
-  <button id="p-resume" class="primary">RIPRENDI</button><button id="p-menu">⟵ ESCI AL MENU</button><button id="p-restart">RICOMINCIA</button><button id="p-moves">LISTA MOSSE</button><div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="touch-toggle">TASTI A SCHERMO</button></div></div></section>
+  <button id="p-resume" class="primary">RIPRENDI</button><button id="p-menu">⟵ ESCI AL MENU</button><button id="p-restart">RICOMINCIA</button><button id="p-moves">LISTA MOSSE</button><button id="p-replay" class="vb-only">▶ RIVEDI AZIONE<small>L'ultimo punto al rallentatore</small></button><button id="p-save" class="vb-only">⬇ SALVA SU RULLINO<small>Registra l'ultimo punto come video</small></button><div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="touch-toggle">TASTI A SCHERMO</button></div></div></section>
 
 <section id="moves" class="screen"><div class="panel"><div id="movelist"></div><div class="menu" style="margin-top:16px"><button id="m-back">INDIETRO</button></div></div></section>
 

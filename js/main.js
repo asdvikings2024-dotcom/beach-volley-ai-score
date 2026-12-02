@@ -193,7 +193,7 @@ function padState(i){
   return {l:b(14)||ax<-.45,r:b(15)||ax>.45,u:b(12)||ay<-.5,d:b(13)||ay>.5,LP:b(2),HP:b(3),LK:b(0),HK:b(1),SP:b(5),SU:b(7),JU:b(6),TG:b(4),AS:b(6),AU:b(11),TA:b(8)};
 }
 function padCount(){return padList().length}
-function twoPlayers(){return (APP.mode==='versus'&&['two','tag2'].includes(APP.vsKind)||tmBothHuman())&&!APP.demo}
+function twoPlayers(){return (APP.mode==='versus'&&['two','tag2'].includes(APP.vsKind)||tmBothHuman()||APP.mode==='volley'&&APP.vbPlayers&&APP.vbPlayers!=='1')&&!APP.demo}
 // Chi usa cosa: in 2 giocatori con almeno un joypad, il G1 usa tutta la tastiera e il G2 il joypad;
 // senza joypad la tastiera si divide (G1 W A S D, G2 frecce). Negli altri modi il G1 usa tutto.
 function inputPlan(){
@@ -753,6 +753,7 @@ async function boot(){
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
   $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();vbMenuProg();show('vb-menu')};
   $('#vb-skin').onclick=()=>{vbNextSkin();sfx('menu_move',1.2,.5)};
+  $('#vb-pl').onclick=()=>{APP.vbPlayers={'1':'coop',coop:'vs',vs:'1'}[APP.vbPlayers||'1'];vbMenuPl();sfx('menu_move',1.2,.5)};
   document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t',kotc:k[0]==='k'};APP.vbTour=null;APP.vbK=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
   $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
@@ -773,6 +774,8 @@ async function boot(){
   $('#p-resume').onclick=()=>pause(false);
   $('#p-moves').onclick=()=>{$('#movelist').innerHTML=moveListHTML(APP.p1);show('moves')};
   $('#m-back').onclick=()=>show('pause');
+  $('#p-replay').onclick=()=>{if(!VB.on||!VB.lastRec){toast('Nessuna azione da rivedere: gioca prima un punto');return}G.paused=false;show(null);playMusic(fightTrack());vbStartReplay(VB.lastRec)};
+  $('#p-save').onclick=()=>{if(!VB.on||!VB.lastRec){toast('Nessuna azione da salvare: gioca prima un punto');return}G.paused=false;show(null);if(vbStartReplay(VB.lastRec)){vbRecordStart();toast('Registrazione in corso…',2500)}};
   $('#p-restart').onclick=()=>{G.paused=false;if(APP.mode==='volley'&&APP.vbLast)startVolley(...APP.vbLast);else if(G.rumble)startRumble(APP.p1);else startMatch(APP.p1,APP.p2)};
   $('#p-menu').onclick=()=>{if(typeof vbStop==='function')vbStop();if(NET.on){netSend({t:'bye'});netClose(true)}G.paused=false;G.phase='menu';stopMusic();show('title')};
   $('#t-pause').addEventListener('click',()=>{if(['fight','intro'].includes(G.phase))pause(true)});
