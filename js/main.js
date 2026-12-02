@@ -151,7 +151,7 @@ function playMusic(track,once){
   if(APP.noMp3){startSynthMusic();return}
   if(!AUDIO.music){AUDIO.music=new Audio();AUDIO.music.loop=true;AUDIO.music.volume=.32;
     AUDIO.music.addEventListener('error',()=>{APP.noMp3=true;if(APP.music&&APP.screen!=='title')startSynthMusic()})}
-  const src=`assets/music/${track}.mp3?v=2`;AUDIO.music.loop=!once;
+  const src=`assets/music/${track}.mp3?v=3`;AUDIO.music.loop=!once;
   if(!AUDIO.music.src.endsWith(src)){AUDIO.music.src=src}else if(once){AUDIO.music.currentTime=0}
   AUDIO.music.play().catch(()=>{});
 }
