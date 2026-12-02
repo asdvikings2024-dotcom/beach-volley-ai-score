@@ -59,6 +59,8 @@ function fighterLook(f){
     case 'superRush': L.pose=f.rushPose??POSE.strong; L.dx=18; break;
     case 'win': L.pose=POSE.win; break;
     case 'dizzy': L.pose=POSE.hit; break;
+    case 'taunt': L.pose=POSE.win; break;
+    case 'powerup': L.pose=POSE.win; break;
     case 'defeated': L.pose=POSE.ko; break;
   }
   animLook(f,L);
@@ -94,7 +96,7 @@ function lookExtras(f,L){
     else if(io.type==='drop'){if(io.k<1)set('jump',3);else if(e<46){set('crouch',1)||set('jump',0);L.sy=.9+.1*(e-34)/12}else if(e<70)set('win',1)}
     else if(io.type==='pounce'){if(io.k<1)set('jump',io.k<.5?1:3);else if(e<44){set('crouch',1);L.sy=.92}}
     else if(io.type==='spin'){if(io.k<1){set('jump',2);L.spin=true}else if(e<70)set('win',Math.min(2,Math.floor((e-40)/10)))}
-    else if(io.type==='pose'){if(e<62)set('win',e<14?0:e<38?1:2);L.sy=1+.015*Math.sin(e*.3)}
+    else if(io.type==='pose'){if(e<62)(A&&A.taunt?set('taunt',e<14?0:e<44?1:2):set('win',e<14?0:e<38?1:2));L.sy=1+.015*Math.sin(e*.3)}
     return;
   }
   // elasticità: chi colpisce si allunga sul colpo pesante, chi subisce si schiaccia
@@ -152,10 +154,13 @@ function animLook(f,L){
       else if(m.key==='HK')phase('HK',3);
       else if(m.key==='cHP')phase('upper',2);
       else if((m.type==='rising'||m.key==='risingX')&&A.upper){const up=Math.max(0,A.upper.findIndex(fr=>fr.x));const u=up||2;use('upper',t<m.su?Math.max(0,u-2):airborne(f)?(f.vy<0?u:Math.min(A.upper.length-1,u+1)):Math.max(0,u-1))}
+      else if(m.type==='rush'&&A.special)phase('special',2);
       else if(m.type==='fireball'||(m.super&&m.proj))phase('fireball',2);
       break}
     case 'hitstun': if(f.stun<=4&&f.stun<900)use('hit',2);else{const g=f.vis.gut;use('hit',g?(f.t<3?0:1):0);L.rot=(g?.07:-.09)*Math.min(1,f.vis.hit/6+.3)*(f.vis.hitK+.4)} break;
     case 'dizzy': use('hit',f.t<6?2:1); break;
+    case 'taunt': if(A.taunt)use('taunt',f.t<12?0:f.t<44?1:2); else use('win',f.t<12?0:1); break;
+    case 'powerup': if(A.super)use('super',0); else use('win',1); break;
     case 'launched':{
       const F=A.fall; if(!F)break;
       if(f.out){use('fall',1);L.rot=-f.t*.09;break}
@@ -247,7 +252,9 @@ function drawFighter(f){
   // scie (scatti, super)
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
   vfxTrail(f,L);
+  if(f.aura>0||f.state==='powerup')drawAura(f,L,false);
   drawFighterImage(f,L,1);
+  if(f.aura>0||f.state==='powerup')drawAura(f,L,true);
   // onda della super del DJ
   if(f.state==='attack'&&f.move&&f.move.wave&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac){
     const k=(f.t-f.move.su)/f.move.ac;
@@ -264,6 +271,54 @@ function drawFighter(f){
   }
 }
 
+// ------------------------------------------------------------
+//  AURA: fiamme di energia attorno al lottatore (5 secondi)
+// ------------------------------------------------------------
+function drawAura(f,L,front){
+  const fade=f.state==='powerup'?1:Math.min(1,f.aura/40),pulse=.8+.2*Math.sin(G.frame*.35);
+  const x=sx(f.x)+(L.ox||0),y=f.y+(L.oy||0),h=f.c.h,w=h*.42,col=f.c.color||'#ffcf2e',T=G.frame;
+  ctx.save();
+  if(!front){
+    const g=ctx.createRadialGradient(x,y-h*.5,10,x,y-h*.5,h*.8);
+    g.addColorStop(0,col+'66');g.addColorStop(.5,col+'22');g.addColorStop(1,col+'00');
+    ctx.fillStyle=g;ctx.globalAlpha=fade*pulse;ctx.beginPath();ctx.ellipse(x,y-h*.5,w*1.7,h*.8,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();auraSilhouette(f,L,x,col,fade*pulse);ctx.save();
+  }
+  // lingue di fuoco che salgono dal corpo
+  const n=front?6:14;
+  for(let i=0;i<n;i++){
+    const ph=(T*.05+i*.618+(front?.31:0))%1,side=((i*37)%17)/17-.5;
+    const bx=x+side*w*1.4+Math.sin(T*.13+i)*8*f.sz,by=y-10-ph*h*.95,len=(100+((i*53)%60))*(1-ph*.4)*(front?.6:1)*f.sz,wid=(9+((i*29)%8))*(1-ph*.5)*f.sz;
+    ctx.globalAlpha=Math.min(1,fade*(1-ph)*(front?.6:.95));
+    const gr=ctx.createLinearGradient(bx,by,bx,by-len);gr.addColorStop(0,col);gr.addColorStop(.6,col+'99');gr.addColorStop(1,col+'00');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(bx-wid,by);
+    ctx.quadraticCurveTo(bx-wid*.7+Math.sin(T*.2+i)*8,by-len*.55,bx+Math.sin(T*.25+i*2)*10,by-len);
+    ctx.quadraticCurveTo(bx+wid*.7+Math.sin(T*.18+i)*8,by-len*.55,bx+wid,by);ctx.fill();
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.5;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(bx,by-len*.25,wid*.3,len*.2,0,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';
+  }
+  if(front)for(let i=0;i<12;i++){const ph=(T*.03+i*.137)%1;ctx.globalAlpha=fade*(1-ph);ctx.fillStyle=i%2?'#fff':col;
+    ctx.fillRect(x+Math.sin(i*2.3+T*.05)*w*1.3,y-h*(.1+ph*1.1),5,5)}
+  ctx.restore();
+  if(front&&G.frame%3===0)drawFighterImage(f,L,.18*fade,f.x,f.y,f.face,'lighter');
+  if(f.state==='powerup'){const k=G.freeze>0&&G.freezeAura?1-G.freeze/36:Math.min(1,f.t/22);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=12*(1-k)+2;ctx.globalAlpha=1-k;
+    ctx.beginPath();ctx.ellipse(x,y-h*.5,40+k*h*.9,20+k*h*.6,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+}
+const AURA_CV=document.createElement('canvas');
+function auraSilhouette(f,L,x,col,a){
+  let im=null,anc,k=charScale(f);
+  if(L.anim){const fr=IMG.anim[f.c.id]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[f.c.id][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
+  if(!im){im=IMG.chars[f.c.id][L.pose];anc=ANCHORS[f.c.id][L.pose]}
+  if(!im)return;
+  const src=im.atlas||im,r=im.r||[0,0,im.width,im.height],w=Math.round(im.width*k),h=Math.round(im.height*k);
+  const c=AURA_CV;if(c.width<w+40)c.width=w+40;if(c.height<h+40)c.height=h+40;const g=c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';g.drawImage(src,r[0],r[1],r[2],r[3],20,20,w,h);
+  g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
+  ctx.save();
+  ctx.translate(x,f.y+(L.oy||0));ctx.scale(f.face,1);ctx.scale(L.sxk||1,L.sy||1);
+  const ox=-anc*w+(L.dx||0)*f.sz-20,oy=-h-20,sp=(5+2*Math.sin(G.frame*.3))*f.sz;
+  for(const [dx,dy,al] of [[-sp,0,.7],[sp,0,.7],[0,-sp*1.3,.75],[-sp*.7,-sp*.7,.6],[sp*.7,-sp*.7,.6]]){ctx.globalAlpha=a*al;ctx.drawImage(c,0,0,w+40,h+40,ox+dx,oy+dy,w+40,h+40)}
+  ctx.restore();
+}
 function drawDizzy(f){
   const cx=sx(f.x)+Math.sin(G.frame*.09+1)*10,cy=f.y-f.c.h*1.02;
   ctx.save();
@@ -416,6 +471,14 @@ function drawMeter(f){
   ctx.restore();
   txt(String(lvl),left?x0+w+30:x0-30,y+8,40,lvl>0?f.c.color:'#556',  'center',6);
   txt('SUPER',left?x0:x0+w,y-16,16,'#cfd6e6',left?'left':'right',4);
+  if(f.aura>0){
+    const k=f.aura/300,ay=touch?y+26:y-40,aw=w*k;
+    ctx.save();ctx.fillStyle='rgba(5,8,16,.8)';ctx.fillRect(x0-3,ay-3,w+6,14);
+    ctx.fillStyle=G.frame%8<4?'#fff':f.c.color;left?ctx.fillRect(x0,ay,aw,8):ctx.fillRect(x0+w-aw,ay,aw,8);ctx.restore();
+    txt('AURA '+Math.ceil(f.aura/60),left?x0+w/2:x0+w/2,ay-12,18,f.c.color,'center',4);
+  } else if(f.meter>=1000&&!G.rumble){
+    txt(document.body.classList.contains('touch')?'AURA PRONTA':'AURA: PF+CF',left?x0+w:x0,y-16,14,G.frame%40<20?'#fff':f.c.color,left?'right':'left',4);
+  }
 }
 function drawBanner(){
   if(G.bannerT<=0)return;
@@ -430,6 +493,9 @@ function drawTexts(){
 }
 function drawSuperCutin(){
   const f=G.freezeBy; if(!f||G.freeze<=0)return;
+  if(G.freezeAura){const k=1-G.freeze/36;ctx.save();ctx.fillStyle='rgba(0,0,0,'+(.5*(1-k*.6))+')';ctx.fillRect(0,0,W,H);ctx.restore();
+    const s=1.8-.8*easeOut(Math.min(1,k*3));ctx.save();ctx.translate(W/2,H*.3);ctx.scale(s,s);txt('AURA',0,0,110,f.c.color,'center',10);ctx.restore();
+    txt(f.c.name+' · 5 SECONDI DI POTENZA',W/2,H*.3+80,30,'#fff','center',6);return}
   const k=1-G.freeze/52;
   ctx.save();
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);

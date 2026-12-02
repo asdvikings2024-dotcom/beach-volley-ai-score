@@ -32,7 +32,7 @@ function makeFighter(side,ci,control){
     cmd:{dir:5,press:{},held:{},action:null,shortcut:false},
     hist:[],lastTap:{6:-99,4:-99},tapClean:{6:false,4:false},prevDir:5,
     flash:0,jitter:0,rot:0,afterimg:[],wins:0,ai:null,
-    vis:{squash:0,hit:0,hitK:0,gut:false},dz:0,dzT:0,dizzyUsed:false,
+    vis:{squash:0,hit:0,hitK:0,gut:false},dz:0,dzT:0,dizzyUsed:false,aura:0,
   };
 }
 
@@ -148,7 +148,7 @@ function startMove(f,mv){
   if(mv.invulnTo)f.invuln=mv.invulnTo;
   if(!mv.air&&!airborne(f)){f.vx=0}
   if(mv.super){
-    f.meter-=1000;G.freeze=52;G.freezeBy=f;emit('super',{f});
+    f.meter-=1000;G.freeze=52;G.freezeBy=f;G.freezeAura=false;emit('super',{f});
   } else if(mv.ex){f.meter-=500;f.flash=8;addText('EX',f.x,f.y-f.c.h-20,'#ffcf2e');emit('sfx',{name:'super',rate:1.6,vol:.5})}
   else if(mv.special){f.meter=Math.min(3000,f.meter+30);emit('sfx',{name:'whoosh',rate:.8})}
   else emit('sfx',{name:'whoosh',rate:mv.heavy?.85:1.25,vol:.35});
@@ -157,6 +157,15 @@ function tryAction(f,o,a){
   // a: chiave dell'azione: normale, 'fireballL', 'super', 'jump7', 'dashF', 'throw', 'superjump'
   let mv=null;
   if(a==='super'){ if(f.meter<1000)return false; mv=superMove(f); }
+  else if(a==='aura'){
+    if(f.meter<1000||f.aura>0||airborne(f)||!(['idle','walk','crouch'].includes(f.state)||f.state==='attack'&&f.contact&&!f.move.super))return false;
+    f.meter-=1000;f.aura=300;f.state='powerup';f.t=0;f.move=null;f.vx=0;f.invuln=30;G.freeze=36;G.freezeBy=f;G.freezeAura=true;G.flash=Math.max(G.flash,5);
+    emit('aura',{who:f.side,x:f.x,y:f.y-f.c.h*.5,col:f.c.color});return true;
+  }
+  else if(a==='taunt'){
+    if(!['idle','walk','crouch'].includes(f.state)||airborne(f))return false;
+    f.state='taunt';f.t=0;f.vx=0;f.move=null;emit('taunt',{who:f.side});return true;
+  }
   else if(/^(fireball|rising|rush|grab|dive|counter)[LHX]$/.test(a)){
     const type=a.slice(0,-1),lvl=a.endsWith('X')?2:a.endsWith('H')?1:0;
     if(lvl===2&&f.meter<500)return tryAction(f,o,type+'H');
@@ -217,6 +226,8 @@ function readHuman(f,o){
   const lvlP=p.HP?1:0, lvlK=p.HK?1:0;
   const want=[];
   // super: tasto dedicato o doppia mezzaluna + pugno
+  if(p.AU||both('HP','HK')&&f.meter>=1000&&!f.aura) want.push('aura');
+  if(p.TA) want.push('taunt');
   if(p.SU||(P&&motion(h,[2,6,2,6],36))) want.push('super');
   // scorciatoia speciale (tasto SP): neutro=colpo a distanza, su=anti-aereo, avanti=carica, giù=presa/picchiata
   if(p.SP){
@@ -250,7 +261,7 @@ function readHuman(f,o){
   const air=airborne(f)||f.state==='prejump', cr=isDown(d)&&!air;
   const pre=air?'j':cr?'c':'';
   for(const b of ['HK','HP','LK','LP'])if(p[b])want.push(pre+b);
-  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU'])p[b]=0; return; } }
+  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA'])p[b]=0; return; } }
   c.shortcut=false;
   // salti e scatti
   if(['idle','walk','crouch'].includes(f.state)){
@@ -274,6 +285,7 @@ function updateFighter(f,o){
   if(f.vis.squash>0)f.vis.squash--; else if(f.vis.squash<0)f.vis.squash++;
   if(f.vis.turn>0)f.vis.turn--;
   if(f.vis.hit>0)f.vis.hit--;
+  if(f.aura>0&&--f.aura===0)emit('auraEnd',{who:f.side});
   if(!['hitstun','launched','knockdown','dizzy'].includes(f.state)&&++f.dzT>90&&f.dz>0)f.dz=Math.max(0,f.dz-5);
   // memoria direzioni per le mezzelune
   f.hist.push(f.cmd.dir); if(f.hist.length>48)f.hist.shift();
@@ -288,7 +300,7 @@ function updateFighter(f,o){
       f.crouching=isDown(d);
       const threat=incomingThreat(o,f);
       if(f.crouching){f.state='crouch';f.vx=0}
-      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF}
+      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1)}
       else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB} }
       else {f.state='idle';f.vx=0}
       if(G.ring&&f.cmd.zdir&&!f.crouching){f.z=clamp((f.z||0)+f.cmd.zdir*f.c.walkF*.8,0,ZDEPTH);if(f.state==='idle')f.state='walk'}
@@ -314,6 +326,8 @@ function updateFighter(f,o){
       if(f.t>=(f.hp<=0?9999:lie)){f.state='wakeup';f.t=0;f.invuln=16;f.quickRise=false;f.hardKD=false}
       break}
     case 'wakeup': if(f.t>=14){if(dizzyCheck(f))break;f.state='idle';f.combo=0;f.juggle=0} break;
+    case 'powerup': f.vx=0; if(f.t>=22){f.state='idle';f.t=0} break;
+    case 'taunt': f.vx=0; if(f.t===38){f.meter=Math.min(3000,f.meter+300);emit('sfx',{name:'crowd',rate:1.2,vol:.4})} if(f.t>=62){f.state='idle';f.t=0} break;
     case 'dizzy':{
       f.vx=0;
       if(f.control!=='cpu'){const pr=Object.values(f.cmd.press).some(v=>v>0);if(pr&&!f.mashHeld)f.mash+=5;f.mashHeld=pr;if(f.cmd.dir!==f.prevDir)f.mash+=2}
@@ -468,7 +482,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   if(airborne(d)||d.state==='launched'){ if(d.juggle>=9)return; d.juggle++ }
   d.combo++;
   const n=d.combo, scale=n<=2?1:Math.max(.3,1-(n-2)*.12);
-  let dmg=Math.round(m.dmg*a.c.dmg*scale*(counter?1.2:punish?1.15:1)*(a.cmd.shortcut&&m.special&&!m.super?.85:1));
+  let dmg=Math.round(m.dmg*a.c.dmg*scale*(counter?1.2:punish?1.15:1)*(a.cmd.shortcut&&m.special&&!m.super?.85:1)*(a.aura>0?1.3:1));
   d.hp-=dmg; d.comboDmg=(n===1?0:d.comboDmg)+dmg; d.redDelay=40; d.flash=5;
   if(d.state!=='dizzy'){d.dz+=dmg;d.dzT=0}
   d.vis.hit=10;d.vis.hitK=m.super?1:m.heavy?.85:.45;d.vis.gut=!!(m.box&&m.box.y>-235)||m.level==='low';

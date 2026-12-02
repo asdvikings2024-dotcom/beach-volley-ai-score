@@ -127,6 +127,8 @@ function aiThink(f,o){
     else if(dd<290*f.sz&&roll(.25*D.aggro)){c.action=roll(.5)?'cHK':'HK';ai.queue=[]}
     // super a sorpresa contro un proiettile
     else if(f.meter>=1000&&f.c.super.kind==='beam'&&dd>500&&roll(.05)){c.action='super'}
+    else if(f.meter>=1000&&!f.aura&&dd<380&&roll(.012*(1+D.aggro))){c.action='aura'}
+    else if(o.state==='knockdown'&&o.t>8&&dd>240&&roll(.04)){c.action='taunt'}
   }
   // attacco in salto in avvicinamento
   if(airborne(f)&&ai.jumpIn&&f.state==='air'&&f.vy>0&&dd<230){c.action=roll(.5)?'jHK':'jHP';ai.jumpIn=false;ai.queue=['cLP','HP',finisher(f,D)]}

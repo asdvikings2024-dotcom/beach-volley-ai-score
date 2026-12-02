@@ -164,14 +164,14 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false});
-const MAP1={TG:['KeyE'],AS:['KeyQ'],JU:['Space'],l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],LP:['KeyU'],HP:['KeyI'],LK:['KeyJ'],HK:['KeyK'],SP:['KeyO'],SU:['KeyL']};
-const MAP1_SOLO={TG:['KeyM'],AS:['Comma'],JU:['ShiftRight'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['KeyZ'],HP:['KeyX'],LK:['KeyC'],HK:['KeyV'],SP:['KeyB'],SU:['KeyN']};
-const MAP2={TG:['NumpadAdd','BracketRight'],AS:['NumpadSubtract','BracketLeft'],JU:['Enter','NumpadEnter'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['Numpad4','Digit7'],HP:['Numpad5','Digit8'],LK:['Numpad1','Digit9'],HK:['Numpad2','Digit0'],SP:['Numpad6','Minus'],SU:['Numpad3','Equal']};
-const TOUCH={TG:0,AS:0,JU:0,l:0,r:0,u:0,d:0,LP:0,HP:0,LK:0,HK:0,SP:0,SU:0};
+const MAP1={AU:['KeyP'],TA:['KeyY'],TG:['KeyE'],AS:['KeyQ'],JU:['Space'],l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],LP:['KeyU'],HP:['KeyI'],LK:['KeyJ'],HK:['KeyK'],SP:['KeyO'],SU:['KeyL']};
+const MAP1_SOLO={AU:['Period'],TA:['KeyG'],TG:['KeyM'],AS:['Comma'],JU:['ShiftRight'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['KeyZ'],HP:['KeyX'],LK:['KeyC'],HK:['KeyV'],SP:['KeyB'],SU:['KeyN']};
+const MAP2={AU:['Numpad9','Backslash'],TA:['Numpad7','Quote'],TG:['NumpadAdd','BracketRight'],AS:['NumpadSubtract','BracketLeft'],JU:['Enter','NumpadEnter'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['Numpad4','Digit7'],HP:['Numpad5','Digit8'],LK:['Numpad1','Digit9'],HK:['Numpad2','Digit0'],SP:['Numpad6','Minus'],SU:['Numpad3','Equal']};
+const TOUCH={AU:0,TA:0,TG:0,AS:0,JU:0,l:0,r:0,u:0,d:0,LP:0,HP:0,LK:0,HK:0,SP:0,SU:0};
 function padState(i){
   const p=padList()[i]; if(!p)return null;
   const b=k=>p.buttons[k]&&p.buttons[k].pressed, ax=p.axes[0]||0, ay=p.axes[1]||0;
-  return {l:b(14)||ax<-.45,r:b(15)||ax>.45,u:b(12)||ay<-.5,d:b(13)||ay>.5,LP:b(2),HP:b(3),LK:b(0),HK:b(1),SP:b(5),SU:b(7),JU:b(6),TG:b(4),AS:b(6)};
+  return {l:b(14)||ax<-.45,r:b(15)||ax>.45,u:b(12)||ay<-.5,d:b(13)||ay>.5,LP:b(2),HP:b(3),LK:b(0),HK:b(1),SP:b(5),SU:b(7),JU:b(6),TG:b(4),AS:b(6),AU:b(11),TA:b(8)};
 }
 function padCount(){return padList().length}
 function twoPlayers(){return (APP.mode==='versus'&&['two','tag2'].includes(APP.vsKind)||tmBothHuman())&&!APP.demo}
@@ -200,7 +200,7 @@ function pollInput(f){
     raw.u=raw.JU;raw.d=raw.d&&(atk||f.crouching&&!raw.u);
   } else f.cmd.zdir=0;
   f.cmd.dir=relDir(f,raw);
-  for(const b of ['LP','HP','LK','HK','SP','SU']){
+  for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA']){
     const was=f.cmd.held[b];f.cmd.held[b]=raw[b];
     // durante il fermo immagine dei colpi il tasto resta in memoria (input buffer)
     if(raw[b]&&!was)f.cmd.press[b]=6; else if(f.cmd.press[b]>0&&G.hitstop===0&&G.freeze===0)f.cmd.press[b]--;
@@ -254,8 +254,30 @@ function buildSelect(){
   });
   const ar=$('#arenas');ar.innerHTML='';
   ARENAS.forEach(a=>{const b=document.createElement('button');b.className='arena'+(a===APP.arena?' sel':'');b.innerHTML=`<img src="assets/arenas/${a}.webp" alt=""><span>${ARENA_NAMES[a]}</span>`;
-    b.onclick=()=>{APP.arena=a;document.querySelectorAll('.arena').forEach(x=>x.classList.toggle('sel',x===b))};ar.appendChild(b)});
+    b.onclick=()=>{APP.arena=a;selArena(0)};ar.appendChild(b)});
   $('#arenas').style.display=APP.mode==='arcade'?'none':'';
+  $('#arena-pick').style.visibility=APP.mode==='arcade'?'hidden':'';selArena(0);
+}
+// telefono: frecce, conferma, cambio arena e scorrimento col dito sul lottatore
+function selMove(d){
+  const n=CHARS.length;
+  if(APP.dual){const D=APP.dual,pl=D.ready[0]?1:0;if(D.ready[pl])return;D.cur[pl]=(D.cur[pl]+d+n)%n;APP.cursor=D.cur[pl];APP.dualLast=pl}
+  else APP.cursor=(APP.cursor+d+n)%n;
+  highlight();sfx('menu_move',1,.5);
+}
+function selOk(){initAudio();const el=document.querySelectorAll('#roster .card')[APP.cursor];if(el)el.onclick()}
+function selArena(d){
+  const i=Math.max(0,ARENAS.indexOf(APP.arena));APP.arena=ARENAS[(i+d+ARENAS.length)%ARENAS.length];
+  $('#ar-name').textContent=ARENA_NAMES[APP.arena]||APP.arena;$('#select').style.setProperty('--ar',`url(assets/arenas/${APP.arena}.webp)`);
+  document.querySelectorAll('.arena').forEach((x,k)=>x.classList.toggle('sel',ARENAS[k]===APP.arena));if(d)sfx('menu_move',1.2,.5);
+}
+function setupSelectPhone(){
+  $('#sel-prev').onclick=()=>selMove(-1);$('#sel-next').onclick=()=>selMove(1);$('#sel-ok').onclick=selOk;
+  $('#ar-prev').onclick=()=>selArena(-1);$('#ar-next').onclick=()=>selArena(1);
+  let sx0=null,sy0=0;const sel=$('#select');
+  sel.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<innerWidth*.45&&t.clientY<innerHeight-90){sx0=t.clientX;sy0=t.clientY}else sx0=null},{passive:true});
+  sel.addEventListener('touchend',e=>{if(sx0==null)return;const t=e.changedTouches[0],dx=t.clientX-sx0,dy=t.clientY-sy0;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))selMove(dx<0?1:-1);else if(Math.abs(dx)<10&&Math.abs(dy)<10)selOk();sx0=null},{passive:true});
 }
 function dossier(i){
   const c=CHARS[i],s=c.specials;
@@ -272,7 +294,8 @@ function highlight(){
     el.classList.toggle('cur',i===APP.cursor);
     el.querySelector('.tag').textContent=APP.selecting>0&&i===APP.p1?'G1':'';
   });
-  const d=$('#dossier');d.innerHTML=dossier(APP.cursor);d.style.setProperty('--c',CHARS[APP.cursor].color);
+  const d=$('#dossier');d.innerHTML=dossier(APP.cursor);d.style.setProperty('--c',CHARS[APP.cursor].color);$('#select').style.setProperty('--selc',CHARS[APP.cursor].color);
+  const cur=document.querySelectorAll('#roster .card')[APP.cursor];if(cur&&innerHeight<=500)cur.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   if(!palOptions(CHARS[APP.cursor].id).includes(APP.altPick))APP.altPick=false;
   d.querySelector('img').style.filter=PAL_FILTER[APP.altPick]||'';
   $('#pal-btn').onclick=e=>{e.stopPropagation();const o=palOptions(CHARS[APP.cursor].id);if(o.length>1){APP.altPick=o[(o.indexOf(APP.altPick)+1)%o.length];highlight();sfx('menu_move',1.3,.5)}};
@@ -427,6 +450,9 @@ function handleEvents(){
     if(e.type==='sfx')sfx(e.name,e.rate,e.vol);
     if(e.type==='super'){sfx('super',1,1);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
     if(e.type==='elim')rumbleOnElim(e);
+    if(e.type==='aura'){const f=G.fighters.find(g=>g.side===e.who);sfx('super',.8,1);sfx('breath',.8,.8);sfx('explode',.7,.6);sfx('crowd',1.1,.5);ambientFlashes(14);buzz(e.who,200,1)}
+    if(e.type==='auraEnd'){sfx('whoosh',.6,.5)}
+    if(e.type==='taunt'){sfx('ooh',1.15,.4)}
     if(e.type==='dizzy'){addText('STORDITO!',e.x,e.y-40,'#ffe14d');sfx('ooh',1,.7);sfx('crowd',1.15,.45);buzz(e.who,120,.6)}
     if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner('ULTIMA SPIAGGIA!',f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
     if(e.type==='wall'){ambientWall(e.x,e.y,e.dir,e.big);G.shake=Math.max(G.shake,e.big?9:5);sfx('body',.55,.8)}
@@ -716,7 +742,7 @@ async function boot(){
   $('#t-dummy').addEventListener('click',()=>{if(G.trial){G.trial.i=(G.trial.i+1)%TRIALS.length;G.trial.hits=[];G.trial.prog=0;return}
     if(G.tut)return;G.dummyMode={stand:'block',block:'jump',jump:'stand'}[G.dummyMode]||'stand'});
   $('#help-moves').innerHTML=CHARS.map((c,i)=>moveListHTML(i)).join('');
-  setupTouch();
+  setupTouch();setupSelectPhone();
   menuFxStart();
   requestAnimationFrame(tick);
 }

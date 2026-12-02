@@ -7,7 +7,7 @@
 const NET={on:false,live:false,pc:null,dc:null,host:false,side:0,m:0,f:0,sent:0,delay:3,
   loc:new Map(),rem:new Map(),stallT:0,picks:[null,null],hash:new Map(),desync:false,prevSpeed:null,
   ping:0,pingT:0,remotePause:false,wantRematch:false};
-const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU'];
+const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU','AU','TA'];
 const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 const nkey=(m,f)=>m*1e7+f;
 
