@@ -137,18 +137,27 @@ function sfx(name,rate=1,vol=.8){
   const a=AUDIO.ctx,b=AUDIO.buf[name]; if(!a||!b)return;
   const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(a.destination);s.start();
 }
-function playMusic(track){
+// Colonna sonora originale 8-bit: un brano per arena, uno per il round finale e uno per il ring
+const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'sabbia-rovente',shore:'sabbia-rovente',cascella:'sabbia-rovente',silvi:'notte-di-fuoco',moon:'notte-di-fuoco',cerrano:'notte-di-fuoco',
+  vikings:'sangue-e-acciaio',juice:'caos-in-ufficio',marcucci:'inchiostro-e-neon',cipollone:'parcella-ko',palazzetto:'royal-rumble',ring:'royal-rumble'};
+function fightTrack(){
+  if(G.rumble)return 'royal-rumble';
+  if(G.round===3&&!G.training)return 'ultimo-round';
+  return ARENA_MUSIC[G.arena]||'sabbia-rovente';
+}
+function menuMusic(){if(!APP.demo&&APP.started)playMusic('kotc-title')}
+function playMusic(track,once){
   if(!APP.music){stopMusic();return}
   if(APP.noMp3){startSynthMusic();return}
   if(!AUDIO.music){AUDIO.music=new Audio();AUDIO.music.loop=true;AUDIO.music.volume=.32;
     AUDIO.music.addEventListener('error',()=>{APP.noMp3=true;if(APP.music&&APP.screen!=='title')startSynthMusic()})}
-  const src=`assets/music/${track}.mp3`;
-  if(!AUDIO.music.src.endsWith(src)){AUDIO.music.src=src}
+  const src=`assets/music/${track}.mp3`;AUDIO.music.loop=!once;
+  if(!AUDIO.music.src.endsWith(src)){AUDIO.music.src=src}else if(once){AUDIO.music.currentTime=0}
   AUDIO.music.play().catch(()=>{});
 }
 function stopMusic(){AUDIO.music&&AUDIO.music.pause();stopSynthMusic()}
 function toggleMusic(){APP.music=!APP.music;document.querySelectorAll('.music-toggle').forEach(b=>b.textContent=APP.music?'♪ MUSICA ON':'♪ MUSICA OFF');
-  if(!APP.music)stopMusic(); else if(G.phase!=='menu')playMusic((G.fighters[1]||G.fighters[0]).c.music)}
+  if(!APP.music)stopMusic(); else if(G.phase!=='menu')playMusic(fightTrack()); else menuMusic()}
 function toggleVoice(){APP.voice=!APP.voice;document.querySelectorAll('.voice-toggle').forEach(b=>b.textContent=APP.voice?'VOCE ON':'VOCE OFF')}
 
 // ------------------------------------------------------------
@@ -240,6 +249,7 @@ function setupTouch(){
 // ------------------------------------------------------------
 function show(id){if(id==='title'&&typeof medalScan==='function'){medalScan();medalTitle()}
 document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));APP.screen=id;
+  if(['title','select','vs-menu','train-menu','modes','medals','records','tourney-setup','rumble-menu','account','leader'].includes(id)&&G.phase==='menu')menuMusic();
   document.body.classList.toggle('in-fight',!id);}
 function buildSelect(){
   const grid=$('#roster');grid.innerHTML='';
@@ -368,7 +378,7 @@ function menuKey(code){
   if(code==='KeyH')document.body.classList.toggle('nohelp');
 }
 function pause(on){
-  G.paused=on; if(NET.on)netSend({t:'pause',on}); if(on){show('pause');stopMusic();setTimeout(()=>$('#p-resume').focus(),30)} else {show(null);playMusic(G.rumble?'last-throne':(G.fighters[1]||G.fighters[0]).c.music)}
+  G.paused=on; if(NET.on)netSend({t:'pause',on}); if(on){show('pause');stopMusic();setTimeout(()=>$('#p-resume').focus(),30)} else {show(null);playMusic(fightTrack())}
 }
 function moveListHTML(ci){
   const c=CHARS[ci],s=c.specials,row=(n,k,d='')=>`<tr><td>${n}</td><td class="k">${k}</td><td>${d}</td></tr>`;
@@ -425,7 +435,7 @@ function startMatch(p1,p2){
     $('#vs-info').textContent=n>=2?'G1: JOYPAD 1 · G2: JOYPAD 2':n===1?'G1: TASTIERA · G2: JOYPAD':'G1: W A S D + U I J K   ·   G2: FRECCE + 7 8 9 0'}
   if(APP.mode==='versus'&&APP.vsKind==='survival')$('#vs-info').textContent=`SOPRAVVIVENZA · AVVERSARIO ${APP.surv+1}`;
   show('vs');sfx('super',.8,.7);
-  playMusic(CHARS[p2].music);
+  G.round=1;playMusic(fightTrack());
   setTimeout(()=>{show(null);startRound()},G.training?300:2600);
 }
 function startRound(){
@@ -441,7 +451,7 @@ function startRound(){
   if(G.training){G.phase='fight';return}
   G.phase='intro';G.phaseT=0;sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
   say(G.round===3?'Final round':'Round '+['one','two','three'][G.round-1]);
-  if(G.round===3)sfx('crowd',.9,.7);
+  if(G.round===3){sfx('crowd',.9,.7);playMusic(fightTrack())}
 }
 function setBanner(t,sub,frames,color){G.banner=t;G.sub=sub;G.bannerT=frames;G.bannerAge=0;G.bannerColor=color}
 function handleEvents(){
@@ -506,7 +516,7 @@ function endMatch(w){
   w.state='win';
   const humanWon=w.side===0||APP.mode==='versus';
   setTimeout(()=>say(APP.mode==='versus'?(w.side===0?'Player one wins':'Player two wins'):(w.side===0?'You win!':'You lose')),900);
-  if(humanWon&&!APP.demo)setTimeout(()=>{stopMusic();sfx('victory',1,.65)},1400);
+  if(!APP.demo)setTimeout(()=>{stopMusic();if(humanWon){playMusic('vittoria',true);sfx('victory',1,.35)}else playMusic('sconfitta',true)},1400);
   setTimeout(()=>{
     $('#res-title').textContent=G.tag?tagTeamName(w.side)+' VINCONO':w.c.name+' VINCE';
     $('#res-quote').textContent='«'+w.c.winq+'»';
@@ -650,7 +660,7 @@ function splashWait(){
     const ld=$('#loading');ld.classList.add('ready');
     $('#press-start').textContent=matchMedia('(pointer:coarse)').matches?'TOCCA PER INIZIARE':'PREMI START';
     APP.screen='loading';let gone=false;
-    const go=()=>{if(gone)return;gone=true;window.splashGo=null;initAudio();autoFullscreen();sfx('super',1.2,.8);sfx('crowd',1,.4);
+    const go=()=>{if(gone)return;gone=true;window.splashGo=null;initAudio();autoFullscreen();APP.started=true;G.phase='menu';menuMusic();sfx('super',1.2,.8);sfx('crowd',1,.4);
       ld.classList.add('go');removeEventListener('keydown',go);ld.removeEventListener('pointerdown',go);setTimeout(res,520)};
     window.splashGo=go;addEventListener('keydown',go);ld.addEventListener('pointerdown',go);
     const pp=()=>{if(gone)return;if(padList().some(p=>p.buttons[0]?.pressed||p.buttons[9]?.pressed))go();else requestAnimationFrame(pp)};pp();

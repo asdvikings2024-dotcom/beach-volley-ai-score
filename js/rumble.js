@@ -23,7 +23,7 @@ function startRumble(p1){
   for(let i=0;i<Math.max(2,humans.length);i++)rumbleEnter(i,true);
   show(null);G.phase='intro';G.phaseT=0;
   setBanner('ROYAL RUMBLE','8 LOTTATORI · RESTA L’ULTIMO IN PIEDI',110,'#ffcf2e');
-  medalPlayed();say('Royal rumble!');sfx('crowd',.9,.9);playMusic('last-throne');
+  medalPlayed();say('Royal rumble!');sfx('crowd',.9,.9);playMusic('royal-rumble');
 }
 function rumbleEnter(idx,start){
   const R=G.rumble,e=R.roster[idx];if(!e||e.status!=='wait')return;
