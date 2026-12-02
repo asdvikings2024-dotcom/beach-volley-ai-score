@@ -98,7 +98,7 @@ const ROOM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 function netRoomLink(){return location.origin+location.pathname+'?stanza='+NET.room}
 function netRoomShare(){const url=netRoomLink(),txt=`Sfidami a King of the Court${NET.game==='volley'?' · Beach Volley':''}! Tocca il link: ${url}`;
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('LINK COPIATO'))}
-function netRoomCleanup(del){try{NET.roomUnsub&&NET.roomUnsub()}catch(e){}NET.roomUnsub=null;clearTimeout(NET.quickT);
+function netRoomCleanup(del){try{NET.roomUnsub&&NET.roomUnsub()}catch(e){}NET.roomUnsub=null;clearTimeout(NET.quickT);clearTimeout(NET.takenT);NET.takenT=null;
   if(del&&NET.room&&NET.roomMine&&ONLINE.on){const F=ONLINE.fb;F.deleteDoc(F.doc(ONLINE.db,'rooms',NET.room)).catch(()=>{})}if(del){NET.room=null;NET.roomMine=false}}
 async function netRoomHost(quick,msg){
   if(!netSupported())return;if(!ONLINE.on)return netView('error','Online non disponibile: controlla la connessione.');
@@ -111,6 +111,7 @@ async function netRoomHost(quick,msg){
     await F.setDoc(F.doc(ONLINE.db,'rooms',code),{game:NET.game||'fight',offer,answer:'',state:'open',quick:!!quick,t:Date.now()});
     NET.room=code;NET.roomMine=true;netView(quick?'quick':'room',msg);
     NET.roomUnsub=F.onSnapshot(F.doc(ONLINE.db,'rooms',code),async snap=>{const d=snap.data();if(!d)return;
+      if(d.state==='taken'&&!NET.takenT){NET.takenT=setTimeout(()=>{NET.takenT=null;if(!NET.on&&APP.screen==='net'&&NET.roomMine){const q=!!quick;netRoomCleanup(true);netClose(true);netRoomHost(q,'L’avversario non è riuscito a collegarsi: ti rimetto in attesa…')}},30000)}
       if(d.state==='taken'&&!d.answer&&(APP.screen==='net'))$('#net-body .net-wait')&&($('#net-body .net-wait').textContent='Avversario trovato! Collego…');
       if(d.answer&&NET.pc&&!NET.pc.remoteDescription){try{await NET.pc.setRemoteDescription(await decodeDesc(d.answer));netTimeout(25000)}catch(e){console.warn(e)}}});
   }catch(e){console.error(e);netView('error','Non riesco a creare la stanza. Riprova tra poco.')}
@@ -143,7 +144,7 @@ async function netQuick(){
 // link aperto: ?stanza=ABCDE
 function netCheckLink(){
   const m=location.search.match(/[?&]stanza=([A-Za-z]{5})/);if(!m)return;
-  const go=()=>{if(!ONLINE.on||APP.screen==='loading'){if((NET.linkTry=(NET.linkTry||0)+1)<60)setTimeout(go,500);return}
+  const go=()=>{if(!ONLINE.on||APP.screen!=='title'){if((NET.linkTry=(NET.linkTry||0)+1)<60)setTimeout(go,500);return}
     history.replaceState(null,'',location.pathname);show('net');netRoomJoin(m[1].toUpperCase())};go()}
 function netSupported(){
   if(typeof RTCPeerConnection==='undefined'){netView('error','Questo browser non permette il collegamento diretto tra telefoni. Prova con Chrome o Safari aggiornati.');return false}
