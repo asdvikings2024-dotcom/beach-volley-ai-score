@@ -13,7 +13,7 @@
 <title>King of the Court — Street Edition</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <style>
-@font-face{font-family:'KOTC';src:url(assets/ui/street-heavy.otf)}
+@font-face{font-family:'KOTC';src:url(assets/ui/fonts/Knewave.woff) format('woff')}@font-face{font-family:'KOTCDRIP';src:url(assets/ui/fonts/RubikWetPaint.woff) format('woff')}@font-face{font-family:'KOTCTAG';src:url(assets/ui/fonts/SedgwickAveDisplay.woff) format('woff')}@font-face{font-family:'KOTCDIRT';src:url(assets/ui/fonts/RubikDirt.woff) format('woff')}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#05070c;color:#fff;font-family:'KOTC',Impact,'Arial Black',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #game{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:#05070c;image-rendering:auto}
@@ -256,6 +256,28 @@ body.training #t-dummy{display:block}
   .logo{font-size:clamp(40px,8vw,80px)}
 }
 #sel-nav,#arena-pick{display:none}
+/* --- STILE STREET: vernice spray, nastro adesivo, carta strappata --- */
+h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-serif!important;font-weight:400;letter-spacing:.02em;text-shadow:3px 4px 0 #000,6px 8px 0 rgba(200,16,46,.8)!important}
+.menu button,.btn{background:var(--grunge),linear-gradient(100deg,#17171d,#0c0c10)!important;background-size:256px,auto!important;border:none!important;border-left:none!important;
+  clip-path:polygon(1% 4%,8% 0,22% 3%,40% 0,61% 4%,80% 1%,99% 3%,100% 46%,98% 96%,76% 100%,55% 97%,33% 100%,12% 96%,0 100%,2% 52%);
+  box-shadow:none!important;position:relative;color:#f3efe2;text-shadow:2px 2px 0 #000}
+.menu>button{padding-left:30px!important}
+.menu>button::before{content:'';position:absolute;left:6px;top:50%;width:12px;height:60%;transform:translateY(-50%) skewX(-6deg);background:#ffd23a;
+  -webkit-mask:var(--grunge-m);mask:var(--grunge-m);opacity:.95}
+.menu>button:nth-child(odd){transform:skewX(-8deg) rotate(-.8deg)}.menu>button:nth-child(even){transform:skewX(-8deg) rotate(.6deg)}
+.menu button:hover,.menu button:focus,.menu button.sel{background:var(--grunge),linear-gradient(100deg,#ffd23a,#ffb100)!important;background-size:256px,auto!important;color:#0a0a0c!important;text-shadow:none}
+.menu button:hover small,.menu button:focus small{color:#2a2a2a}
+.menu>button.primary::before{background:#ff3355}
+.panel{background:var(--grunge),rgba(10,10,14,.92)!important;background-size:256px,auto!important}
+.card{border:3px solid #0a0a0c!important;outline:2px solid #f3efe2;outline-offset:-5px}
+.card.cur{outline-color:var(--c)}
+#sel-nav #sel-ok{font-family:'KOTCDRIP','KOTC',Impact,sans-serif;background:var(--grunge),#c8102e!important;background-size:256px,auto!important}
+#dossier h3{font-family:'KOTCTAG','KOTC',Impact,sans-serif!important;font-weight:400}
+#press-start{font-family:'KOTCDRIP','KOTC',Impact,sans-serif}
+#t-pause{left:50%!important;right:auto!important;transform:translateX(-50%) rotate(-2deg);top:calc(max(4px,env(safe-area-inset-top)) + 14.5vh)!important;background:var(--grunge),#0c0c10!important;background-size:256px,auto!important;border:2px solid #f3efe2!important;font-family:'KOTC',Impact,sans-serif!important;font-size:12px!important;padding:4px 10px!important}
+#t-btns button{background:var(--grunge),rgba(12,12,16,.55)!important;background-size:128px,auto!important;border-width:3px!important;text-shadow:2px 2px 0 #000}
+#t-btns button.on{background:var(--grunge),rgba(255,210,58,.9)!important;color:#000!important}
+
 /* --- selezione su telefono (orizzontale): lottatore grande, scheda a destra, striscia di ritratti in basso --- */
 @media (max-height:500px){
   #select{--ar:url(assets/arenas/moon.webp);background:linear-gradient(90deg,rgba(5,7,12,.15),rgba(5,7,12,.55) 40%,rgba(5,7,12,.92) 62%),var(--ar) center/cover;
@@ -405,6 +427,7 @@ body.training #t-dummy{display:block}
 <script src="js/fx.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/spirit.js"></script>
+<script src="js/streethud.js"></script>
 <script src="js/crowd.js"></script>
 <script src="js/arenafx.js"></script>
 <script src="js/replay.js"></script>

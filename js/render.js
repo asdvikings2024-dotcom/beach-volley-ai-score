@@ -4,6 +4,7 @@
 const IMG={chars:{},portrait:{},arena:{},fx:{},anim:{}};
 let ctx,RS=1;
 const FONT="'KOTC', Impact, 'Arial Black', sans-serif";
+const FDRIP="'KOTCDRIP', 'KOTC', Impact, sans-serif",FTAG="'KOTCTAG', 'KOTC', Impact, sans-serif",FDIRT="'KOTCDIRT', 'KOTC', Impact, sans-serif";
 
 function sx(x){return x-G.cam.x}
 function charScale(f){const im=IMG.chars[f.c.id][0];return f.c.h/im.height}
@@ -397,8 +398,8 @@ function drawStage(){
 // ------------------------------------------------------------
 //  HUD
 // ------------------------------------------------------------
-function txt(s,x,y,size,color='#fff',align='center',stroke=6,strokeCol='#000'){
-  ctx.font=`${size}px ${FONT}`;ctx.textAlign=align;ctx.textBaseline='middle';
+function txt(s,x,y,size,color='#fff',align='center',stroke=6,strokeCol='#000',font=FONT){
+  ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';
   if(stroke){ctx.lineWidth=stroke;ctx.strokeStyle=strokeCol;ctx.lineJoin='round';ctx.strokeText(s,x,y)}
   ctx.fillStyle=color;ctx.fillText(s,x,y);
 }

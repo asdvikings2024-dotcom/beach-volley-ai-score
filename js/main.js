@@ -26,7 +26,7 @@ async function loadAll(){
   add(loadImg('assets/fx/crowd.webp'),v=>IMG.fx.crowd=v);
   add(loadImg('assets/fx/boom.webp'),v=>IMG.fx.boom=v);
   add(loadImg('assets/arenas/ring.webp'),v=>{IMG.arena.ring=v;IMG.arena.palazzetto=v});
-  try{const ff=new FontFace('KOTC','url(assets/ui/street-heavy.otf)');add(ff.load().catch(()=>null),v=>{if(v)document.fonts.add(v)})}catch(e){}
+  for(const [n,u] of [['KOTC','Knewave'],['KOTCDRIP','RubikWetPaint'],['KOTCTAG','SedgwickAveDisplay'],['KOTCDIRT','RubikDirt']])try{const ff=new FontFace(n,`url(assets/ui/fonts/${u}.woff)`);add(ff.load().catch(()=>null),v=>{if(v)document.fonts.add(v)})}catch(e){}
   await Promise.all(jobs);
 }
 
