@@ -267,7 +267,7 @@ function setupTouch(){
 // ------------------------------------------------------------
 function show(id){if(id==='title'&&typeof medalScan==='function'){medalScan();medalTitle()}
 document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));APP.screen=id;
-  if(['title','select','vs-menu','train-menu','modes','medals','records','tourney-setup','rumble-menu','account','leader'].includes(id)&&G.phase==='menu')menuMusic();
+  if(['title','select','vs-menu','vb-menu','train-menu','modes','medals','records','tourney-setup','rumble-menu','account','leader'].includes(id)&&G.phase==='menu')menuMusic();
   document.body.classList.toggle('in-fight',!id);}
 function buildSelect(){
   const grid=$('#roster');grid.innerHTML='';
@@ -748,7 +748,9 @@ async function boot(){
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{if(b.dataset.vs==='net')return netOpen();if(b.dataset.vs==='tourney')return tourneyOpen();APP.vsKind=b.dataset.vs;openSelect('versus')});
   $('#b-training').onclick=()=>{initAudio();show('train-menu')};
-  $('#b-volley').onclick=()=>{initAudio();APP.arena='beach';APP.vbPicks=[];openSelect('volley')};
+  $('#b-volley').onclick=()=>{initAudio();vbMenuDiff();show('vb-menu')};
+  document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t'};APP.vbTour=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
+  $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
   $('#b-rumble').onclick=()=>{initAudio();show('rumble-menu');$('#rp-info').textContent=rumbleControlsText(1)};
   document.querySelectorAll('[data-rp]').forEach(b=>{b.onmouseenter=b.onfocus=()=>{$('#rp-info').textContent=rumbleControlsText(+b.dataset.rp)};b.onclick=()=>{APP.rumbleN=+b.dataset.rp;openSelect('rumble')}});
