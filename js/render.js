@@ -413,6 +413,23 @@ function drawSpark(s){
 // ------------------------------------------------------------
 //  Stage
 // ------------------------------------------------------------
+// striscioni degli sponsor appesi nello sfondo (coordinate sull'immagine larga 720)
+const SPONSOR_POS=[[0,203],[213,128],[351,109],[470,374],[854,165],[1029,215]],SPONSOR_H=128;
+const ARENA_BANNERS={
+  marconi:[[70,250,26,0],[450,252,24,4]],
+  cascella:[[105,282,24,1],[610,280,24,5]],
+  silvi:[[320,252,22,3],[575,262,24,2]],
+  beach:[[215,250,24,0],[600,246,22,1]]};
+function drawArenaBanners(ox,oy,s){
+  const L=ARENA_BANNERS[G.arena],im=IMG.sponsors;if(!L||!im)return;
+  ctx.save();if(G.arena==='beach'||G.arena==='moon')ctx.filter='brightness(.72) saturate(.85)';
+  for(const [x,y,h,i] of L){const [sx,sw]=SPONSOR_POS[i],hh=h*s,ww=sw*hh/SPONSOR_H,X=ox+x*s,Y=oy+y*s-hh;
+    const sway=Math.sin(G.frame*.03+x)*.012;
+    ctx.save();ctx.translate(X,Y);ctx.rotate(sway);
+    ctx.strokeStyle='rgba(30,30,30,.8)';ctx.lineWidth=Math.max(1,s*.6);ctx.beginPath();ctx.moveTo(-ww*.5+3,2);ctx.lineTo(-ww*.5-4,-6*s);ctx.moveTo(ww*.5-3,2);ctx.lineTo(ww*.5+4,-6*s);ctx.stroke();
+    ctx.globalAlpha=.92;ctx.drawImage(im,sx,0,sw,SPONSOR_H,-ww/2,0,ww,hh);ctx.restore()}
+  ctx.restore();
+}
 function drawStage(){
   if(G.arena==='ring')return drawRingBack();
   const im=IMG.arena[G.arena];
@@ -421,6 +438,7 @@ function drawStage(){
     const bh=Math.max(780,(W+40)*im.height/im.width),bw=im.width*bh/im.height,slack=bw-W;
     const off=-(G.cam.x/(STAGE_W-W))*slack;
     ctx.drawImage(im,off,-58+(ARENA_Y[G.arena]||0),bw,bh);
+    drawArenaBanners(off,-58+(ARENA_Y[G.arena]||0),bw/720);
   }
   const g=ctx.createLinearGradient(0,FLOOR-40,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(0,FLOOR-40,W,H);
   const v=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
