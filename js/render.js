@@ -712,11 +712,11 @@ function drawAmbientFront(){
 // ------------------------------------------------------------
 //  Meteo: un clima per ogni arena, più intenso nel round finale
 // ------------------------------------------------------------
-const WEATHER={marconi:'sun',cascella:'wind',beach:'sunset',silvi:'rain',moon:'night',cerrano:'fog',shore:'sand',vikings:'rain'};
+const WEATHER={marconi:'sun',cascella:'wind',beach:'sunset',silvi:'rain',moon:'night',cerrano:'fog',shore:'sand',vikings:'rain',juice:'dust',marcucci:'dust',cipollone:'dust',kore:'sparks',palazzetto:'dust'};
 const WX={type:'',p:[],t:0,bolt:0,boltX:0,next:300,star:null};
 function weatherInit(){
   WX.type=WEATHER[G.arena]||'';WX.p=[];WX.t=0;WX.bolt=0;WX.next=240+Math.random()*300;WX.star=null;
-  const n={rain:220,wind:26,sand:260,sunset:40,fog:7,sun:24,night:0}[WX.type]||0;
+  const lite=typeof fxLite==='function'&&fxLite(),n=Math.round(({rain:380,wind:48,sand:420,sunset:70,fog:10,sun:44,night:0,dust:70,sparks:60}[WX.type]||0)*(lite?.5:1));
   for(let i=0;i<n;i++)WX.p.push(weatherParticle(true));
 }
 function weatherParticle(first){
@@ -725,6 +725,8 @@ function weatherParticle(first){
   if(t==='wind')return {x:first?r()*W:W+20+r()*200,y:120+r()*(FLOOR-120),vx:-(2.5+r()*3),vy:(r()-.5)*.6,rot:r()*6,vr:(r()-.5)*.25,s:6+r()*7,c:['#5f8f3a','#87a94a','#a7863f','#c9a24f'][Math.floor(r()*4)],ph:r()*6};
   if(t==='sand')return {x:first?r()*W:W+r()*120,y:FLOOR+30-r()*330,vx:-(6+r()*8),s:1.5+r()*2.8,a:.4+r()*.5};
   if(t==='sunset'||t==='sun')return {x:r()*W,y:first?r()*H:H+10,vy:-(.15+r()*.35),vx:.1+r()*.3,s:1+r()*2.4,ph:r()*6};
+  if(t==='dust')return {x:r()*W,y:first?120+r()*(FLOOR-120):FLOOR,vy:-(.08+r()*.25),vx:(r()-.5)*.25,s:.8+r()*2,ph:r()*6};
+  if(t==='sparks')return {x:W*(r()<.5?.08+r()*.12:.82+r()*.12),y:FLOOR-150-r()*120,vx:(r()-.5)*5,vy:-2-r()*5,life:first?r()*60:0,s:1+r()*2};
   if(t==='fog')return {x:r()*W*1.4-W*.2,y:FLOOR-60-r()*260,vx:.3+r()*.4,w:520+r()*420,h:140+r()*110,a:.26+r()*.14};
   return {};
 }
@@ -732,11 +734,13 @@ function weatherStep(){
   if(WX.type!==(WEATHER[G.arena]||''))weatherInit();
   WX.t++;const storm=G.round>=3;
   for(let i=0;i<WX.p.length;i++){const p=WX.p[i],t=WX.type;
-    if(t==='rain'){p.y+=p.v;p.x-=p.v*(storm?.42:.22);if(p.y>FLOOR+30){if(Math.random()<.35)G.amb.debris.push({x:p.x+G.cam.x,y:FLOOR,vx:(Math.random()-.5)*2,vy:-1.5-Math.random()*2,t:0,life:14,r:0,vr:0,s:2,c:'#cfe3ff'});WX.p[i]=weatherParticle(false)}}
+    if(t==='rain'){p.y+=p.v;p.x-=p.v*(storm?.42:.22);if(p.y>FLOOR+30){if(Math.random()<.55)G.amb.debris.push({x:p.x+G.cam.x,y:FLOOR,vx:(Math.random()-.5)*2,vy:-1.5-Math.random()*2,t:0,life:14,r:0,vr:0,s:2,c:'#cfe3ff'});WX.p[i]=weatherParticle(false)}}
     else if(t==='wind'){p.x+=p.vx*(storm?1.6:1);p.ph+=.08;p.y+=p.vy+Math.sin(p.ph)*1.1;p.rot+=p.vr;if(p.x<-30)WX.p[i]=weatherParticle(false)}
     else if(t==='sand'){p.x+=p.vx*(storm?1.5:1)*(1+.5*Math.sin(WX.t/40));if(p.x<-10)WX.p[i]=weatherParticle(false)}
     else if(t==='sunset'||t==='sun'){p.y+=p.vy;p.x+=p.vx;p.ph+=.05;if(p.y<-10)WX.p[i]=weatherParticle(false)}
     else if(t==='fog'){p.x+=p.vx;if(p.x-p.w/2>W)p.x=-p.w/2}
+    else if(t==='dust'){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph)*.15;p.ph+=.03;if(p.y<60)WX.p[i]=weatherParticle(false)}
+    else if(t==='sparks'){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.life++;if(p.y>FLOOR||p.life>70)WX.p[i]=weatherParticle(false)}
   }
   if(WX.type==='rain'||(storm&&WX.type==='night')){if(--WX.next<=0){WX.bolt=14;WX.boltX=100+Math.random()*(W-200);WX.next=(storm?150:360)+Math.random()*300;
     setTimeout(()=>typeof sfx==='function'&&sfx('thunder',.8+Math.random()*.3,storm?1:.7),300+Math.random()*500)}}
@@ -749,10 +753,10 @@ function drawWeatherBack(){
   if(t==='sun'){ // raggi di sole che si muovono piano
     ctx.globalCompositeOperation='lighter';
     for(let i=0;i<5;i++){const a=-.9+i*.18+Math.sin(WX.t/240+i)*.04;ctx.save();ctx.translate(W*.82,-40);ctx.rotate(a);
-      const g=ctx.createLinearGradient(0,0,0,H*1.2);g.addColorStop(0,'rgba(255,245,200,.16)');g.addColorStop(1,'rgba(255,245,200,0)');
+      const g=ctx.createLinearGradient(0,0,0,H*1.2);g.addColorStop(0,'rgba(255,245,200,.24)');g.addColorStop(1,'rgba(255,245,200,0)');
       ctx.fillStyle=g;ctx.fillRect(-28-i*6,0,56+i*12,H*1.3);ctx.restore()}
   }
-  if(t==='sunset'){const g=ctx.createRadialGradient(W*.55,H*.32,10,W*.55,H*.32,W*.55);g.addColorStop(0,'rgba(255,170,80,.25)');g.addColorStop(1,'rgba(255,120,60,0)');
+  if(t==='sunset'){const g=ctx.createRadialGradient(W*.55,H*.32,10,W*.55,H*.32,W*.55);g.addColorStop(0,'rgba(255,170,80,.34)');g.addColorStop(1,'rgba(255,120,60,0)');
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(t==='night'&&WX.star){const s=WX.star,k=s.t/40;ctx.strokeStyle=`rgba(255,255,255,${1-k})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x+k*160,s.y+k*60);ctx.lineTo(s.x+k*160-60,s.y+k*60-22);ctx.stroke()}
   if(t==='night'||t==='fog'){ // foschia bassa
@@ -763,13 +767,16 @@ function drawWeatherFront(){
   const t=WX.type,storm=G.round>=3;ctx.save();
   if(t==='rain'){
     ctx.fillStyle=`rgba(20,30,50,${storm?.28:.16})`;ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='rgba(200,220,255,.5)';ctx.lineWidth=1.3;ctx.beginPath();
+    ctx.strokeStyle='rgba(200,220,255,.6)';ctx.lineWidth=1.6;ctx.beginPath();
     const sl=storm?.42:.22;for(const p of WX.p){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.l*sl,p.y-p.l)}ctx.stroke();
   }
   if(t==='wind')for(const p of WX.p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.45,0,0,7);ctx.fill();ctx.restore()}
   if(t==='sand'){ctx.fillStyle=`rgba(225,200,150,${storm?.16:.08})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#e3cc98';for(const p of WX.p){ctx.globalAlpha=p.a;ctx.fillRect(p.x,p.y,p.s*4,p.s)}ctx.globalAlpha=1;
     const g=ctx.createLinearGradient(0,FLOOR-140,0,H);g.addColorStop(0,'rgba(220,190,130,0)');g.addColorStop(1,`rgba(220,190,130,${storm?.38:.24})`);ctx.fillStyle=g;ctx.fillRect(0,FLOOR-140,W,H)}
   if(t==='sunset'||t==='sun'){ctx.globalCompositeOperation='lighter';for(const p of WX.p){ctx.globalAlpha=.25+.35*Math.max(0,Math.sin(p.ph));ctx.fillStyle=t==='sun'?'#fff6d0':'#ffc078';ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}}
+  if(t==='dust'){ctx.globalCompositeOperation='lighter';for(const p of WX.p){ctx.globalAlpha=.18+.3*Math.max(0,Math.sin(p.ph*2));ctx.fillStyle='#ffe9b8';ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  if(t==='sparks'){ctx.globalCompositeOperation='lighter';ctx.lineCap='round';for(const p of WX.p){const a=Math.max(0,1-p.life/70);ctx.strokeStyle=`rgba(255,${180+Math.round(60*a)},90,${a})`;ctx.lineWidth=p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);ctx.stroke()}
+    if(WX.t%90<4){ctx.fillStyle='rgba(140,190,255,.10)';ctx.fillRect(0,0,W,H)}ctx.globalCompositeOperation='source-over'}
   if(t==='fog'){for(const p of WX.p){const g=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,p.w/2);g.addColorStop(0,`rgba(215,222,235,${p.a*(storm?1.6:1)})`);g.addColorStop(1,'rgba(215,222,235,0)');
     ctx.fillStyle=g;ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,p.h/p.w);ctx.translate(-p.x,-p.y);ctx.fillRect(p.x-p.w/2,p.y-p.w/2,p.w,p.w);ctx.restore()}}
   if(WX.bolt>0){const k=WX.bolt/14;ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(235,240,255,${(WX.bolt%4<2?.55:.25)*k})`;ctx.fillRect(0,0,W,H);
