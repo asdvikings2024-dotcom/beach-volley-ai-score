@@ -563,7 +563,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   if(d.state!=='dizzy'){d.dz+=dmg;d.dzT=0}
   d.vis.hit=10;d.vis.hitK=m.super?1:m.heavy?.85:.45;d.vis.gut=!!(m.box&&m.box.y>-235)||m.level==='low';
   a.meter=Math.min(3000,a.meter+(m.super?0:Math.round(dmg*1.1)));d.meter=Math.min(3000,d.meter+Math.round(dmg*.6));
-  G.hitstop=Math.max(G.hitstop,Math.round((m.stop||8)*1.35)+(counter?4:punish?6:0)+(m.heavy?3:0));if(m.heavy&&!m.super)G.slowmo=Math.max(G.slowmo||0,8);
+  G.hitstop=Math.max(G.hitstop,Math.round((m.stop||8)*1.35)+(counter?4:punish?6:0)+(m.heavy?3:0));if(m.heavy&&!m.super)G.slowmo=Math.max(G.slowmo||0,8);if(m.heavy||m.special||counter||punish){G.impact={x:pt.x,y:pt.y,t:0,big:!!(counter||punish||m.special),col:a.c.id==='blueace'?'#ffd23a':a.c.color};if(!d.y||d.y>=FLOOR-4)G.shock={x:d.x,t:0,col:a.c.color}}
   if(m.heavy)G.shake=Math.max(G.shake,m.super?10:5);
   addSpark(pt.x,pt.y,m.super||a.c.id==='blueace'?'super':m.heavy?'heavy':'light');
   emit('sfx',{name:m.sfx==='glove'?'glove':m.heavy?'heavy':'body',rate:.9+Math.random()*.2,vol:m.heavy?1:.8});

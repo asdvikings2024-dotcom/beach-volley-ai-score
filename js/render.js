@@ -434,6 +434,16 @@ function drawArenaBanners(ox,oy,s){
     ctx.globalAlpha=.92;ctx.drawImage(im,sx,0,sw,SPONSOR_H,-ww/2,0,ww,hh);ctx.restore()}
   ctx.restore();
 }
+// fotogramma d'impatto (stile SF6): lampo di raggi dal punto colpito e onda d'urto a terra
+function drawImpactFrame(){
+  const I=G.impact;if(I){I.t++;if(I.t>14){G.impact=null}else{const k=I.t/14,x=sx(I.x),y=I.y,n=I.big?18:12;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(i%2)*.12,r0=20+k*40,r1=r0+(I.big?260:170)*(1-k*.6)*(.6+.4*((i*37)%10)/10);
+      ctx.strokeStyle=i%3?`rgba(255,255,255,${.85*(1-k)})`:I.col;ctx.globalAlpha=1-k;ctx.lineWidth=(i%3?3:6)*(1-k)+1;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke()}
+    ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle='#fff';ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(x,y,30+k*(I.big?150:100),0,7);ctx.stroke();ctx.restore()}}
+  const R=G.shock;if(R){R.t++;if(R.t>24){G.shock=null}else{const k=R.t/24;ctx.save();ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=R.col;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,40+k*240,10+k*30,0,0,7);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,30+k*180,7+k*22,0,0,7);ctx.stroke();ctx.restore()}}
+}
 function drawStage(){
   if(G.arena==='ring')return drawRingBack();
   const im=IMG.arena[G.arena];
@@ -628,6 +638,7 @@ function renderInner(){
   drawSigFx();
   for(const s of G.sparks)zs(s,()=>drawSpark(s));
   drawVfxFront();afxDrawFront();
+  drawImpactFrame();
   drawAmbientFront();drawWeatherFront();drawSummonFront();
   drawTexts();
   ctx.restore();

@@ -181,7 +181,8 @@ function vbSetupServe(){
 // lancia la palla da (x,y) verso (tx,ty) con un'altezza di picco 'peak' sopra il punto più alto dei due
 function vbLob(b,tx,ty,peak,noCap){
   b.g=VB_G;b.float=0;b.missile=0;
-  let top=Math.min(b.y,ty)-peak;if(!noCap)top=Math.max(top,Math.min(FLOOR-520,Math.min(b.y,ty)-40));   // alzate e bagher mai alle stelleif((tx<VB_NET)!==(b.x<VB_NET))top=Math.min(top,vbNetTop()-110); // oltre la rete: passa sempre sopra
+  let top=Math.min(b.y,ty)-peak;if(!noCap)top=Math.max(top,Math.min(FLOOR-520,Math.min(b.y,ty)-40));   // alzate e bagher mai alle stelle
+  if((tx<VB_NET)!==(b.x<VB_NET))top=Math.min(top,vbNetTop()-110); // oltre la rete: passa sempre sopra
   const up=b.y-top,down=ty-top;
   const vy=-Math.sqrt(2*b.g*Math.max(4,up)),T=(-vy/b.g)+Math.sqrt(2*Math.max(4,down)/b.g);
   b.vy=vy;b.vx=(tx-b.x)/T;b.spin=-b.vx*.012;
@@ -244,7 +245,7 @@ function vbHit(p,kind,sup,auto){
   const superServe=kind==='serve'&&VB.armed[p.team]===1;
   const combo=kind==='spike'&&VB.combo&&VB.combo.team===p.team;if(combo)sup=true;
   if(sup&&kind==='spike'||superServe){VB.tm[p.team]=Math.max(0,VB.tm[p.team]-(VB.armed[p.team]||1)*100);VB.armed[p.team]=false}
-  VB.touches=VB.lastTeam===p.team?VB.touches+1:1;VB.lastTeam=p.team;VB.lastHit=p;p.cool=VB.solo?24:10;VB.rally++;VB.rid=(VB.rid||0)+1;VB.hitT=0;VB.spiked=kind==='spike'?(sup?2:1):0;VB.blocked=0;
+  b.setGuard=0;VB.touches=VB.lastTeam===p.team?VB.touches+1:1;VB.lastTeam=p.team;VB.lastHit=p;p.cool=VB.solo?24:10;VB.rally++;VB.rid=(VB.rid||0)+1;VB.hitT=0;VB.spiked=kind==='spike'?(sup?2:1):0;VB.blocked=0;
   if(!(sup||superServe))VB.tm[p.team]=Math.min(200,VB.tm[p.team]+.7);p.glow=30;
   const shank=(p.team===0&&!window.DIAG&&q>.93&&Math.random()<.6||p.cpuShank&&p.team===1)&&kind!=='serve'&&kind!=='spike'&&!wasSuper;if(p.cpuShank)p.cpuShank=false;
   const opp=x=>VB_NET+dir*x; // punto nel campo avversario
@@ -293,7 +294,7 @@ function vbHit(p,kind,sup,auto){
     vbLob(b,tx,FLOOR-VB_BR,tx===short?30:70);VB.spiked=0;b.spin=-dir*.15;
     vbPop(p.x,p.y-p.c.h*1.5,'PALLONETTO!','#7fd8ff',30);sfx('glove',1.4,.6);vbImpact('light',b,p);
   } else if(kind==='set'&&VB.armed[p.team]===2&&mate&&VB.touches===2){
-    vbLob(b,VB_NET-dir*120,FLOOR-mate.c.h*1.35,430,true);b.spin=.2;p.state='set';p.t=0;
+    vbLob(b,VB_NET-dir*120,FLOOR-mate.c.h*1.35,430,true);b.spin=.2;b.setGuard=p.team+1;p.state='set';p.t=0;
     VB.combo={team:p.team,setter:p,spiker:mate,t:0};VB.armed[p.team]=2;
     VB.freeze=60;VB.cut={p,t:0,title:'SUPER COMBINATA',duo:mate};VB.summon={p:mate,t:0};VB.summon2={p,t:0};
     sfx('super',.7,1);sfx('explode',.5,.9);setTimeout(()=>sfx('crowd',1.1,.8),300);if(typeof crowdHype==='function')crowdHype(200);
@@ -303,9 +304,9 @@ function vbHit(p,kind,sup,auto){
     // alzata: palla alta vicino alla rete per il compagno (o oltre la rete al terzo tocco)
     const tgt=mate||(VB.solo?p:null);
     if(VB.touches>=3||!tgt){vbLob(b,opp(250+Math.random()*250),FLOOR-VB_BR,170)}
-    else vbLob(b,VB_NET-dir*(95+Math.random()*40+err()*60),FLOOR-tgt.c.h*1.3,230+err()*40);
+    else{vbLob(b,VB_NET-dir*Math.max(120,140+Math.random()*40+err()*60),FLOOR-tgt.c.h*1.3,230+err()*40);b.setGuard=p.team+1}
     p.state='set';p.t=0;sfx('glove',1.2,.7);vbImpact('light',b,p);
-    if(shank){vbLob(b,VB_NET-dir*(Math.random()<.6?150+Math.random()*350:600+Math.random()*120),FLOOR-VB_BR,120);vbPop(p.x,p.y-p.c.h*1.2,'ALZATA SBAGLIATA','#ff4d5e',26)}
+    if(shank){vbLob(b,VB_NET-dir*(200+Math.random()*350),FLOOR-VB_BR,120);b.setGuard=p.team+1;vbPop(p.x,p.y-p.c.h*1.2,'ALZATA SBAGLIATA','#ff4d5e',26)}
   } else if(kind==='serve'){
     const kd=superServe?'super':sup?(p.srvGrade||'salto'):(p.serveKind||'tesa');VB.srvKind=kd;b.float=0;b.missile=0;
     const tx=opp(kd==='missile'?380+Math.random()*170:kd==='basso'?240+Math.random()*200:200+Math.random()*330);
@@ -323,7 +324,7 @@ function vbHit(p,kind,sup,auto){
   } else { // bagher
     if(VB.touches>=3)vbLob(b,opp(200+Math.random()*300),FLOOR-VB_BR,150);
     else if(VB.solo){const tx=Math.max(VB_L+60,Math.min(VB_R-60,p.x+dir*(60+Math.random()*50)+err()*120));vbLob(b,tx,FLOOR-p.c.h*1.1,(wasSuper?90:175)+err()*40)} // in 1 vs 1 te la alzi da solo
-    else if(mate&&VB.touches===2)vbLob(b,VB_NET-dir*(110+Math.random()*40+err()*70),FLOOR-mate.c.h*1.3,190+err()*40); // bagher-alzata per l'attaccante
+    else if(mate&&VB.touches===2){vbLob(b,VB_NET-dir*Math.max(120,140+Math.random()*40+err()*70),FLOOR-mate.c.h*1.3,190+err()*40);b.setGuard=p.team+1} // bagher-alzata per l'attaccante
     else{const tx=mate?Math.max(VB_L+60,Math.min(VB_R-60,VB_NET-dir*(180+Math.random()*60)+err()*150)):opp(300);vbLob(b,tx,FLOOR-(mate?mate.c.h*.75:VB_BR),(wasSuper?60:140)+err()*50)}
     if(wasSuper){b.vx*=.6;p.state='dive';p.t=0;p.vx=-p.face*4;G.shake=Math.max(G.shake,12);vbPop(p.x,p.y-p.c.h*1.2,'CHE BOTTA!','#ff4d5e',30)} // ricevere una super ti butta giù
     else{p.state=p.state==='dive'?'dive':'bump';p.t=0}
@@ -721,6 +722,7 @@ function vbStep(){
   if(VB.touches>3){vbPoint(VB.lastTeam===0?1:0,'4 TOCCHI!')}
 }
 function vbBallPhys(b,dead){
+  if(b.setGuard&&!b.held){const side=b.setGuard===1?-1:1,lim=VB_NET+side*(VB_BR+10);if(side<0?b.x+b.vx>lim:b.x+b.vx<lim){b.x=lim;b.vx=-b.vx*.25}}
   b.x+=b.vx;b.y+=b.vy;b.vy+=b.g||VB_G;if(!dead)b.vx+=VB.wind||0;b.rot+=b.spin+b.vx*.01;if(b.sq>0)b.sq--;if(b.str>0)b.str--;
   {const spd=Math.hypot(b.vx,b.vy),hot=VB.rally>=8?Math.min(1,(VB.rally-7)/6):0;b.hot=hot;
    if(!dead&&(spd>14||VB.superBall||hot>.3||VB.onFire>=0&&VB.lastTeam===VB.onFire&&VB.spiked)){const F=VB.fire||(VB.fire=[]),n=VB.superBall?4:spd>14?2:1;
@@ -737,7 +739,7 @@ function vbBallPhys(b,dead){
   // rete
   const nt=vbNetTop();
   if(Math.abs(b.x-VB_NET)<VB_BR+5&&b.y>nt-4){
-    if(b.y<nt+12){if(!(VB.tapeT>0)){VB.netDmg=Math.min(1,(VB.netDmg||0)+.04);sfx('block',.8,.5);if(!dead)vbPop(VB_NET,nt-40,'NASTRO!','#fff',24)}VB.tapeT=12;
+    if(b.y<nt+12){if(!(VB.tapeT>0)){VB.netDmg=Math.min(1,(VB.netDmg||0)+.04);sfx('block',.8,.5);if(!dead)vbPop(VB_NET,nt-40,'NASTRO!','#fff',24)}VB.tapeT=12;VB.netWave=1.4;
       // il nastro non trattiene mai la palla: la fa cadere da una parte o dall'altra
       const side=Math.sign(b.vx)||(Math.random()<.5?-1:1);b.vy=-Math.max(2.5,Math.abs(b.vy)*.45);b.vx=side*Math.max(1.6,Math.abs(b.vx)*.55);b.x=VB_NET+side*(VB_BR+6)}   // nastro: sobbalza
     else{b.vx=-b.vx*.45;b.x=VB_NET+Math.sign(b.x-VB_NET||1)*(VB_BR+6);sfx('block',.6,.6)}
@@ -949,7 +951,7 @@ function vbLook(p){
       if(incoming){const d=Math.abs(b.x-p.x);i=d<p.c.h*.9?3:d<p.c.h*1.8?2:1}
       else if(b&&!b.held&&VB.phase==='play'&&VB.lastTeam!==p.team){L.lift=Math.abs(Math.sin(F*.32+sd))*4} // sulle punte, pronto a scattare
       if(VB.phase==='serve'&&VB.serveTeam===p.team&&VB.server!==p){i=0;L.rot=Math.sin(F*.03+sd)*.02}
-      if(VB.phase==='intro'){use('vbC',Math.floor((F+sd*9)/50)%2);break}
+      if(VB.phase==='intro'){use('vbD',Math.floor((F+sd*9)/50)%2);break}
       use('vbD',i);if(i>=2)L.dx=0;if(ft>.5){L.rot+=.05*p.face*(p.team===0?1:-1);L.lift-=ft*4}break}
     case 'serve':use('vbA',0);L.lift=Math.max(0,Math.sin(VB.pt*.12))*3;break;
     case 'walk':{const ph=p.x*.09,st=Math.floor(Math.abs(p.x)/34)%2,run=Math.abs(p.vx)>p.speed*.6;
@@ -968,8 +970,8 @@ function vbLook(p){
     case 'dive':use('vbA',3);L.lift=t<14?Math.sin(t/14*Math.PI)*22:0;L.dx=0;L.sy=1;break;
     case 'flip':{use('vbE',3);const k=Math.min(1,t/26);L.rot=-k*Math.PI*2*p.face*dir;L.sy=t<5?1.08:1;L.dx=0;break}   // salto mortale
     case 'roll':{use('vbD',3);const k=Math.min(1,t/18);L.rot=k*Math.PI*2*p.face;L.lift=Math.sin(k*Math.PI)*18;L.dx=0;break}  // capriola dopo il tuffo
-    case 'cheer':{const ph=(F+p.slot*13+sd*5)%48;use('vbC',ph<24?2:3);L.lift=ph<12?Math.sin(ph/12*Math.PI)*24:ph>=24&&ph<34?Math.sin((ph-24)/10*Math.PI)*10:0;break}
-    case 'sad':use('vbC',Math.floor((F+sd*7)/90)%2);L.sy=.97;L.rot=-.03+Math.sin(F*.03+sd)*.015;break;
+    case 'cheer':{const n=A&&A.win?A.win.length:1,ph=Math.floor((F+p.slot*23+sd*11)/34)%n;if(!use('win',ph))use('vbC',2);L.lift=t<10?Math.sin(t/10*Math.PI)*12:0;break}
+    case 'sad':use('vbD',0);L.sy=.97;L.rot=-.03+Math.sin(F*.03+sd)*.015;break;
   }
   return L;
 }
@@ -1235,7 +1237,8 @@ function vbDrawNet(){
   const nt=vbNetTop(),H0=FLOOR-nt;                       // altezza della rete al centro del campo
   const fx=VB_NET+20,fy=VBC.far,fh=H0*.93,nx=VB_NET-20,ny=VBC.near,nh=H0*1.08;
   const ftop=fy-fh,ntop=ny-nh,mesh=H0*.42;               // la maglia è alta circa 1 metro
-  const wob=VB.blocked||VB.netHit?Math.sin(G.frame*.9)*2.5:0;
+  VB.netWave=Math.max(0,(VB.netWave||0)*.955);if(VB.blocked||VB.netHit||VB.tapeT>10)VB.netWave=Math.max(VB.netWave,1);
+  const F=G.frame,wind=VB.wind||0,wob=Math.sin(F*.045)*(2.2+Math.abs(wind)*160)+Math.sin(F*.11+1)*1.2+VB.netWave*Math.sin(F*.55)*16;
   ctx.save();
   // palo lontano
   ctx.fillStyle='#9aa3ad';ctx.fillRect(fx-4,ftop-14,8,fh+14);ctx.fillStyle='#1d5fd8';ctx.fillRect(fx-6,fy-70,12,66);
@@ -1243,13 +1246,13 @@ function vbDrawNet(){
   ctx.beginPath();ctx.moveTo(fx,ftop);ctx.lineTo(nx,ntop);ctx.lineTo(nx,ntop+mesh*1.08);ctx.lineTo(fx,ftop+mesh*.93);ctx.closePath();
   ctx.fillStyle='rgba(10,10,18,.22)';ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='rgba(15,15,20,.75)';ctx.lineWidth=1.1;
   for(let k=0;k<=1;k+=1/12){const y0=ftop+mesh*.93*k,y1=ntop+mesh*1.08*k;ctx.beginPath();ctx.moveTo(fx,y0);ctx.quadraticCurveTo(VB_NET+wob,(y0+y1)/2+wob,nx,y1);ctx.stroke()}
-  for(let k=0;k<=1;k+=1/8){const x=fx+(nx-fx)*k,y=ftop+(ntop-ftop)*k;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+mesh*(.93+.15*k));ctx.stroke()}
+  for(let k=0;k<=1;k+=1/8){const x=fx+(nx-fx)*k,y=ftop+(ntop-ftop)*k,bend=wob*Math.sin(k*Math.PI)*(1+.4*Math.sin(F*.08+k*6)),hh=mesh*(.93+.15*k);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+bend*1.2,y+hh*.55,x+bend*.4,y+hh);ctx.stroke()}
   ctx.restore();
   const dm=VB.netDmg||0;
   if(dm>.05){ctx.save();ctx.fillStyle='rgba(0,0,0,0)';for(let i=0;i<Math.ceil(dm*7);i++){const k=((i*37)%10)/10,u=((i*53)%10)/10,x=fx+(nx-fx)*k,y=ftop+(ntop-ftop)*k+mesh*(.15+u*.6);
       ctx.strokeStyle='rgba(15,15,20,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-8,y-6);ctx.lineTo(x+3,y+4);ctx.lineTo(x-2,y+14);ctx.stroke();      // fili strappati che penzolano
       ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.ellipse(x,y,6+dm*8,8+dm*10,.4,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}ctx.restore()}
-  ctx.lineCap='round';ctx.strokeStyle='#f4f4f0';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(fx,ftop);ctx.quadraticCurveTo((fx+nx)/2,(ftop+ntop)/2+dm*26,nx,ntop);ctx.stroke();   // il nastro cede
+  ctx.lineCap='round';ctx.strokeStyle='#f4f4f0';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(fx,ftop);ctx.quadraticCurveTo((fx+nx)/2+wob*.5,(ftop+ntop)/2+dm*26+Math.abs(wob)*.25,nx,ntop);ctx.stroke();   // il nastro cede
   ctx.strokeStyle='#1d5fd8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(fx,ftop+mesh*.93);ctx.lineTo(nx,ntop+mesh*1.08);ctx.stroke();
   ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,ftop);ctx.lineTo(fx,ftop+mesh*.93);ctx.moveTo(nx,ntop);ctx.lineTo(nx,ntop+mesh*1.08);ctx.stroke();
   // cavi tiranti sotto la maglia
