@@ -257,8 +257,9 @@ function setupTouch(){
       document.querySelectorAll('.touch-toggle').forEach(b=>b.textContent='TASTI A SCHERMO: ON')}},{passive:true});
   document.querySelectorAll('[data-btn]').forEach(el=>{
     const k=el.dataset.btn;
-    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();TOUCH[k]=1;TAPS['touch'+k]=true;el.classList.add('on')},{passive:false});
-    const off=e=>{e.preventDefault();TOUCH[k]=0;el.classList.remove('on')};
+    const keys=k==='DR'?['HP','HK']:[k];   // DRIVE = PF+CF insieme
+    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();for(const q of keys){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+    const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
 }
@@ -417,6 +418,10 @@ function moveListHTML(ci){
   h+=row('SPAZZATA','↓ + CALCIO FORTE','atterra, va parata bassa');
   h+=row('PRESA','→ o ← + PUGNO FORTE da vicino','');
   h+=row('SCATTO','→ → oppure ← ←','');
+  h+=row('<span style="color:#5dff9e">DRIVE IMPACT</span>','PUGNO FORTE + CALCIO FORTE','assorbe 2 colpi, sfonda la guardia all’angolo · 1 tacca');
+  h+=row('<span style="color:#5dff9e">DRIVE RUSH</span>','PF + CF mentre il tuo colpo tocca','scatto e combo più lunghe · 3 tacche');
+  h+=row('<span style="color:#4dd2ff">PARATA</span>','tocca → quando arriva il colpo (↓ per i bassi)','zero danni, ricarica la Drive, l’avversario resta scoperto');
+  h+=row('AURA','↓ + PF + CF (con 1 barra super)','');
   h+=row('SCORCIATOIA SP','SP / SP+↑ / SP+→ / SP+↓','speciali con un tasto (−15% danno)');
   h+=row('MOSSE EX','speciale con DUE pugni o DUE calci','più forte, costa mezza barra');
   h+=row('LIBERARSI','PL + CL appena ti afferrano','annulla le prese normali');

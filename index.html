@@ -258,7 +258,7 @@ body.training #t-dummy{display:block}
   .logo{font-size:clamp(40px,8vw,80px)}
 }
 #sel-nav,#arena-pick{display:none}
-body.volley #keyhelp{display:none!important}body.volley #t-btns{grid-template-columns:repeat(2,calc(var(--b) * 1.2));grid-template-rows:repeat(2,calc(var(--b) * 1.2))}body.volley #t-btns [data-btn=SP],body.volley #t-btns [data-btn=HK],body.volley #t-jump,body.volley .t-ex,body.volley .t-tag{display:none!important}body.volley #t-btns [data-btn=LP],body.volley #t-btns [data-btn=HP],body.volley #t-btns [data-btn=LK],body.volley #t-btns [data-btn=SU]{border-radius:22px!important;font-size:clamp(12px,2.3vmin,19px);letter-spacing:.02em}body.volley #t-btns [data-btn=LP]{grid-column:1;grid-row:2;background:#1d5fd8!important;color:#fff}body.volley #t-btns [data-btn=HP]{grid-column:1;grid-row:1;background:#2fae5f!important;color:#fff}body.volley #t-btns [data-btn=LK]{grid-column:2;grid-row:1;background:#e0402a!important;color:#fff}body.volley #t-btns [data-btn=SU]{grid-column:2;grid-row:2}
+#t-btns .t-dr{border-color:#2fe07a!important;background:rgba(20,120,60,.55)!important}body.volley #t-btns .t-dr{display:none!important}body.volley #keyhelp{display:none!important}body.volley #t-btns{grid-template-columns:repeat(2,calc(var(--b) * 1.2));grid-template-rows:repeat(2,calc(var(--b) * 1.2))}body.volley #t-btns [data-btn=SP],body.volley #t-btns [data-btn=HK],body.volley #t-jump,body.volley .t-ex,body.volley .t-tag{display:none!important}body.volley #t-btns [data-btn=LP],body.volley #t-btns [data-btn=HP],body.volley #t-btns [data-btn=LK],body.volley #t-btns [data-btn=SU]{border-radius:22px!important;font-size:clamp(12px,2.3vmin,19px);letter-spacing:.02em}body.volley #t-btns [data-btn=LP]{grid-column:1;grid-row:2;background:#1d5fd8!important;color:#fff}body.volley #t-btns [data-btn=HP]{grid-column:1;grid-row:1;background:#2fae5f!important;color:#fff}body.volley #t-btns [data-btn=LK]{grid-column:2;grid-row:1;background:#e0402a!important;color:#fff}body.volley #t-btns [data-btn=SU]{grid-column:2;grid-row:2}
 /* --- STILE STREET: vernice spray, nastro adesivo, carta strappata --- */
 h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-serif!important;font-weight:400;letter-spacing:.02em;text-shadow:3px 4px 0 #000,6px 8px 0 rgba(200,16,46,.8)!important}
 .menu button,.btn{background:var(--grunge),linear-gradient(100deg,#17171d,#0c0c10)!important;background-size:256px,auto!important;border:none!important;border-left:none!important;
@@ -439,40 +439,40 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
   <div class="menu" style="margin-top:16px"><button class="back">INDIETRO</button></div>
 </div></section>
 
-<div id="keyhelp"><b>G1</b> <kbd>W A S D</kbd> muovi · <kbd>U</kbd> pugno leggero · <kbd>I</kbd> pugno forte · <kbd>J</kbd> calcio leggero · <kbd>K</kbd> calcio forte · <kbd>O</kbd> speciale · <kbd>L</kbd> super · <kbd>P</kbd> pausa · <kbd>H</kbd> nascondi<br><b>COMANDI</b> ↓→ + pugno = colpo a distanza · →↓ + pugno = montante · ↓← + pugno/calcio = speciale · ↓→ + calcio = carica
+<div id="keyhelp"><b>G1</b> <kbd>W A S D</kbd> muovi · <kbd>U</kbd> pugno leggero · <kbd>I</kbd> pugno forte · <kbd>J</kbd> calcio leggero · <kbd>K</kbd> calcio forte · <kbd>O</kbd> speciale · <kbd>L</kbd> super · <kbd>P</kbd> pausa · <kbd>H</kbd> nascondi<br><b>COMANDI</b> ↓→ + pugno = colpo a distanza · →↓ + pugno = montante · ↓← + pugno/calcio = speciale · ↓→ + calcio = carica<br><b style="color:#5dff9e">DRIVE</b> <kbd>I</kbd>+<kbd>K</kbd> = Drive Impact (mentre il tuo colpo tocca = Drive Rush) · tocca <b>avanti</b> quando arriva il colpo (giù per i bassi) = <b style="color:#4dd2ff">PARATA</b>
 <span class="p2line"><br><b>G2</b> <kbd>frecce</kbd> muovi · <kbd>7</kbd> <kbd>8</kbd> pugni · <kbd>9</kbd> <kbd>0</kbd> calci · <kbd>-</kbd> speciale · <kbd>=</kbd> super</span><br><span class="tline"><b>TAG</b> <kbd>E</kbd> cambio · <kbd>Q</kbd> aiuto (G2 <kbd>+</kbd> <kbd>-</kbd> del tastierino · joypad LB / LT)<br></span><span class="rline"><b>RING</b> su/giù = avanti/indietro nel ring · <kbd>Spazio</kbd> salto (G2 <kbd>Invio</kbd>) · giù + attacco = colpo basso<br></span><span>Speciali: ↓↘→ + pugno · →↓↘ + pugno · ↓↙← + calcio · presa: PL+CL vicino · para tenendo indietro</span></div>
 <button id="g-pause" aria-label="Pausa">Ⅱ</button>
 <div id="rotate"><div class="ph"></div>GIRA IL TELEFONO<small>King of the Court si gioca in orizzontale</small></div>
 <div id="touch">
   <div id="t-zone"></div><div id="t-stick"><div id="t-knob"></div></div>
-  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="TA" class="t-ex t-ta">PROVOCA</button></div>
+  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="DR" class="t-ex t-ta t-dr">DRIVE</button></div>
   <button id="t-pause">Ⅱ PAUSA · MENU</button><button id="t-dummy">MANICHINO</button>
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1211"></script>
-<script src="js/engine.js?v=1211"></script>
-<script src="js/ai.js?v=1211"></script>
-<script src="js/render.js?v=1211"></script>
-<script src="js/fx.js?v=1211"></script>
-<script src="js/vfx.js?v=1211"></script>
-<script src="js/spirit.js?v=1211"></script>
-<script src="js/streethud.js?v=1211"></script>
-<script src="js/fatality.js?v=1211"></script>
-<script src="js/volley.js?v=1211"></script>
-<script src="js/crowd.js?v=1211"></script>
-<script src="js/arenafx.js?v=1211"></script>
-<script src="js/replay.js?v=1211"></script>
-<script src="js/tag.js?v=1211"></script>
-<script src="js/tourney.js?v=1211"></script>
-<script src="js/rumble.js?v=1211"></script>
-<script src="js/story.js?v=1211"></script>
-<script src="js/modes.js?v=1211"></script>
-<script src="js/medals.js?v=1211"></script>
-<script src="js/firebase-config.js?v=1211"></script>
-<script src="js/online.js?v=1211"></script>
-<script src="js/pad.js?v=1211"></script>
-<script src="js/net.js?v=1211"></script>
-<script src="js/main.js?v=1211"></script>
+<script src="js/data.js?v=1212"></script>
+<script src="js/engine.js?v=1212"></script>
+<script src="js/ai.js?v=1212"></script>
+<script src="js/render.js?v=1212"></script>
+<script src="js/fx.js?v=1212"></script>
+<script src="js/vfx.js?v=1212"></script>
+<script src="js/spirit.js?v=1212"></script>
+<script src="js/streethud.js?v=1212"></script>
+<script src="js/fatality.js?v=1212"></script>
+<script src="js/volley.js?v=1212"></script>
+<script src="js/crowd.js?v=1212"></script>
+<script src="js/arenafx.js?v=1212"></script>
+<script src="js/replay.js?v=1212"></script>
+<script src="js/tag.js?v=1212"></script>
+<script src="js/tourney.js?v=1212"></script>
+<script src="js/rumble.js?v=1212"></script>
+<script src="js/story.js?v=1212"></script>
+<script src="js/modes.js?v=1212"></script>
+<script src="js/medals.js?v=1212"></script>
+<script src="js/firebase-config.js?v=1212"></script>
+<script src="js/online.js?v=1212"></script>
+<script src="js/pad.js?v=1212"></script>
+<script src="js/net.js?v=1212"></script>
+<script src="js/main.js?v=1212"></script>
 </body>
 </html>

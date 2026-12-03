@@ -89,7 +89,7 @@ function drawBars(){
       if(won){ctx.fillRect(cx-1.5,cy+6,3,9);ctx.beginPath();ctx.arc(cx,cy+15,2.4,0,7);ctx.fill()}
       ctx.restore();
     }
-    drawMeter(f);drawTagHud(f);
+    drawMeter(f);drawTagHud(f);if(typeof drawDrive==='function')drawDrive(f);
     // contatore combo
     if(f.comboShow&&G.frame-f.comboShow.at<80){
       const c=f.comboShow,al=Math.min(1,(80-(G.frame-c.at))/20),pop=1+Math.max(0,6-(G.frame-c.at))*.06;
@@ -133,7 +133,7 @@ function drawMeter(f){
     ctx.fillStyle=G.frame%8<4?'#fff':f.c.color;left?ctx.fillRect(x0,ay,aw,8):ctx.fillRect(x0+w-aw,ay,aw,8);ctx.restore();
     txt('AURA '+Math.ceil(f.aura/60),x0+w/2,ay-14,22,f.c.color,'center',4,'#000',FTAG);
   } else if(f.meter>=1000&&!G.rumble){
-    txt(touch?'AURA PRONTA':'AURA: PF+CF',left?x0+w:x0,y-17,18,G.frame%40<20?'#fff':f.c.color,left?'right':'left',4,'#000',FTAG);
+    txt(touch?'AURA PRONTA':'AURA: ↓+PF+CF',left?x0+w:x0,y-17,18,G.frame%40<20?'#fff':f.c.color,left?'right':'left',4,'#000',FTAG);
   }
 }
 function drawBanner(){

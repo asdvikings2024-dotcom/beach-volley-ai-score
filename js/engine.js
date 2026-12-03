@@ -20,6 +20,42 @@ function emit(type,data){G.events.push({type,...data})}
 // ------------------------------------------------------------
 //  Creazione lottatore
 // ------------------------------------------------------------
+// ------------------------------------------------------------
+//  SISTEMA DRIVE (stile Street Fighter 6): 6 barre verdi
+//  · PARATA: tocca avanti (giù per i colpi bassi) proprio mentre arriva il colpo
+//  · DRIVE IMPACT: PF+CF insieme (o tasto DRIVE) — assorbe 2 colpi e sfonda la guardia
+//  · DRIVE RUSH: PF+CF (o DRIVE) mentre il tuo colpo tocca l'avversario — scatto e combo più lunghe
+//  · BURNOUT: barra finita = niente Drive, la guardia si consuma finché non si ricarica
+// ------------------------------------------------------------
+const DRIVE_MAX=600,DRIVE_DI=100,DRIVE_RUSH=300;
+function driveUse(f,n){f.drive-=n;if(f.drive<=0){f.drive=0;f.burnout=true;addText('BURNOUT!',f.x,f.y-f.c.h-50,'#9aa3b5');emit('sfx',{name:'block',rate:.5,vol:.8});emit('burnout',{who:f.side})}}
+function driveImpactMove(f){
+  return {key:'driveImpact',kind:'drive',drive:true,name:'DRIVE IMPACT',su:20,ac:4,rc:24,dmg:90,hs:0,bs:26,box:{x:10,y:-330,w:190,h:220},level:'mid',
+    pose:POSE.strong,wind:POSE.block,lunge:46,armor:2,heavy:true,knockdown:true,stop:22,push:22,sfx:'heavy',rank:3}}
+function driveStep(f){
+  if(f.rushT>0)f.rushT--;if(f.parryFx>0)f.parryFx--;
+  if(f.burnout){f.drive+=1.25;if(f.drive>=DRIVE_MAX){f.drive=DRIVE_MAX;f.burnout=false;addText('DRIVE PRONTA!',f.x,f.y-f.c.h-50,'#5dff9e')}}
+  else if(!['hitstun','blockstun','launched','knockdown','attack'].includes(f.state)&&f.drive<DRIVE_MAX)f.drive=Math.min(DRIVE_MAX,f.drive+(f.state==='walk'&&f.vx*f.face>0?.6:.4));
+  // tocchi per la parata (solo da fermo o camminando)
+  const h=f.hist,d=h[h.length-1],pd=h[h.length-2];
+  if((d===6||d===9)&&!(pd===6||pd===9||pd===3))f.tapF=G.frame;
+  if((d===2||d===3||d===1)&&!(pd===2||pd===3||pd===1))f.tapD=G.frame;
+}
+function tryParry(a,d,m,pt,fromProj){
+  if(d.burnout||airborne(d)||!['idle','walk','crouch','land'].includes(d.state)||m.level==='throw')return false;
+  let ok;
+  if(d.control==='cpu'){const k={easy:.03,normal:.08,hard:.17}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.08;ok=canBlock(d,m.level)&&Math.random()<k}
+  else ok=G.frame-(m.level==='low'?d.tapD:d.tapF)<=10&&G.frame-(m.level==='low'?d.tapD:d.tapF)>=0;
+  if(!ok)return false;
+  if(!fromProj){a.hasHit=true;a.contact=false}
+  d.state=d.crouching?'crouch':'idle';d.vx=0;d.flash=8;d.parryFx=24;d.tapF=d.tapD=-99;
+  d.drive=Math.min(DRIVE_MAX,d.drive+60);d.meter=Math.min(3000,d.meter+80);
+  if(a.state==='attack'&&!fromProj)a.t=Math.max(0,a.t-6);   // chi viene parato resta scoperto
+  G.hitstop=Math.max(G.hitstop,18);G.slowmo=Math.max(G.slowmo,18);G.flash=Math.max(G.flash,3);
+  addSpark(pt.x,pt.y,'block');addSpark(pt.x,pt.y,'super');addText('PARATA!',d.x,d.y-d.c.h-40,'#4dd2ff');
+  emit('sfx',{name:'block',rate:1.9,vol:1});emit('sfx',{name:'super',rate:2,vol:.4});emit('parry',{who:d.side,x:pt.x,y:pt.y});
+  return true;
+}
 function makeFighter(side,ci,control){
   const ov=G.override&&G.override[side];
   let c=ov&&ov.c?{...CHARS[ci],...ov.c}:CHARS[ci];
@@ -35,6 +71,7 @@ function makeFighter(side,ci,control){
     hist:[],lastTap:{6:-99,4:-99},tapClean:{6:false,4:false},prevDir:5,
     flash:0,jitter:0,rot:0,afterimg:[],wins:0,ai:null,
     vis:{squash:0,hit:0,hitK:0,gut:false},dz:0,dzT:0,dizzyUsed:false,aura:0,
+    drive:DRIVE_MAX,burnout:false,tapF:-99,tapD:-99,rushT:0,parryFx:0,
   };
 }
 
@@ -176,6 +213,16 @@ function tryAction(f,o,a){
     if(type!=='dive'&&airborne(f))return false;
     if(type==='fireball'&&G.proj.some(p=>p.owner===f&&!p.super))return false;
   }
+  else if(a==='driveImpact'){
+    if(f.burnout||f.drive<DRIVE_DI||airborne(f)||!(['idle','walk','crouch','land'].includes(f.state)||f.state==='dash'&&f.rush))return false;
+    driveUse(f,DRIVE_DI);mv=driveImpactMove(f);startMove(f,mv);f.flash=10;G.freeze=Math.max(G.freeze,10);G.freezeBy=f;
+    addText('DRIVE IMPACT!',f.x,f.y-f.c.h-40,'#5dff9e');emit('sfx',{name:'super',rate:1.4,vol:.7});emit('drive',{who:f.side,kind:'impact'});return true;
+  }
+  else if(a==='driveRush'){
+    if(f.burnout||f.drive<DRIVE_RUSH||airborne(f)||!(f.state==='attack'&&f.contact&&f.move.kind==='normal'))return false;
+    driveUse(f,DRIVE_RUSH);f.state='dash';f.t=0;f.dashDir=1;f.rush=true;f.rushT=70;f.vx=f.face*f.c.dash*1.45;f.move=null;
+    addText('DRIVE RUSH!',f.x,f.y-f.c.h-40,'#5dff9e');emit('sfx',{name:'dash',rate:.8,vol:.9});emit('drive',{who:f.side,kind:'rush'});return true;
+  }
   else if(a==='throw'){ mv=normalMove(f,'throw'); }
   else if(a==='superjump'){
     if(f.state==='attack'&&f.move.launch&&f.hasHit&&f.t-f.lastHitT<22){doJump(f,9,true);return true}
@@ -191,7 +238,7 @@ function tryAction(f,o,a){
   if(!mv)return false;
   if(mv.air&&!airborne(f))return false;
   if(!mv.air&&airborne(f))return false;
-  const free=neutral(f)&&(!mv.air||f.state==='air');
+  const free=(neutral(f)||f.state==='dash'&&f.rush&&f.t>=4)&&(!mv.air||f.state==='air');
   if(free){
     if(mv.air&&f.airAtk>=1&&!f.superJump)return false;
     if(mv.air&&f.usedAir[mv.key]&&f.superJump)return false;
@@ -228,7 +275,8 @@ function readHuman(f,o){
   const lvlP=p.HP?1:0, lvlK=p.HK?1:0;
   const want=[];
   // super: tasto dedicato o doppia mezzaluna + pugno
-  if(p.AU||both('HP','HK')&&f.meter>=1000&&!f.aura) want.push('aura');
+  if(p.AU||both('HP','HK')&&isDown(d)&&f.meter>=1000&&!f.aura) want.push('aura');
+  if(p.DR||both('HP','HK')&&!isDown(d)) want.push(f.state==='attack'&&f.contact&&f.move&&f.move.kind==='normal'?'driveRush':'driveImpact');
   if(p.TA) want.push('taunt');
   if(p.SU||(P&&motion(h,[2,6,2,6],36))) want.push('super');
   // scorciatoia speciale (tasto SP): neutro=colpo a distanza, su=anti-aereo, avanti=carica, giù=presa/picchiata
@@ -270,7 +318,7 @@ function readHuman(f,o){
   const air=airborne(f)||f.state==='prejump', cr=isDown(d)&&!air;
   const pre=air?'j':cr?'c':'';
   for(const b of ['HK','HP','LK','LP'])if(p[b])want.push(pre+b);
-  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA'])p[b]=0; return; } }
+  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','DR'])p[b]=0; return; } }
   c.shortcut=false;
   // salti e scatti
   if(['idle','walk','crouch'].includes(f.state)){
@@ -298,6 +346,7 @@ function updateFighter(f,o){
   if(!['hitstun','launched','knockdown','dizzy'].includes(f.state)&&++f.dzT>90&&f.dz>0)f.dz=Math.max(0,f.dz-5);
   // memoria direzioni per le mezzelune
   f.hist.push(f.cmd.dir); if(f.hist.length>48)f.hist.shift();
+  driveStep(f);
 
   // azione: umano o CPU
   if(f.control==='cpu'){ if(f.cmd.action){const a=f.cmd.action;f.cmd.action=null;tryAction(f,o,a)} }
@@ -318,7 +367,7 @@ function updateFighter(f,o){
     case 'prejump': f.crouching=false; if(f.t>=4)launchJump(f); break;
     case 'air': break;
     case 'land': if(f.t>=4){f.state='idle'} break;
-    case 'dash': if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face}); f.vx*=.9; if(f.t>=(f.dashDir>0?17:19)){f.state='idle';f.vx=0} break;
+    case 'dash': if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.9; if(f.t>=(f.rush?20:f.dashDir>0?17:19)){f.state='idle';f.vx=0;f.rush=false} break;
     case 'attack': updateAttack(f,o); break;
     case 'hitstun': case 'blockstun':
       if(f.state==='blockstun')f.crouching=isDown(d);
@@ -473,13 +522,19 @@ function resolveHit(a,d,m,box,hb,fromProj){
       hs:0,bs:18,box:{x:0,y:-320,w:190,h:220},level:'mid',heavy:true,knockdown:true,stop:16,push:16,sfx:'heavy'});
     d.invuln=8;return;
   }
+  if(tryParry(a,d,m,pt,fromProj))return;
   if(!fromProj){a.hasHit=true;a.contact=true;a.lastHitT=a.t;a.hitsDone++}
   // armatura (assorbe un colpo)
   if(d.armor>0&&!m.super&&!fromProj?.super){d.armor--;d.flash=6;G.hitstop=8;emit('sfx',{name:'block',rate:.7});addSpark(pt.x,pt.y,'armor');d.hp-=Math.round(m.dmg*.5);d.red=d.red;return}
   const lastOfMulti=m.multi&&a.hitsDone>=m.multi;
   if(canBlock(d,m.level)){
-    d.state='blockstun';d.stun=m.bs||12;d.t=0;
-    const chip=m.special||fromProj?Math.round(m.dmg*.15):0;
+    d.state='blockstun';d.stun=(m.bs||12)+(d.burnout?4:0)+(a.rushT>0&&m.kind==='normal'?4:0);d.t=0;
+    if(m.drive){ // il Drive Impact sfonda: in burnout o contro il muro la guardia si rompe
+      const wall=G.ring?false:d.x<52+120||d.x>STAGE_W-52-120;
+      if(d.burnout||wall){d.state='hitstun';d.stun=44;d.dz+=200;d.dzT=0;G.hitstop=Math.max(G.hitstop,24);G.shake=Math.max(G.shake,14);G.flash=Math.max(G.flash,6);
+        addText(wall?'MURO! GUARDIA ROTTA':'GUARDIA ROTTA!',d.x,d.y-d.c.h-40,'#5dff9e');addSpark(pt.x,pt.y,'super');emit('sfx',{name:'explode',rate:.8,vol:.9});emit('drive',{who:a.side,kind:'crush'});pushApart(a,d,6);return}
+      if(!d.burnout)driveUse(d,80)}
+    const chip=m.special||fromProj?Math.round(m.dmg*.15):d.burnout?Math.round(m.dmg*.1):0;
     if(chip){d.hp=Math.max(G.training?1:0,d.hp-chip); if(d.hp<=0)return koHit(a,d,pt,m)}
     pushApart(a,d,(m.push||8)*1.1);if(m.heavy)addDust(d.x-a.face*30,FLOOR,.5);
     a.meter=Math.min(3000,a.meter+(m.dmg*.25|0));d.meter=Math.min(3000,d.meter+(m.dmg*.35|0));
@@ -521,7 +576,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
     else {d.vy=-9.5;d.vx=a.face*4.2;d.y=Math.min(d.y,FLOOR-2)}
     if(a.superJump&&airborne(a)&&!m.airFinisher){a.vy=Math.min(a.vy,-3.2)} // resta in aria per proseguire la combo
   } else {
-    d.state='hitstun';d.t=0;d.move=null;d.stun=(m.hs||16)+(counter?3:0);d.vx=0;
+    d.state='hitstun';d.t=0;d.move=null;d.stun=(m.hs||16)+(counter?3:0)+(a.rushT>0&&m.kind==='normal'?4:0);d.vx=0;if(a.rushT>0&&m.kind==='normal')a.rushT=0;
     d.jitter=G.hitstop;
     pushApart(a,d,m.push||8);
   }

@@ -33,6 +33,12 @@ function aiThink(f,o){
   const after=(key,frames)=>{ if(ai.react[key]===undefined)ai.react[key]=ai.t; return ai.t-ai.react[key]>=frames };
   if(ai.fbCool>0)ai.fbCool--;
 
+  // ---- Drive: risponde a un Drive Impact col proprio (come in SF6) e a volte lo usa per sfondare
+  if(f.drive!=null&&!f.burnout&&f.drive>=100&&!airborne(f)&&['idle','walk','crouch'].includes(f.state)){
+    if(o.state==='attack'&&o.move&&o.move.drive&&o.t<8&&dd<420&&roll({easy:.05,normal:.25,hard:.6}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.25)){c.action='driveImpact';return}
+    if(dd>200&&dd<330&&(o.burnout||f.drive>=400)&&roll(o.burnout?.03:.004*(1+D.aggro))){c.action='driveImpact';return}
+  }
+  if(f.state==='attack'&&f.contact&&f.drive>=300&&!f.burnout&&o.state==='blockstun'&&f.move&&f.move.kind==='normal'&&f.t-f.lastHitT>=2&&roll(.02*(1+D.aggro))){c.action='driveRush';ai.queue=['LP','LK',finisher(f,D)];c.dir=5;return}
   // ---- durante la propria combo: prosegui se il colpo è andato a segno
   if(f.state==='attack'&&f.contact){
     const hitOk=['hitstun','launched'].includes(o.state);

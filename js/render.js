@@ -259,7 +259,19 @@ function drawFighter(f){
   drawSpirit(f,L);
   if(!fxLite())vfxTrail(f,L);
   if(f.aura>0||f.state==='powerup')drawAura(f,L,false);
-  drawFighterImage(f,L,1);
+  // Drive: alone verde (rush e impact), grigio (burnout), anello blu (parata)
+  {const di=f.state==='attack'&&f.move&&f.move.drive,rush=f.state==='dash'&&f.rush||f.rushT>0&&f.state==='attack';
+   if(di||rush){const cx=sx(f.x),cy=f.y-f.c.h*.5,r=f.c.h*(di?.75+Math.sin(G.frame*.6)*.06:.6),g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+     g.addColorStop(0,'rgba(120,255,170,.0)');g.addColorStop(.55,`rgba(60,240,130,${di?.45:.3})`);g.addColorStop(1,'rgba(20,200,90,0)');
+     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,r*.75,r,0,0,7);ctx.fill();
+     if(di&&f.t<f.move.su)for(let i=0;i<6;i++){const a=G.frame*.25+i*1.05,rr=r*(1-(f.t/f.move.su)*.6);ctx.strokeStyle='rgba(140,255,190,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,rr,a,a+.6);ctx.stroke()}
+     ctx.restore()}}
+  if(f.burnout&&typeof ctx.filter==='string'){ctx.save();ctx.filter='saturate(.25) brightness(.85)';drawFighterImage(f,L,1);ctx.restore()}
+  else drawFighterImage(f,L,1);
+  if(f.state==='attack'&&f.move&&f.move.drive&&f.t<f.move.su&&G.frame%6<3)drawFighterImage(f,L,.35,f.x,f.y,f.face,'lighter');
+  if(f.parryFx>0){const k=1-f.parryFx/24,cx=sx(f.x),cy=f.y-f.c.h*.55;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#4dd2ff';ctx.lineWidth=8*(1-k)+2;ctx.beginPath();ctx.ellipse(cx,cy,f.c.h*(.35+k*.6),f.c.h*(.55+k*.5),0,0,7);ctx.stroke();ctx.restore();
+    if(f.parryFx>14)drawFighterImage(f,L,.6,f.x,f.y,f.face,'lighter')}
+  if(f.burnout){ctx.save();ctx.globalAlpha=.5;for(let i=0;i<3;i++){const k=((G.frame+i*20)%60)/60;ctx.fillStyle='#8a8f99';ctx.beginPath();ctx.arc(sx(f.x)+Math.sin(G.frame*.05+i*2)*20,f.y-f.c.h*1.02-k*60,8+k*14,0,7);ctx.globalAlpha=.45*(1-k);ctx.fill()}ctx.restore()}
   if(f.aura>0||f.state==='powerup')drawAura(f,L,true);
   // onda della super del DJ
   if(f.state==='attack'&&f.move&&f.move.wave&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac){
@@ -437,6 +449,7 @@ function drawBars(){
       const cx=left?x0+bw-16-i*30:x0+16+i*30, cy=y+bh+22, won=f.wins>i;
       ctx.beginPath();ctx.arc(cx,cy,10,0,7);ctx.fillStyle=won?'#ffcf2e':'rgba(0,0,0,.6)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
     }
+    drawDrive(f);
     // barra super
     drawMeter(f);drawTagHud(f);
     // contatore combo
@@ -457,6 +470,16 @@ function drawBars(){
   // timer
   ctx.save();ctx.fillStyle='rgba(8,10,20,.85)';ctx.fillRect(W/2-46,22,92,72);ctx.strokeStyle='#e9eef7';ctx.lineWidth=2;ctx.strokeRect(W/2-46,22,92,72);ctx.restore();
   txt(G.training?'∞':String(Math.max(0,Math.ceil(G.timer))).padStart(2,'0'),W/2,60,58,G.timer<=10&&!G.training?'#ff5470':'#fff','center',6);
+}
+// barra DRIVE: 6 tacche verdi (grigie in burnout)
+function drawDrive(f){
+  if(f.drive==null||G.rumble)return;
+  const touch=document.body.classList.contains('touch'),left=f.side===0,dw=touch?230:300,dh=10,dy=touch?166:120,dx=left?(touch?94:94):W-94-dw,seg=dw/6;
+  ctx.save();ctx.fillStyle='rgba(5,8,16,.85)';ctx.fillRect(dx-3,dy-3,dw+6,dh+6);
+  for(let i=0;i<6;i++){const k=Math.max(0,Math.min(1,f.drive/100-i)),sxx=left?dx+i*seg:dx+dw-(i+1)*seg;ctx.fillStyle='#16241c';ctx.fillRect(sxx+1,dy,seg-2,dh);
+    if(k>0){ctx.fillStyle=f.burnout?'#6b7280':k>=1?(f.drive>=600&&G.frame%40<20?'#b6ffcf':'#2fe07a'):'#1c8a4c';left?ctx.fillRect(sxx+1,dy,(seg-2)*k,dh):ctx.fillRect(sxx+1+(seg-2)*(1-k),dy,(seg-2)*k,dh)}}
+  ctx.restore();
+  txt(f.burnout?'BURNOUT':'DRIVE',left?dx+dw+8:dx-8,dy+5,15,f.burnout?(G.frame%20<10?'#ff5470':'#9aa3b5'):'#5dff9e',left?'left':'right',3);
 }
 function drawMeter(f){
   const touch=document.body.classList.contains('touch');
@@ -483,7 +506,7 @@ function drawMeter(f){
     ctx.fillStyle=G.frame%8<4?'#fff':f.c.color;left?ctx.fillRect(x0,ay,aw,8):ctx.fillRect(x0+w-aw,ay,aw,8);ctx.restore();
     txt('AURA '+Math.ceil(f.aura/60),left?x0+w/2:x0+w/2,ay-12,18,f.c.color,'center',4);
   } else if(f.meter>=1000&&!G.rumble){
-    txt(document.body.classList.contains('touch')?'AURA PRONTA':'AURA: PF+CF',left?x0+w:x0,y-16,14,G.frame%40<20?'#fff':f.c.color,left?'right':'left',4);
+    txt(document.body.classList.contains('touch')?'AURA PRONTA':'AURA: ↓+PF+CF',left?x0+w:x0,y-16,14,G.frame%40<20?'#fff':f.c.color,left?'right':'left',4);
   }
 }
 function drawBanner(){
