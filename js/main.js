@@ -273,7 +273,9 @@ function setupTouch(){
 function show(id){if(id==='title'&&typeof medalScan==='function'){medalScan();medalTitle()}
 document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));APP.screen=id;
   if(['title','select','vs-menu','vb-menu','train-menu','modes','medals','records','tourney-setup','rumble-menu','account','leader'].includes(id)&&G.phase==='menu')menuMusic();
-  document.body.classList.toggle('in-fight',!id);}
+  document.body.classList.toggle('in-fight',!id);
+  {let h=document.getElementById('home-btn');if(!h){h=document.createElement('button');h.id='home-btn';h.textContent='⌂ MENU';h.onclick=()=>{try{if(typeof stopDemo==='function')stopDemo()}catch(e){}APP.selecting=0;show('title')};document.body.appendChild(h)}
+   h.style.display=(id&&!['title','loading','vs','pause','result'].includes(id))?'block':'none'}}
 function buildSelect(){
   const grid=$('#roster');grid.innerHTML='';
   CHARS.forEach((c,i)=>{
