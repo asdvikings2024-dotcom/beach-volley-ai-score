@@ -138,6 +138,7 @@ function animLook(f,L){
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super)use('super',f.rushHits?(f.rushHits%2?2:1):1); break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
+      if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
       const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
     case 'land': if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
@@ -535,22 +536,30 @@ function drawSuperCutin(){
   if(G.freezeAura){const k=1-G.freeze/36;ctx.save();ctx.fillStyle='rgba(0,0,0,'+(.5*(1-k*.6))+')';ctx.fillRect(0,0,W,H);ctx.restore();
     const s=1.8-.8*easeOut(Math.min(1,k*3));ctx.save();ctx.translate(W/2,H*.3);ctx.scale(s,s);txt('AURA',0,0,110,f.c.color,'center',10);ctx.restore();
     txt(f.c.name+' · 5 SECONDI DI POTENZA',W/2,H*.3+80,30,'#fff','center',6);return}
-  const k=1-G.freeze/52;
+  const k=1-G.freeze/52,t=52-G.freeze,left=f.side===0,col=f.c.color,col2=f.c.accent||'#fff',inK=easeOut(Math.min(1,t/8));
   ctx.save();
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
-  // banda diagonale con ritratto
-  const left=f.side===0, slide=easeOut(Math.min(1,k*3));
-  ctx.translate(left?-W*(1-slide):W*(1-slide),0);
-  ctx.beginPath();ctx.moveTo(0,200);ctx.lineTo(W,150);ctx.lineTo(W,360);ctx.lineTo(0,410);ctx.closePath();
-  const g=ctx.createLinearGradient(0,150,0,410);g.addColorStop(0,f.c.accent);g.addColorStop(1,'#120208');ctx.fillStyle=g;ctx.fill();
-  ctx.save();ctx.clip();
-  const pi=f.pal?palImg(IMG.portrait[f.c.id],f.pal):IMG.portrait[f.c.id]; if(pi){const s=420;ctx.globalAlpha=.95;
-    if(left)ctx.drawImage(pi,80,80,s,s); else {ctx.translate(W-80,0);ctx.scale(-1,1);ctx.drawImage(pi,0,80,s,s)}}
+  // stile Mario Strikers: buio, raggi che girano, mostro gigante, il lottatore enorme in posa
+  ctx.fillStyle=`rgba(4,6,16,${.75*inK})`;ctx.fillRect(0,0,W,H);
+  const cx=left?W*.32:W*.68,cy=H*.5;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.02*(left?1:-1));ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2;ctx.fillStyle=i%2?col:col2;ctx.globalAlpha=.17*inK;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*1500,Math.sin(a)*1500);ctx.lineTo(Math.cos(a+.09)*1500,Math.sin(a+.09)*1500);ctx.closePath();ctx.fill()}
   ctx.restore();
-  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,200);ctx.lineTo(W,150);ctx.moveTo(W,360);ctx.lineTo(0,410);ctx.stroke();
-  txt(f.c.super.name,left?W-60:60,282,64,'#fff',left?'right':'left',10);
-  txt('SUPER',left?W-60:60,222,28,f.c.color,left?'right':'left',6);
+  if(typeof drawMonster==='function'){ctx.save();ctx.globalAlpha=.5*inK;drawMonster(f.c.id,Math.floor(t/7)%4,left?W*.8:W*.2,H+80,H*1.25,left?-1:1);ctx.restore()}
+  {const A=IMG.anim[f.c.id],set=A&&(A.super||A.win),fr=set&&set[Math.min(set.length-1,t<20?0:1)];
+   if(fr){const h=H*.82*(1+Math.sin(t*.5)*.01),w=fr.r[2]*h/fr.r[3],sh=t>=20&&t<24?(Math.random()-.5)*16:0;let src=fr.atlas;if(f.pal&&typeof palImg==='function')src=palImg(src,f.pal);
+     ctx.save();ctx.translate(cx+sh,H*.95);if(!left)ctx.scale(-1,1);ctx.shadowColor=col;ctx.shadowBlur=40;
+     ctx.drawImage(src,fr.r[0],fr.r[1],fr.r[2],fr.r[3],-w*.5,-h,w,h);ctx.restore()}}
+  const nk=easeOut(Math.min(1,Math.max(0,t-5)/10)),nx=left?W*.97:W*.03;
+  ctx.save();ctx.translate(nx+(left?1:-1)*(1-nk)*600,H*.24);ctx.rotate(left?-.06:.06);
+  txt('SUPER',0,-50,28,col,left?'right':'left',6,'#000',FTAG);
+  const words=f.c.super.name.split(' '),mid=Math.ceil(words.length/2);
+  txt(words.slice(0,mid).join(' '),0,12,62,'#fff',left?'right':'left',10,'#000',FDRIP);
+  if(words.length>1)txt(words.slice(mid).join(' '),0,76,62,col,left?'right':'left',10,'#000',FDRIP);
   ctx.restore();
+  txt(f.c.name,nx,H*.24+150,26,'#fff',left?'right':'left',6,'#000',FTAG);
+  if(t<3||t===20||t===21){ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(0,0,W,H)}
+  ctx.restore();
+  if(t<30)return;   // per la prima parte solo la scena gigante
   // il personaggio resta illuminato sopra il buio
   ctx.save();
   if(Math.abs(ZOOM.k-1)>.002){const fx=clamp(ZOOM.x,W/(2*ZOOM.k),W-W/(2*ZOOM.k)),fy=clamp(ZOOM.y,H/(2*ZOOM.k),H-H/(2*ZOOM.k));

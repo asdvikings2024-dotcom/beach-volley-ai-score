@@ -359,16 +359,16 @@ function updateFighter(f,o){
       f.crouching=isDown(d);
       const threat=incomingThreat(o,f);
       if(f.crouching){f.state='crouch';f.vx=0}
-      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1)}
-      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.2/*passi indietro più svelti*/} }
+      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1);if(G.frame%20===0)addDust(f.x-f.face*20,FLOOR,.3)}
+      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.2/*passi indietro più svelti*/;if(G.frame%24===0)addDust(f.x,f.y,.3)} }
       else {f.state='idle';f.vx=0}
       if(G.ring&&f.cmd.zdir&&!f.crouching){f.z=clamp((f.z||0)+f.cmd.zdir*f.c.walkF*.8,0,ZDEPTH);if(f.state==='idle')f.state='walk'}
       f.guardPose=threat&&holdingBack(f);
       break}
-    case 'prejump': f.crouching=false; if(f.t>=4)launchJump(f); break;
+    case 'prejump': f.crouching=false; if(f.t>=4){launchJump(f);addDust(f.x,FLOOR,.7)} break;
     case 'air': break;
     case 'land': if(f.t>=4){f.state='idle'} break;
-    case 'dash': if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.84; if(f.t>=(f.rush?20:f.dashDir>0?13:15)){f.state='idle';f.vx=0;f.rush=false} break;
+    case 'dash': if(f.t===1||f.t===7)addDust(f.x,FLOOR,.6);if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.84; if(f.t>=(f.rush?20:f.dashDir>0?13:15)){f.state='idle';f.vx=0;f.rush=false} break;
     case 'attack': updateAttack(f,o); break;
     case 'hitstun': case 'blockstun':
       if(f.state==='blockstun')f.crouching=isDown(d);
