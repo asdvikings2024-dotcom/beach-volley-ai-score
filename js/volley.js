@@ -26,7 +26,7 @@ function vbPlayer(ci,team,slot,control){
   const base=CHARS[ci],c={...base,h:base.h*.82};
   return {ci,c,team,slot,control,sz:c.h/330,pal:null,vis:{squash:0,hit:0,hitK:0},jitter:0,
     face:team===0?1:-1,x:0,y:FLOOR,vx:0,tvx:0,vy:0,state:'ready',t:0,hitBuf:0,anim:0,step:0,
-    speed:3.4+(base.walkF||5)*.44,jump:-(13.4+(base.jumpX||4.4)*.35)*(.9+((VB_ST[base.id]||[3,3])[1])*.04),power:base.dmg||1,meter:0,cool:0,glow:0};
+    speed:3.4+(base.walkF||5)*.44,jump:-1.16*(13.4+(base.jumpX||4.4)*.35)*(.9+((VB_ST[base.id]||[3,3])[1])*.04),power:base.dmg||1,meter:0,cool:0,glow:0};
 }
 function startVolley(teamA,teamB){
   APP.mode='volley';G.rumble=null;G.ring=null;G.tag=null;G.training=false;G.fighters=[];G.proj=[];G.sparks=[];G.texts=[];
@@ -141,9 +141,9 @@ function vbSetupServe(){
 }
 // ---- traiettorie ---------------------------------------------
 // lancia la palla da (x,y) verso (tx,ty) con un'altezza di picco 'peak' sopra il punto più alto dei due
-function vbLob(b,tx,ty,peak){
+function vbLob(b,tx,ty,peak,noCap){
   b.g=VB_G;b.float=0;b.missile=0;
-  let top=Math.min(b.y,ty)-peak;if((tx<VB_NET)!==(b.x<VB_NET))top=Math.min(top,vbNetTop()-110); // oltre la rete: passa sempre sopra
+  let top=Math.min(b.y,ty)-peak;if(!noCap)top=Math.max(top,Math.min(FLOOR-520,Math.min(b.y,ty)-40));   // alzate e bagher mai alle stelleif((tx<VB_NET)!==(b.x<VB_NET))top=Math.min(top,vbNetTop()-110); // oltre la rete: passa sempre sopra
   const up=b.y-top,down=ty-top;
   const vy=-Math.sqrt(2*b.g*Math.max(4,up)),T=(-vy/b.g)+Math.sqrt(2*Math.max(4,down)/b.g);
   b.vy=vy;b.vx=(tx-b.x)/T;b.spin=-b.vx*.012;
@@ -210,9 +210,17 @@ function vbHit(p,kind,sup,auto){
   if(!(sup||superServe))VB.tm[p.team]=Math.min(200,VB.tm[p.team]+.7);p.glow=30;
   const shank=(p.team===0&&!window.DIAG&&q>.93&&Math.random()<.6||p.cpuShank&&p.team===1)&&kind!=='serve'&&kind!=='spike'&&!wasSuper;if(p.cpuShank)p.cpuShank=false;
   const opp=x=>VB_NET+dir*x; // punto nel campo avversario
+  if(kind==='bump'||kind==='set'){if(VB.touches===1)VB.chain=0;
+    if(q<.42&&!shank&&VB.chain>=0){VB.chain++;VB.rings.push({x:b.x,y:b.y,t:0,col:'#ffd23a'});
+      if(!window.DIAG)vbPop(p.x,p.y-p.c.h*1.35,(kind==='bump'?'BAGHER':'ALZATA')+' PERFETT'+(kind==='bump'?'O':'A')+(VB.chain>=2?' ★★':' ★'),'#ffd23a',24)}
+    else VB.chain=-9}
+  else if(kind!=='spike')VB.chain=0;
   if(kind==='spike'){
     p.state='spike';p.t=0;{const hp=vbHandTop(p,'vbF',1);b.x=hp.x+p.face*4;b.y=hp.y}   // la palla è sulla mano che colpisce
-    const av=Math.abs(p.vy),grade=sup?'perf':av<1.6?'perf':av<4.5?'good':'weak',pk=sup?1:{perf:1.1,good:.94,weak:.72}[grade];VB.spkQ=grade;  // tempo del colpo
+    let av=Math.abs(p.vy),grade=sup?'perf':av<1.6?'perf':av<4.5?'good':'weak',pk=sup?1:{perf:1.1,good:.94,weak:.72}[grade];VB.spkQ=grade;
+    if(!sup&&grade==='perf'&&VB.chain>=2){pk*=1.15;VB.chain=0;VB.triple=p;b.str=34;VB.tm[p.team]=Math.min(200,VB.tm[p.team]+40);G.flash=Math.max(G.flash,10);VB.neg=4;
+      vbCall('TRIPLETTA PERFETTA!','#ffd23a',true);if(typeof crowdHype==='function')crowdHype(140);VB.stats&&p.team===0&&(VB.stats.triple=(VB.stats.triple||0)+1);
+      for(let i=0;i<3;i++)VB.rings.push({x:b.x,y:b.y,t:-i*4,col:i%2?'#fff':'#ffd23a',big:1})}  // tempo del colpo
     let tx,shot='';const hum=!!p.aimIn&&(p.team===0?!window.DIAG:VB.vs),ai=hum?p.aimIn:null;
     let aim=ai?(ai.d?'down':ai.f?'line':ai.b?'cut':''):(Math.random()<.45?['line','cut','down'][Math.floor(Math.random()*3)]:'');
     if(aim==='line'){tx=opp(430+Math.random()*110);shot='LUNGOLINEA'}          // avanti: profondo
@@ -247,7 +255,7 @@ function vbHit(p,kind,sup,auto){
     vbLob(b,tx,FLOOR-VB_BR,tx===short?30:70);VB.spiked=0;b.spin=-dir*.15;
     vbPop(p.x,p.y-p.c.h*1.5,'PALLONETTO!','#7fd8ff',30);sfx('glove',1.4,.6);vbImpact('light',b,p);
   } else if(kind==='set'&&VB.armed[p.team]===2&&mate&&VB.touches===2){
-    vbLob(b,VB_NET-dir*120,FLOOR-mate.c.h*1.35,430);b.spin=.2;p.state='set';p.t=0;
+    vbLob(b,VB_NET-dir*120,FLOOR-mate.c.h*1.35,430,true);b.spin=.2;p.state='set';p.t=0;
     VB.combo={team:p.team,setter:p,spiker:mate,t:0};VB.armed[p.team]=2;
     VB.freeze=60;VB.cut={p,t:0,title:'SUPER COMBINATA',duo:mate};VB.summon={p:mate,t:0};VB.summon2={p,t:0};
     sfx('super',.7,1);sfx('explode',.5,.9);setTimeout(()=>sfx('crowd',1.1,.8),300);if(typeof crowdHype==='function')crowdHype(200);
@@ -316,7 +324,7 @@ function vbBlockCheck(){
       VB.blocked=1;VB.lastTeam=p.team;VB.lastHit=p;VB.touches=1;VB.rally++;VB.rid=(VB.rid||0)+1;VB.hitT=0;VB.spiked=0;VB.tm[p.team]=Math.min(200,VB.tm[p.team]+10);p.glow=40;
       if(VB.armed[p.team]===1){VB.armed[p.team]=false;VB.tm[p.team]=Math.max(0,VB.tm[p.team]-100);VB.superBall=true;vbSuperFx(p,'MURO DEL MOSTRO')}
       const soft=!VB.superBall&&Math.random()<.35;
-      if(soft){b.g=VB_G;b.vx=-dir*(1.5+Math.random()*2);b.vy=-(7+Math.random()*3);b.spin=-dir*.2;b.x=VB_NET-dir*(VB_BR+8);VB.softBlock=1}   // tocco a muro: la palla resta nel tuo campo, si continua
+      if(soft){b.g=VB_G;b.vx=-dir*(1.5+Math.random()*2);b.vy=-Math.min(7+Math.random()*3,Math.sqrt(2*VB_G*Math.max(20,b.y-60)));b.spin=-dir*.2;b.x=VB_NET-dir*(VB_BR+8);VB.softBlock=1}   // tocco a muro: la palla resta nel tuo campo, si continua
       else{b.g=VB_G*1.5;b.vx=dir*(3+Math.abs(b.vx)*.3);b.vy=Math.abs(b.vy)*.4+7;b.spin=dir*.4;b.x=VB_NET+dir*(VB_BR+8);VB.softBlock=0}
       if(!VB.softBlock)VB.spiked=1;VB.blocker=p;if(p.team===0)VB.stats.blkAll++;
       vbImpact('block',b,p);sfx('block',1,1);sfx('heavy',.9,.8);sfx('crowd',1.15,.7);if(typeof crowdHype==='function')crowdHype(60);
@@ -650,9 +658,10 @@ function vbStep(){
     if((p.state==='bump'||p.state==='set')&&p.t>16&&p.y>=FLOOR)p.state='ready';   // dopo il tocco si torna pronti
     p.x+=p.vx;
     if(ground&&Math.abs(p.vx)>1.2){p.step+=Math.abs(p.vx);if(p.step>46){p.step=0;vbMark(p.x,'foot',p.sz);vbSand(p.x-Math.sign(p.vx)*20,FLOOR,Math.abs(p.vx)>p.speed*.6?7:3,.7,-Math.sign(p.vx))}}
-    if(p.y<FLOOR||p.vy<0){p.y+=p.vy;p.vy+=.75;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;
+    {const hang=p.spikeQ&&p.state==='air'&&Math.abs(p.vy)<2.6&&(p.hang||0)<16;if(hang){p.hang=(p.hang||0)+1;if(p.hang===1&&p.team===vbMyTeam()&&!window.DIAG)vbSand(p.x,p.y-p.c.h*.2,6,.5,0)}if(p.y>=FLOOR)p.hang=0;
+    if(p.y<FLOOR||p.vy<0){p.y+=p.vy;p.vy+=hang?.2:.75;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;
       if(p.state==='dive'){addDust(vbW(p.x+p.face*p.c.h*.4),FLOOR,1);vbSand(p.x+p.face*p.c.h*.4,FLOOR,40,1.4,p.face);vbMark(p.x+p.face*p.c.h*.3,'trench',p.sz);G.shake=Math.max(G.shake,4);sfx('land',1,.5)}
-      else{if(['air','spike','serveHit','block'].includes(p.state)){p.state='land';p.t=0}sfx('land',1,.25);addDust(vbW(p.x),FLOOR,.5);vbMark(p.x,'jump',p.sz);vbSand(p.x,FLOOR,16,.9,0)}}}
+      else{if(['air','spike','serveHit','block'].includes(p.state)){p.state='land';p.t=0}sfx('land',1,.25);addDust(vbW(p.x),FLOOR,.5);vbMark(p.x,'jump',p.sz);vbSand(p.x,FLOOR,16,.9,0)}}}}
     // ogni squadra resta nel suo campo
     if(p.team===0)p.x=Math.max(VB_L-20,Math.min(VB_NET-30,p.x));else p.x=Math.max(VB_NET+30,Math.min(VB_R+20,p.x));
     if(p.state!=='dive'&&b&&!b.held&&Math.abs(b.x-p.x)>20&&p.state!=='serveToss')p.face=p.team===0?1:-1;
@@ -682,12 +691,15 @@ function vbBallPhys(b,dead){
   if(b.float&&!dead){b.x+=Math.sin(VB.pt*.31)*.55*b.float;b.y+=Math.sin(VB.pt*.47+1)*.35*(b.float-1)}
   if(b.missile&&!dead&&VB.fire){for(let i=0;i<3;i++)VB.fire.push({x:b.x+(Math.random()-.5)*8,y:b.y+(Math.random()-.5)*8,vx:-b.vx*.25+(Math.random()-.5)*2,vy:-b.vy*.25-Math.random(),t:0,life:16+Math.random()*10,sz:VB_BR*(.6+Math.random()*.5)})}
   if(b.cut&&!dead&&VB.spiked)b.vy+=.08;   // la tagliata scende più in fretta  // la float "balla" in aria
+  if(VB.tapeT>0)VB.tapeT--;
   const fast=VB.superBall||Math.hypot(b.vx,b.vy)>13;
   if(fast&&!dead){VB.trail.push({x:b.x,y:b.y});if(VB.trail.length>14)VB.trail.shift()}else if(VB.trail.length)VB.trail.shift();
   // rete
   const nt=vbNetTop();
   if(Math.abs(b.x-VB_NET)<VB_BR+5&&b.y>nt-4){
-    if(b.y<nt+12){VB.netDmg=Math.min(1,(VB.netDmg||0)+.04);b.vy=-Math.abs(b.vy)*.5;b.vx*=.6;sfx('block',.8,.5);if(!dead)vbPop(VB_NET,nt-40,'NASTRO!','#fff',24)}   // nastro: sobbalza
+    if(b.y<nt+12){if(!(VB.tapeT>0)){VB.netDmg=Math.min(1,(VB.netDmg||0)+.04);sfx('block',.8,.5);if(!dead)vbPop(VB_NET,nt-40,'NASTRO!','#fff',24)}VB.tapeT=12;
+      // il nastro non trattiene mai la palla: la fa cadere da una parte o dall'altra
+      const side=Math.sign(b.vx)||(Math.random()<.5?-1:1);b.vy=-Math.max(2.5,Math.abs(b.vy)*.45);b.vx=side*Math.max(1.6,Math.abs(b.vx)*.55);b.x=VB_NET+side*(VB_BR+6)}   // nastro: sobbalza
     else{b.vx=-b.vx*.45;b.x=VB_NET+Math.sign(b.x-VB_NET||1)*(VB_BR+6);sfx('block',.6,.6)}
   }
   if(dead){ // dopo il punto: rimbalza sulla sabbia e si ferma
