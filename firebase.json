@@ -5,7 +5,10 @@
    "**/.*",
    "firebase.json",
    "database.rules.json",
-   "firestore.rules"
+   "firestore.rules",
+   "assets/chars/*/anim/**",
+   "tools/**",
+   "**/__pycache__/**"
   ],
   "headers": [
    {

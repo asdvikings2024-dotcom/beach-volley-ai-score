@@ -860,3 +860,18 @@ function buzz(side,ms,strong=.6){
   if(pad&&pad.vibrationActuator)try{pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:strong*.6})}catch(e){}
 }
 function hitBuzz(e){const v=1-e.who;buzz(v,e.super?120:45,e.super?.9:.5);buzz(e.who,14,.2)}
+
+// ---- manutenzione: interruttore remoto (config/manutenzione = true) ----
+(function(){
+  const URL0='https://king-of-the-court-d79a7-default-rtdb.europe-west1.firebasedatabase.app/config/manutenzione.json';
+  function show(on,msg){let d=document.getElementById('maint');
+    if(!on){if(d)d.remove();return}
+    if(!d){d=document.createElement('div');d.id='maint';d.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#1b2340,#05070d);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:system-ui;padding:24px';
+      d.innerHTML='<div style="font-size:64px">🛠️</div><div style="font:900 clamp(28px,6vw,56px)/1.1 system-ui;color:#ffcf2e;letter-spacing:.04em;margin:12px 0">IN MANUTENZIONE</div><div id="maint-msg" style="font-size:clamp(15px,2.6vw,22px);opacity:.85;max-width:620px">Stiamo migliorando il gioco. Torna tra pochi minuti!</div>';document.body.appendChild(d)}
+    if(msg)document.getElementById('maint-msg').textContent=msg}
+  function check(){if(typeof G!=='undefined'&&G.phase==='fight'&&document.getElementById('maint')==null&&window.__maintSeen)return;
+    fetch(URL0+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+      const on=v===true||(v&&v.on===true);const was=!!document.getElementById('maint');
+      show(on,v&&v.msg);if(was&&!on)location.reload()}).catch(()=>{})}
+  check();setInterval(check,45000);
+})();
