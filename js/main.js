@@ -878,3 +878,22 @@ function hitBuzz(e){const v=1-e.who;buzz(v,e.super?120:45,e.super?.9:.5);buzz(e.
       show(on,v&&v.msg);if(was&&!on)location.reload()}).catch(()=>{})}
   check();setInterval(check,45000);
 })();
+
+// ---- menu principale: barra opzioni compatta e pannello impostazioni ----
+(function(){
+  const q=s=>document.querySelector(s);if(!q('#t-opts'))return;
+  const sync=()=>{const d=q('#t-settings .diff:not(.speed) button.sel'),v=q('#t-settings .diff.speed button.sel');
+    if(d)q('#to-diff b').textContent=d.textContent;if(v)q('#to-speed b').textContent=v.textContent;
+    q('#to-music').textContent=typeof APP!=='undefined'&&APP.music===false?'🔇':'🔊';
+    q('#to-full').style.display=q('#b-full')&&q('#b-full').style.display==='none'?'none':''};
+  const cyc=sel=>{const B=[...document.querySelectorAll(sel)],i=B.findIndex(b=>b.classList.contains('sel'));(B[(i+1)%B.length]||B[0]).click();setTimeout(sync,30)};
+  q('#to-diff').onclick=()=>cyc('#t-settings .diff:not(.speed) button');
+  q('#to-speed').onclick=()=>cyc('#t-settings .diff.speed button');
+  q('#to-music').onclick=()=>{q('.music-toggle').click();setTimeout(sync,30)};
+  q('#to-full').onclick=()=>q('#b-full').click();
+  q('#to-trophy').onclick=()=>{const l=q('#b-leader');(l&&l.style.display!=='none'?l:q('#b-medals')).click()};
+  q('#to-set').onclick=()=>{q('#t-settings').classList.add('on');setTimeout(()=>q('#t-settings button')?.focus(),30)};
+  q('#ts-close').onclick=()=>{q('#t-settings').classList.remove('on');sync();q('#to-set').focus()};
+  q('#t-settings').addEventListener('click',e=>{if(e.target.id==='t-settings')q('#ts-close').click()});
+  setTimeout(sync,300);setInterval(()=>{if(APP.screen==='title')sync()},1500);
+})();

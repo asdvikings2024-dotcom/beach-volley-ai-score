@@ -320,6 +320,43 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 #vb-share-btn{position:fixed;right:18px;bottom:16%;z-index:60;display:none;padding:14px 22px;font:20px KOTCTAG,sans-serif;color:#fff;background:#ff4d5e;border:4px solid #000;border-radius:14px;box-shadow:0 6px 0 #000}
 #vb-save-btn{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:60;display:none;padding:16px 26px;font:20px KOTCTAG,sans-serif;color:#000;background:#ffd23a;border:4px solid #000;border-radius:14px;box-shadow:0 6px 0 #000;animation:vbpulse 1s infinite}
 @keyframes vbpulse{50%{transform:translateX(-50%) scale(1.06)}}
+
+/* ---- menu principale nuovo (stile Riviera) ---- */
+#title{background:linear-gradient(90deg,rgba(5,7,12,.25),rgba(5,7,12,.1) 40%,rgba(5,7,12,.55)),linear-gradient(rgba(10,10,40,.1),rgba(5,7,12,.55)),url(assets/arenas/marconi.webp) center/cover!important}
+#t-logo{position:absolute;left:max(24px,3vw);top:max(14px,3vh);z-index:3;transform:rotate(-4deg);pointer-events:none}
+#t-logo .logo{font-size:clamp(34px,5.6vw,84px);line-height:.84}
+#t-logo .t-crown{position:absolute;left:-.25em;top:-.55em;font-size:clamp(28px,3.6vw,54px);color:#ffcf2e;transform:rotate(-18deg);text-shadow:3px 3px 0 #000}
+#t-logo .tag-line{display:flex;align-items:center;gap:10px;margin-top:10px;letter-spacing:.45em;font-size:clamp(10px,1.1vw,15px);color:#fff}
+#t-logo .tag-line i{flex:0 0 40px;height:2px;background:#ffcf2e}
+#title .title-wrap{display:block;position:absolute;right:max(20px,3vw);top:9vh;width:min(46vw,640px)}
+#title .tmenu{gap:clamp(6px,1.3vh,14px)}
+#title .tmenu button{clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);border-left:none!important;padding:clamp(8px,1.6vh,16px) 9% clamp(8px,1.6vh,16px) 7%!important;font-size:clamp(20px,2.7vw,40px)!important;position:relative;
+  background:linear-gradient(90deg,#ffcf2e 0 1.6%,transparent 1.6%),linear-gradient(100deg,#1c1c22,#0b0b0f)!important;box-shadow:none}
+#title .tmenu button::after{content:'';position:absolute;right:7%;top:50%;width:36px;height:14px;transform:translateY(-50%) skewX(-30deg);background:repeating-linear-gradient(90deg,#c8102e 0 7px,transparent 7px 13px)}
+#title .tmenu button small{display:none!important;font-size:clamp(11px,1.1vw,15px)!important;letter-spacing:.02em!important;text-transform:none}
+#title .tmenu button:hover,#title .tmenu button:focus,#title .tmenu:not(:hover):not(:focus-within) button.primary{background:linear-gradient(100deg,#ffe25a,#ffb100)!important;color:#0a0a0c!important;transform:translateX(-14px) scale(1.04);transition:transform .12s}
+#title .tmenu button:hover small,#title .tmenu button:focus small,#title .tmenu:not(:hover):not(:focus-within) button.primary small{display:block!important;color:#222!important}
+#title .tmenu button:hover::after,#title .tmenu button:focus::after,#title .tmenu:not(:hover):not(:focus-within) button.primary::after{background:repeating-linear-gradient(90deg,#c8102e 0 7px,transparent 7px 13px)}
+#title .tmenu-arrow{display:none}
+#t-opts{position:absolute;right:max(20px,3vw);bottom:max(56px,9vh);z-index:3;display:flex;align-items:center;gap:0;background:linear-gradient(100deg,#141418,#08080b);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);padding:4px 3%;border-bottom:3px solid #ffcf2e}
+#t-opts button{background:none;border:none;color:#fff;font:800 clamp(11px,1.15vw,16px)/1 system-ui,sans-serif;letter-spacing:.04em;padding:10px clamp(8px,1.1vw,18px);cursor:pointer;border-right:1px solid rgba(255,207,46,.4)}
+#t-opts button:last-child{border-right:none}
+#t-opts button b{color:#ffcf2e;font-family:'KOTC',Impact,sans-serif;font-style:italic;font-size:1.15em;letter-spacing:.02em}
+#t-opts button.ic{font-size:clamp(16px,1.7vw,24px)}
+#t-opts button:hover,#t-opts button:focus{background:rgba(255,207,46,.2);outline:none}
+#t-confirm{position:absolute;right:max(24px,3.4vw);bottom:max(14px,3vh);z-index:3;font:900 clamp(12px,1.2vw,17px) system-ui;color:#fff;letter-spacing:.06em;font-style:italic}
+#t-confirm kbd{border:2px solid #fff;border-radius:6px;padding:1px 9px;margin-right:8px;font-style:normal}
+body.touch #t-confirm{display:none}
+#t-settings{display:none;position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
+#t-settings.on{display:flex}
+#t-settings .panel{max-width:620px;width:92vw;max-height:90vh;overflow:auto}
+#t-settings .small-row{flex-wrap:wrap}
+#title-fig{left:6vw!important;width:min(40vw,560px)!important;height:84vh!important}
+@media (max-height:500px),(max-width:900px){
+  #title .title-wrap{top:6vh;width:54vw}#title .tmenu button{font-size:clamp(16px,3.6vh,26px)!important}
+  #t-logo .logo{font-size:clamp(26px,9vh,54px)}#t-opts{bottom:8px;right:8px}#t-opts button{padding:8px 7px}#t-opts #to-speed{display:none}
+  #title-fig{display:block!important;width:38vw!important;height:78vh!important;opacity:1!important;left:3vw!important}
+}
 </style>
 </head>
 <body>
@@ -329,21 +366,33 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 
 <section id="title" class="screen">
   <canvas id="title-fig" aria-hidden="true"></canvas>
+  <div id="t-logo"><div class="t-crown">♛</div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line"><i></i>STREET EDITION<i></i></div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div></div>
   <div class="title-wrap">
-    <div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line">STREET EDITION · 1 VS 1 ARCADE</div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div></div>
-    <div class="menu">
+    <div class="menu tmenu">
       <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
       <button id="b-versus">VERSUS · SFIDE<small>2 giocatori, contro la CPU, sopravvivenza.</small></button>
       <button id="b-rumble">ROYAL RUMBLE · RING<small>8 lottatori, 4 sul ring: butta tutti fuori dalle corde.</small></button>
       <button id="b-volley">BEACH VOLLEY<small>Un gioco a parte: partita 2 vs 2, 1 vs 1 e tornei.</small></button>
       <button id="b-training">ALLENAMENTO<small>Libero, tutorial guidato e prove combo.</small></button>
       <button id="b-help">COMANDI E MOSSE<small>Tastiera, joypad, touch e lista mosse.</small></button>
-      <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button></div>
-      <div class="diff speed"><button data-speed="0.75">LENTA</button><button data-speed="0.85">CLASSICA</button><button data-speed="1">TURBO</button></div>
-      <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="fx-toggle">EFFETTI: MASSIMI</button><button class="touch-toggle">TASTI A SCHERMO</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
-      <p id="fx-note" class="fx-note"></p>
     </div>
   </div>
+  <div id="t-opts">
+    <button id="to-diff" title="Difficoltà">DIFFICOLTÀ: <b>NORMALE</b></button>
+    <button id="to-speed" title="Velocità">VELOCITÀ: <b>CLASSICA</b></button>
+    <button id="to-music" class="ic" title="Musica">🔊</button>
+    <button id="to-set" class="ic" title="Impostazioni">⚙</button>
+    <button id="to-trophy" class="ic" title="Medaglie e classifiche">🏆</button>
+    <button id="to-full" class="ic" title="Schermo intero">⛶</button>
+  </div>
+  <div id="t-confirm"><kbd>⏎</kbd> CONFERMA</div>
+  <div id="t-settings"><div class="panel menu"><h2>IMPOSTAZIONI</h2>
+    <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button></div>
+    <div class="diff speed"><button data-speed="0.75">LENTA</button><button data-speed="0.85">CLASSICA</button><button data-speed="1">TURBO</button></div>
+    <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="fx-toggle">EFFETTI: MASSIMI</button><button class="touch-toggle">TASTI A SCHERMO</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
+    <p id="fx-note" class="fx-note"></p>
+    <button id="ts-close" class="primary">CHIUDI</button>
+  </div></div>
 </section>
 
 <section id="select" class="screen">
@@ -452,29 +501,29 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1222"></script>
-<script src="js/engine.js?v=1222"></script>
-<script src="js/ai.js?v=1222"></script>
-<script src="js/render.js?v=1222"></script>
-<script src="js/fx.js?v=1222"></script>
-<script src="js/vfx.js?v=1222"></script>
-<script src="js/spirit.js?v=1222"></script>
-<script src="js/streethud.js?v=1222"></script>
-<script src="js/fatality.js?v=1222"></script>
-<script src="js/volley.js?v=1222"></script>
-<script src="js/crowd.js?v=1222"></script>
-<script src="js/arenafx.js?v=1222"></script>
-<script src="js/replay.js?v=1222"></script>
-<script src="js/tag.js?v=1222"></script>
-<script src="js/tourney.js?v=1222"></script>
-<script src="js/rumble.js?v=1222"></script>
-<script src="js/story.js?v=1222"></script>
-<script src="js/modes.js?v=1222"></script>
-<script src="js/medals.js?v=1222"></script>
-<script src="js/firebase-config.js?v=1222"></script>
-<script src="js/online.js?v=1222"></script>
-<script src="js/pad.js?v=1222"></script>
-<script src="js/net.js?v=1222"></script>
-<script src="js/main.js?v=1222"></script>
+<script src="js/data.js?v=1223"></script>
+<script src="js/engine.js?v=1223"></script>
+<script src="js/ai.js?v=1223"></script>
+<script src="js/render.js?v=1223"></script>
+<script src="js/fx.js?v=1223"></script>
+<script src="js/vfx.js?v=1223"></script>
+<script src="js/spirit.js?v=1223"></script>
+<script src="js/streethud.js?v=1223"></script>
+<script src="js/fatality.js?v=1223"></script>
+<script src="js/volley.js?v=1223"></script>
+<script src="js/crowd.js?v=1223"></script>
+<script src="js/arenafx.js?v=1223"></script>
+<script src="js/replay.js?v=1223"></script>
+<script src="js/tag.js?v=1223"></script>
+<script src="js/tourney.js?v=1223"></script>
+<script src="js/rumble.js?v=1223"></script>
+<script src="js/story.js?v=1223"></script>
+<script src="js/modes.js?v=1223"></script>
+<script src="js/medals.js?v=1223"></script>
+<script src="js/firebase-config.js?v=1223"></script>
+<script src="js/online.js?v=1223"></script>
+<script src="js/pad.js?v=1223"></script>
+<script src="js/net.js?v=1223"></script>
+<script src="js/main.js?v=1223"></script>
 </body>
 </html>
