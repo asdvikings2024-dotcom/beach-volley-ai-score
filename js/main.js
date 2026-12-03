@@ -150,7 +150,7 @@ function fightTrack(){
   if(G.round===3&&!G.training)return 'ultimo-round';
   return ARENA_MUSIC[G.arena]||'sabbia-rovente';
 }
-function menuMusic(){if(!APP.demo&&APP.started)playMusic('kotc-title')}
+function menuMusic(){if(!APP.demo&&APP.started)playMusic('estate-al-massimo')}
 function playMusic(track,once){
   if(!APP.music){stopMusic();return}
   if(APP.noMp3){startSynthMusic();return}

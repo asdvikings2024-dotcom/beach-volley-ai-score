@@ -76,7 +76,7 @@ function startVolley(teamA,teamB){
   {const cp=typeof NET!=='undefined'&&NET.live?null:vbCostPal();if(cp)for(const p of P)if(p.team===0){p.pal=cp;try{warmPalette(p)}catch(e){}}}
   document.body.classList.add('volley');vbButtons(true);vbTapInit();
   show(null);G.phase='fight';G.paused=false;
-  playMusic(typeof ARENA_MUSIC!=='undefined'?(ARENA_MUSIC[G.arena]||'sabbia-rovente'):'sabbia-rovente');
+  {const T=['spiaggia-in-festa','schiacciata-pazza','estate-al-massimo'];playMusic(T[Math.floor((typeof NATIVE_RANDOM==='function'?NATIVE_RANDOM:Math.random)()*T.length)])}
   sfx('gong',1,.55);setTimeout(()=>sfx('whoosh',.8,.7),250);setTimeout(()=>{sfx('explode',.6,.5);sfx('crowd',1,.6)},700);
 }
 function vbHome(p){const side=p.team===0?-1:1;return VB_NET+side*(VB.solo?300:p.slot===0?440:250)}
@@ -747,7 +747,8 @@ function vbBallPhys(b,dead){
   if(b.x<-40||b.x>W+40){vbPoint(VB.lastTeam===0?1:0,'FUORI!');return}
   if(b.y>=FLOOR-VB_BR){
     b.y=FLOOR-VB_BR;const sup=VB.superBall;b.sq=8;b.sqA=Math.PI/2;
-    if(!dead&&VB.spcFx&&VB.spcFx.team===VB.lastTeam){VB.crater={x:b.x,t:0};if(VB.spcGrade==='perf')VB.crack={x:b.x,t:0};G.shake=Math.max(G.shake,26);sfx('explode',.45,1)}
+    if(!dead&&VB.spiked&&!(VB.spcFx&&VB.spcFx.team===VB.lastTeam))VB.crater={x:b.x,t:0,s:VB.superBall?.85:VB.spkQ==='perf'?.7:.5};
+    if(!dead&&VB.spcFx&&VB.spcFx.team===VB.lastTeam){VB.crater={x:b.x,t:0,s:1};if(VB.spcGrade==='perf')VB.crack={x:b.x,t:0};G.shake=Math.max(G.shake,26);sfx('explode',.45,1)}
     if(!dead&&VB.lastHit&&(sup||VB.spiked&&VB.spkQ==='perf'))VB.sigImp={id:VB.lastHit.c.id,x:b.x,y:FLOOR-60,t:0,size:sup?420:300};
     addDust(vbW(b.x),FLOOR,sup?2:1.1);vfxRing(vbW(b.x),sup?'#ff7a2a':'#e9d6a3',sup,0);if(sup)vfxBoom(vbW(b.x),FLOOR,'dust',300,0);else vfxBoom(vbW(b.x),FLOOR,'dust',150,0);
     if(VB.sig&&VB.spiked&&!sup&&(VB.sig.st==='quake'||VB.sig.st==='heavy')){G.shake=Math.max(G.shake,22);vbSand(b.x,FLOOR,120,2.4,0);VB.rings.push({x:b.x,y:FLOOR,t:0,col:VB.sig.c1,big:1})}
@@ -1436,10 +1437,10 @@ function vbLegend(){
 
 // cratere nella sabbia e vetro dello schermo che si crepa (tavole assets/fx/vb)
 function vbFxImg(k,i){const F=IMG.vbfx&&IMG.vbfx[k];return F&&F[i]}
-function vbDrawCrater(c){c.t++;const w=420;
+function vbDrawCrater(c){c.t++;const S=c.s||1,w=420*S;
   const fi=Math.min(2,Math.floor(c.t/5)),im=vbFxImg('sand',fi);
   if(im){const h=im.height*w/im.width;ctx.drawImage(im,c.x-w/2,FLOOR+18-h*.7,w,h)}
-  if(c.t<30){const bi=3+Math.min(2,Math.floor(c.t/10)),bm=vbFxImg('sand',bi);if(bm){const w2=520,h2=bm.height*w2/bm.width;ctx.save();ctx.globalAlpha=Math.min(1,(30-c.t)/8);
+  if(c.t<30){const bi=3+Math.min(2,Math.floor(c.t/10)),bm=vbFxImg('sand',bi);if(bm){const w2=520*S,h2=bm.height*w2/bm.width;ctx.save();ctx.globalAlpha=Math.min(1,(30-c.t)/8);
     ctx.drawImage(bm,c.x-w2/2,FLOOR-h2*.9,w2,h2);ctx.translate(c.x,0);ctx.scale(-1,1);ctx.drawImage(bm,-w2/2+w2*.15,FLOOR-h2*.9,w2,h2);ctx.restore()}}
 }
 function vbDrawCrack(){const c=VB.crack;if(!c)return;c.t++;if(c.t>150){VB.crack=null;return}
