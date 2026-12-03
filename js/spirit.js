@@ -8,10 +8,10 @@ const SPIRIT={
   mamba:{name:'COLOSSO SMERALDO'},        ironhand:{name:'COLOSSO DI FERRO'}, showbird:{name:'FENICE NEON'},
   titanico:{name:'ATLANTE SISMICO'},   cris:{name:'CICLONE SMERALDO'},   re:{name:'LEONE IMPERIALE'},
   mirko:{name:'ZEUS DELLA BIRRA'},     principe:{name:'DRAGO DELL’AURORA'},bagheer:{name:'PANTERA DELL’ABISSO'},
-  coach:{name:'MINOTAURO STRATEGA'}, blueace:{name:'FENICE D\'ORO'},
+  coach:{name:'MINOTAURO STRATEGA'}, blueace:{name:'SOVRANO DEGLI ABISSI'},
 };
 // immagini dei mostri disponibili (assets/spirits/<id>.webp); chi non ce l'ha usa la propria sagoma gigante
-const SPIRIT_IMG=['pask','mamba','fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach'];
+const SPIRIT_IMG=['pask','mamba','fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach','blueace'];
 function spiritLoad(){for(const id of SPIRIT_IMG){loadImg(`assets/spirits/${id}.webp?v=2`).then(v=>{if(v)IMG.spirit[id]=v});loadImg(`assets/spirits/${id}_rage.webp?v=1`).then(v=>{if(v)IMG.rage[id]=v})}}
 IMG.spirit={};IMG.rage={};
 // disegna il mostro: fotogramma di rabbia (0 calmo, 1 ringhia, 2 ruggisce, 3 attacca) se disponibile
