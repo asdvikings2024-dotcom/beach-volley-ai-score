@@ -17,7 +17,7 @@ function startRumble(p1){
   G.ring={lo:(STAGE_W-W)/2+96,hi:(STAGE_W+W)/2-96,wob:[0,0],wobT:0};
   G.arena='ring';G.cam.x=(STAGE_W-W)/2;
   G.rumble={humans:humans.length,humanCis:humans,roster:order.map((ci,n)=>({ci,num:n+1,status:'wait',elims:0,place:0,by:null,human:n<humans.length,pl:n<humans.length?n:null})),
-    next:RUMBLE_GAP,outCount:0,humanBias:{easy:.1,normal:.35,hard:.6}[APP.diff]||.35,done:false,intro:true};
+    next:RUMBLE_GAP,outCount:0,humanBias:{easy:.1,normal:.3,hard:.5,expert:.65}[APP.diff]||.35,done:false,intro:true};
   G.fighters=[];G.proj=[];G.sparks=[];G.texts=[];G.events=[];G.hitstop=0;G.freeze=0;G.slowmo=0;G.koFx=null;G.koWinner=undefined;
   G.round=1;G.timer=99;
   for(let i=0;i<Math.max(2,humans.length);i++)rumbleEnter(i,true);

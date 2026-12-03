@@ -28,7 +28,7 @@ function vbSpcPos(t){const ph=Math.max(0,t-14)/21;const m=((ph%2)+2)%2;return m<
 function vbSpcZone(x){const d=Math.abs(x-.5);return d<.075?'perf':d<.23?'ok':'miss'}
 function vbSpecialStart(p){
   const id=p.c.id,S=VB_SPC[id]||['COLPO SPECIALE','beam'],hum=p===VB.active?0:p===VB.active1?1:-1;
-  const lv={easy:0,normal:1,hard:2}[typeof APP!=='undefined'?APP.diff:'normal']??1;
+  const lv={easy:0,normal:1,hard:2,expert:2}[typeof APP!=='undefined'?APP.diff:'normal']??1;
   let grade=null,cpuT=0;
   if(VB.net)grade='ok';
   else if(hum<0||p.control!=='human'){const r=Math.random();grade=r<.22+lv*.1?'perf':r<.8?'ok':'miss';for(let t=34;t<80;t++)if(vbSpcZone(vbSpcPos(t))===grade){cpuT=t;break}if(!cpuT)cpuT=40}
@@ -70,7 +70,7 @@ function startVolley(teamA,teamB){
   if(typeof fatalReset==='function')fatalReset();if(typeof vfxReset==='function')vfxReset();
   const P=teamA.map((ci,i)=>vbPlayer(ci,0,i,'team')).concat(teamB.map((ci,i)=>vbPlayer(ci,1,i,'cpu')));
   const tour=APP.vbTour,kotc=!!APP.vbK;
-  Object.assign(VB,{on:true,P,ball:null,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
+  Object.assign(VB,{on:true,P,ball:null,boost:APP.diff==='expert'?1:0,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
     wind:Math.random()<.4?(Math.random()<.5?-1:1)*(.012+Math.random()*.02):0,todK:0,night:0,cine:0,lastRec:null,rec:[],replays:0,rpBack:null,video:null,recording:false,manual:null,coop:APP.vbPlayers==='coop'&&teamA.length===2&&!window.DIAG,vs:APP.vbPlayers==='vs'&&!APP.vbTour&&!APP.vbK&&!window.DIAG,active1:null,netDmg:0,dirt:0,debris:[],stats:{spk:0,blk:0,blkAll:0,save:0,sup:0,ace:0,pts:0,conc:0},ended:0,result:null,streak:[-1,0],onFire:-1,cam:null,bt:0,btRid:-1,kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
   for(const p of P)p.x=vbHome(p);VB.active=P[0];
   {const cp=typeof NET!=='undefined'&&NET.live?null:vbCostPal();if(cp)for(const p of P)if(p.team===0){p.pal=cp;try{warmPalette(p)}catch(e){}}}
@@ -532,7 +532,7 @@ function vbSrvHuman(p){return !window.DIAG&&(p.team===0||VB.vs)}
 function vbCpu(p){
   if(VB.combo&&VB.combo.spiker===p)return vbComboDrive(p);
   const b=VB.ball,P=VB.P,dir=p.team===0?1:-1,mine=x=>(x<VB_NET)===(p.team===0),mate=P.find(q=>q.team===p.team&&q!==p);
-  const lv=APP.diff==='easy'?0:APP.diff==='hard'?2:1,bo=VB.boost||0,skill=[.8,.9,.97][lv],react=Math.max(2,[16,9,4][lv]-bo*3),errP=[.12,.05,.02][lv]*(1-bo*.3);
+  const lv=APP.diff==='easy'?0:APP.diff==='hard'||APP.diff==='expert'?2:1,bo=VB.boost||0,skill=[.8,.9,.97][lv],react=Math.max(2,[16,9,4][lv]-bo*3),errP=[.12,.05,.02][lv]*(1-bo*.3);
   if(VB.tm[p.team]>=100&&!VB.armed[p.team]&&VB.phase==='play'&&(VB.tm[p.team]>=200||Math.random()<.4)&&Math.random()<.02)vbArm(p.team);
   if(p.state==='serve'){p.wait=(p.wait||0)+1;if(p.wait>38){p.wait=0;{const r=Math.random();vbServe(p,VB.armed[p.team]?'salto':r<.42?'salto':r<.68?'float':r<.9?'tesa':'basso')}}return}
   if(p.state==='serveToss')return;
@@ -1634,4 +1634,4 @@ function vbCarOpp(mine){const pool=[...CHARS.keys()].filter(i=>!mine.includes(i)
 function vbCarStart(){const C=APP.vbCar,st=VB_CAR[Math.min(C.stage,VB_CAR.length-1)];APP.diff=st[1];startVolley(C.mine,C.opp);VB.boost=st[2];VB.win=C.stage<2?11:15}
 function vbMenuPl(){const b=document.querySelector('#vb-pl');if(!b)return;const v=APP.vbPlayers||'1';b.firstChild.textContent='GIOCATORI: '+({'1':'1','coop':'2 IN SQUADRA','vs':'2 UNO CONTRO L\'ALTRO'}[v]);
   const sm=b.querySelector('small');if(sm)sm.textContent=v==='1'?'Collega 2 joypad (o dividi la tastiera) per giocare in due.':v==='coop'?'G1 e G2 nella stessa squadra contro il computer. Pad 1 e pad 2, oppure tastiera WASD e frecce.':'G1 contro G2 (partita e 1 vs 1). Pad 1 e pad 2, oppure tastiera WASD e frecce.'}
-function vbMenuDiff(){vbMenuPl();const b=document.querySelector('#vb-diff');if(b)b.firstChild.textContent='DIFFICOLTÀ: '+({easy:'FACILE',normal:'NORMALE',hard:'DIFFICILE'}[APP.diff]||'NORMALE')}
+function vbMenuDiff(){vbMenuPl();const b=document.querySelector('#vb-diff');if(b)b.firstChild.textContent='DIFFICOLTÀ: '+({easy:'FACILE',normal:'NORMALE',hard:'DIFFICILE',expert:'CAMPIONE'}[APP.diff]||'NORMALE')}

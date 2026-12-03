@@ -45,7 +45,7 @@ function driveStep(f){
 function tryParry(a,d,m,pt,fromProj){
   if(d.burnout||airborne(d)||!['idle','walk','crouch','land'].includes(d.state)||m.level==='throw')return false;
   let ok;
-  if(d.control==='cpu'){const k={easy:.03,normal:.08,hard:.17}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.08;ok=canBlock(d,m.level)&&Math.random()<k}
+  if(d.control==='cpu'){const k={easy:.02,normal:.05,hard:.1,expert:.17}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.08;ok=canBlock(d,m.level)&&Math.random()<k}
   else ok=G.frame-(m.level==='low'?d.tapD:d.tapF)<=10&&G.frame-(m.level==='low'?d.tapD:d.tapF)>=0;
   if(!ok)return false;
   if(!fromProj){a.hasHit=true;a.contact=false}
@@ -360,7 +360,7 @@ function updateFighter(f,o){
       const threat=incomingThreat(o,f);
       if(f.crouching){f.state='crouch';f.vx=0}
       else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1)}
-      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.3*(.7+.6*Math.abs(Math.sin(G.frame%14/14*Math.PI)))/*passi indietro a saltelli, più svelti*/} }
+      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.3*(.7+.6*Math.abs(Math.sin(G.frame%14/14*Math.PI)))/*passi indietro a saltelli, più svelti*/;if(G.frame%14===0)addDust(f.x+f.face*20,f.y,.4)} }
       else {f.state='idle';f.vx=0}
       if(G.ring&&f.cmd.zdir&&!f.crouching){f.z=clamp((f.z||0)+f.cmd.zdir*f.c.walkF*.8,0,ZDEPTH);if(f.state==='idle')f.state='walk'}
       f.guardPose=threat&&holdingBack(f);

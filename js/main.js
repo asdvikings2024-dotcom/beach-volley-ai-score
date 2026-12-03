@@ -451,7 +451,7 @@ function startMatch(p1,p2){
   G.fighters=[makeFighter(0,p1,'human'),makeFighter(1,p2,ctrl2)];
   G.tag=null;if(APP.mode==='versus'&&/^tag/.test(APP.vsKind)&&APP.tagPicks)tagSetup(APP.tagPicks);
   document.body.classList.toggle('tag',!!G.tag);
-  if(APP.mode==='arcade'){const base={easy:'easy',normal:'normal',hard:'hard'}[APP.diff];G.difficulty=base}
+  if(APP.mode==='arcade'){const base={easy:'easy',normal:'normal',hard:'hard',expert:'expert'}[APP.diff];G.difficulty=base}
   else G.difficulty=APP.diff;
   if(APP.vsKind==='survival'&&APP.mode==='versus')survivalSetup();
   G.round=1;
@@ -791,7 +791,7 @@ async function boot(){
   $('#vb-rank').onclick=()=>{initAudio();typeof leaderOpen==='function'?leaderOpen('volley'):toast('Classifica non disponibile')};
   $('#vb-pl').onclick=()=>{APP.vbPlayers={'1':'coop',coop:'vs',vs:'1'}[APP.vbPlayers||'1'];vbMenuPl();sfx('menu_move',1.2,.5)};
   document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t',kotc:k[0]==='k',car:k[0]==='c'};APP.vbTour=null;APP.vbK=null;APP.vbCar=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
-  $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'easy'}[APP.diff]||'normal';vbMenuDiff()};
+  $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'expert',expert:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
   $('#b-rumble').onclick=()=>{initAudio();show('rumble-menu');$('#rp-info').textContent=rumbleControlsText(1)};
   document.querySelectorAll('[data-rp]').forEach(b=>{b.onmouseenter=b.onfocus=()=>{$('#rp-info').textContent=rumbleControlsText(+b.dataset.rp)};b.onclick=()=>{APP.rumbleN=+b.dataset.rp;openSelect('rumble')}});
