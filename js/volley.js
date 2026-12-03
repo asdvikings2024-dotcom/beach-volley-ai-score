@@ -24,6 +24,8 @@ const VB_SPC={blueace:['SCHIACCIATA D\'ORO','beam'],fonzie:['SILURO DEL LEVIATAN
   principe:['DIAGONALE ELEGANTE','beam'],mamba:['MORSO DEL SERPENTE','zig'],bagheer:['ARTIGLIO DELLA PANTERA','claw'],ironhand:['MANO DI FERRO','beam'],
   showbird:['COLPO DEL PAVONE','beam'],titanico:['SCHIACCIATA DEL TITANO','quake'],pask:['BATTUTA SINCOPATA','zig'],presidente:['MAZZATA PRESIDENZIALE','quake'],re:['PALLONETTO REALE','beam']};
 const VB_SPC_T=86;
+// scia della palla schiacciata per personaggio (indice nella tavola assets/fx/vb/balltrails.webp)
+const VB_BALLTRAIL={fonzie:8,titanico:7,mirko:2,showbird:11,re:6,ironhand:1,mamba:10,principe:9,presidente:1,coach:3,pask:5,bagheer:4,cris:4,blueace:6};
 function vbSpcPos(t){const ph=Math.max(0,t-14)/21;const m=((ph%2)+2)%2;return m<1?m:2-m}
 function vbSpcZone(x){const d=Math.abs(x-.5);return d<.075?'perf':d<.23?'ok':'miss'}
 function vbSpecialStart(p){
@@ -955,11 +957,11 @@ function vbLook(p){
       L.lift=Math.abs(Math.sin(ph))*(run?8:5);L.rot=p.vx*p.face*.01;L.sy=1-Math.abs(Math.sin(ph))*.02;L.dx=0;break}
     case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
-      if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){use('vbA',2);L.sy=1.04}
+      if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){if(!use('vbM',p.vy<-5?4:p.vy<-1?5:p.vy<3?6:3)){use('vbA',2);L.sy=1.04}}
       else{const caric=p.vy>=-3&&b&&!b.held&&ours!==false&&Math.abs(p.x-VB_NET)<380;t<4?use('vbE',2):p.vy<-3?use('vbE',3):(caric&&use('vbS',0))||use('vbF',0);if(t<6){L.sy=1.08;L.sxk=.93}else if(p.vy>=-3&&!(A&&A.vbS)){L.rot=-.14*p.face*dir;L.sxk=1.04}}          // stacco: si allunga
       break;
-    case 'bump':use('vbA',1);L.sy=t<5?.93+t*.014:1;L.rot=t<6?-.05:0;break;
-    case 'set':use('vbA',2);L.lift=t<8?t*.9:Math.max(0,7-(t-8)*.6);L.sy=t<6?1.05:1;break;
+    case 'bump':if(use('vbP',t<4?3:t<8?4:t<12?5:t<16?6:7)){L.sy=1;break}use('vbA',1);L.sy=t<5?.93+t*.014:1;L.rot=t<6?-.05:0;break;
+    case 'set':if(use('vbG',t<3?3:t<7?4:t<11?5:t<15?6:7)){L.lift=0;break}use('vbA',2);L.lift=t<8?t*.9:Math.max(0,7-(t-8)*.6);L.sy=t<6?1.05:1;break;
     case 'spike':if(p.spc&&A&&A.vbX){use('vbX',VB.spc&&VB.freeze>0?(VB.spc.grade?2:1):t<14?2:3);if(VB.spc&&VB.freeze>0)L.sy=1+Math.sin(F*.6)*.02;break}if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?(use('vbS',t<3?1:2)||use('vbF',1)):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
@@ -1006,7 +1008,10 @@ function vbDrawSig(b){
   {const I=VB.sigImp;if(I&&typeof drawSigImpact==='function'){I.t++;const k=I.t/40;if(k>=1)VB.sigImp=null;else drawSigImpact(I.id,I.x,I.y-I.size*.15*k,I.size*(k<.15?.5+k/.15*.6:1.1+k*.2),k<.6?1:1-(k-.6)/.4)}}
   if(VB.crater)vbDrawCrater(VB.crater);
   if(VB.spcFx&&VB.spcFx.pts.length>1)vbDrawSpcBeam(VB.spcFx);
-  {const who=VB.lastHit;if(who&&(VB.superBall||VB.spiked&&(VB.spkQ==='perf'||VB.missileT))&&VB.phase==='play'&&typeof drawSigTrail==='function'&&!b.held){const sp=Math.hypot(b.vx,b.vy);
+  {const who=VB.lastHit,BT=IMG.balltrail;if(BT&&who&&VB.spiked&&VB.phase==='play'&&!b.held){const sp=Math.hypot(b.vx,b.vy);
+    if(sp>5){const i=VB_BALLTRAIL[who.c.id]??0,cx=(i%4)*540,cy=Math.floor(i/4)*240,big=VB.superBall?1.5:VB.spkQ==='perf'?1.2:.9,w=320*big,h=w*240/540,ang=Math.atan2(b.vy,b.vx);
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ang);ctx.globalAlpha=Math.min(1,(sp-5)/5);ctx.drawImage(BT,cx,cy,540,240,-w+VB_BR*1.1,-h/2,w,h);ctx.restore()}}}
+  {const who=VB.lastHit;if(who&&!IMG.balltrail&&(VB.superBall||VB.spiked&&(VB.spkQ==='perf'||VB.missileT))&&VB.phase==='play'&&typeof drawSigTrail==='function'&&!b.held){const sp=Math.hypot(b.vx,b.vy);
     if(sp>6){const ang=Math.atan2(b.vy,Math.abs(b.vx)),dir=Math.sign(b.vx)||1;drawSigTrail(who.c.id,b.x+dir*VB_BR*.6,b.y,dir,VB.superBall?520:360,.95,dir>0?ang:-ang)}}}
   if(g&&VB.spiked&&T.length>2&&!VB.superBall){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     const path=(w,col,off)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();T.forEach((q,i)=>{const o=off?off(i):0;i?ctx.lineTo(q.x,q.y+o):ctx.moveTo(q.x,q.y+o)});ctx.lineTo(b.x,b.y);ctx.stroke()};
