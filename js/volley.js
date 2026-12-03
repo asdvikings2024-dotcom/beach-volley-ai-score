@@ -916,11 +916,11 @@ function vbLook(p){
     case 'land':{const k=Math.min(1,t/7);use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){use('vbA',2);L.sy=1.04}
-      else{t<4?use('vbE',2):p.vy<-3?use('vbE',3):use('vbF',0);if(t<6){L.sy=1.08;L.sxk=.93}}          // stacco: si allunga
+      else{t<4?use('vbE',2):p.vy<-3?use('vbE',3):use('vbF',0);if(t<6){L.sy=1.08;L.sxk=.93}else if(p.vy>=-3){L.rot=-.14*p.face*dir;L.sxk=1.04}}          // stacco: si allunga
       break;
     case 'bump':use('vbA',1);L.sy=t<5?.93+t*.014:1;L.rot=t<6?-.05:0;break;
     case 'set':use('vbA',2);L.lift=t<8?t*.9:Math.max(0,7-(t-8)*.6);L.sy=t<6?1.05:1;break;
-    case 'spike':(t<7?use('vbF',1):use('vbF',2));if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
+    case 'spike':(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?use('vbF',1):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
     case 'dive':use('vbA',3);L.lift=t<14?Math.sin(t/14*Math.PI)*22:0;L.dx=0;L.sy=1;break;
