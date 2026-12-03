@@ -542,7 +542,7 @@ function vbCpu(p){
   if(ground&&role==='spiker'&&b&&!b.held&&b.vy>-2&&mine(b.x)){
     const fr=16,f=vbBallAt(fr);if(Math.abs(f.x-p.x)<p.c.h*.5&&f.y<FLOOR-p.c.h*1.2&&f.y>FLOOR-p.c.h*2.2){p.vy=vbJumpV(p);p.fat=Math.min(1,(p.fat||0)+.045);p.y=FLOOR-1;p.state='air';p.t=0;vbMark(p.x,'jump');vbSand(p.x,FLOOR,20,1.1,0)}}
   // una sola "decisione" per ogni palla in arrivo: le schiacciate sono difficili da prendere
-  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spiked===2?Math.random()>.7:VB.spiked===1?Math.random()>[.52,.4,.28][lv]*(1-bo*.2)*(1.3-vbSt(p,2)*.1)*({perf:1.1,good:.8,weak:.35}[VB.spkQ]||1):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
+  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spiked===2?Math.random()<.12+lv*.04:VB.spiked===1?Math.random()<Math.min(.85,[.26,.34,.42][lv]*(1+bo*.15)*(.8+vbSt(p,2)*.04)*({perf:.45,good:.85,weak:1.9}[VB.spkQ]||1)):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
   // schiacciata che non riesce a prendere: si tuffa lo stesso, ma non ci arriva
   if(!p.willHit&&VB.spiked&&ground&&b&&!b.held&&mine(b.x)&&b.vy>0&&b.y>FLOOR-p.c.h*1.1&&Math.abs(b.x-p.x)<p.c.h*1.6&&Math.abs(b.x-p.x)>p.c.h*.2&&p.state!=='dive'){vbDive(p,Math.sign(b.x-p.x));return}
   const incoming=VB.lastTeam!==p.team;

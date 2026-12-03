@@ -19,7 +19,7 @@ async function loadAll(){
     add(loadImg(`assets/chars/${c.id}/portrait.webp`),v=>IMG.portrait[c.id]=v);
   }
   // pose animate: un unico foglio (atlante) per personaggio
-  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=7`),atlas=>{if(!atlas)return;IMG.anim[id]={};
+  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=8`),atlas=>{if(!atlas)return;IMG.anim[id]={};
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)});
   for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
