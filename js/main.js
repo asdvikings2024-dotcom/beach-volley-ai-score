@@ -19,9 +19,7 @@ async function loadAll(){
     add(loadImg(`assets/chars/${c.id}/portrait.webp`),v=>IMG.portrait[c.id]=v);
   }
   // pose animate: un unico foglio (atlante) per personaggio
-  function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
-  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=${animVer(id)}`),atlas=>{if(!atlas)return;IMG.anim[id]={};
-    for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)});
+  // (gli atlanti delle pose si caricano dopo, vedi loadAnim)
   for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
   loadImg('assets/ui/sponsors.webp?v=2').then(v=>IMG.sponsors=v);loadImg('assets/fx/vb/balltrails.webp').then(v=>IMG.balltrail=v);
@@ -32,6 +30,30 @@ async function loadAll(){
   add(loadImg('assets/arenas/ring.webp'),v=>{IMG.arena.ring=v;IMG.arena.palazzetto=v});
   for(const [n,u] of [['KOTC','Knewave'],['KOTCDRIP','RubikWetPaint'],['KOTCTAG','SedgwickAveDisplay'],['KOTCDIRT','RubikDirt']])try{const ff=new FontFace(n,`url(assets/ui/fonts/${u}.woff)`);add(ff.load().catch(()=>null),v=>{if(v)document.fonts.add(v)})}catch(e){}
   await Promise.all(jobs);
+}
+
+
+// Pose animate: un atlante per personaggio (sono i file più pesanti, ~6MB l'uno).
+// Non si aspettano all'avvio: si scaricano uno alla volta in sottofondo,
+// e prima di un incontro si aspettano solo quelli dei lottatori in campo.
+const ANIM_P={},ANIM_DONE={};
+function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function loadAnim(id){
+  if(!ANIM[id])return Promise.resolve();
+  return ANIM_P[id]||(ANIM_P[id]=loadImg(`assets/chars/${id}/anim.webp?v=${animVer(id)}`).then(atlas=>{if(!atlas)return;IMG.anim[id]={};
+    for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)}).finally(()=>{ANIM_DONE[id]=true}));
+}
+async function loadAnimBg(){for(const c of CHARS){try{await loadAnim(c.id)}catch(e){}}}
+let NEED_BUSY=false;
+function needAnim(idx,fn){
+  const ids=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).map(i=>CHARS[i].id))].filter(id=>ANIM[id]&&!ANIM_DONE[id]);
+  if(!ids.length)return fn();
+  if(NEED_BUSY)return;NEED_BUSY=true;
+  let o=document.getElementById('lazy-ld');
+  if(!o){o=document.createElement('div');o.id='lazy-ld';o.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,5,12,.82);color:#ffd23a;font:28px KOTC,Impact,sans-serif;letter-spacing:2px;text-shadow:0 3px 0 #000';
+    o.innerHTML='<div>CARICAMENTO LOTTATORI…</div><div style="width:240px;height:8px;background:#222;border-radius:4px;overflow:hidden"><div id="lazy-bar" style="height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffd23a);transition:width .2s"></div></div>';document.body.appendChild(o)}
+  o.style.display='flex';let d=0;const bar=o.querySelector('#lazy-bar');bar.style.width='8%';
+  Promise.all(ids.map(id=>loadAnim(id).then(()=>{d++;bar.style.width=(8+d/ids.length*92)+'%'}))).then(()=>{o.style.display='none';NEED_BUSY=false;fn()});
 }
 
 // ------------------------------------------------------------
@@ -442,6 +464,10 @@ function moveListHTML(ci){
 //  Partita e round
 // ------------------------------------------------------------
 function startMatch(p1,p2){
+  const tag=APP.mode==='versus'&&/^tag/.test(APP.vsKind||'')&&APP.tagPicks?APP.tagPicks:[];
+  return needAnim([p1,p2,tag],()=>startMatchNow(p1,p2));
+}
+function startMatchNow(p1,p2){
   if(typeof vbStop==='function')vbStop();
   G.rumble=null;G.ring=null;document.body.classList.remove('rumble');
   APP.p1=p1;APP.p2=p2;
@@ -774,7 +800,7 @@ async function boot(){
   $('#tb-quit').onclick=()=>{G.phase='menu';show('title')};
   addEventListener('keydown',()=>{if(G.replay&&!APP.screen)replaySkip()});
   $('#game').addEventListener('pointerdown',()=>{if(G.replay)replaySkip()});
-  await loadAll();spiritLoad();
+  await loadAll();spiritLoad();loadAnimBg();
   await splashWait();
   $('#loading').classList.remove('active');show('title');
   try{APP.speed=+localStorage.getItem('kotc-speed2')||.76}catch(e){APP.speed=.76}

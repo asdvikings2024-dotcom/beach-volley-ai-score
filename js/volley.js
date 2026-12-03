@@ -66,7 +66,8 @@ function vbPlayer(ci,team,slot,control){
     face:team===0?1:-1,x:0,y:FLOOR,vx:0,tvx:0,vy:0,state:'ready',t:0,hitBuf:0,anim:0,step:0,
     speed:3.4+(base.walkF||5)*.44,jump:-1.16*(13.4+(base.jumpX||4.4)*.35)*(.9+((VB_ST[base.id]||[3,3])[1])*.04),power:base.dmg||1,meter:0,cool:0,glow:0};
 }
-function startVolley(teamA,teamB){
+function startVolley(teamA,teamB){return needAnim([teamA,teamB],()=>startVolleyNow(teamA,teamB))}
+function startVolleyNow(teamA,teamB){
   APP.mode='volley';G.rumble=null;G.ring=null;G.tag=null;G.training=false;G.fighters=[];G.proj=[];G.sparks=[];G.texts=[];
   G.arena=APP.arena||'beach';G.cam.x=(STAGE_W-W)/2;G.shake=0;G.flash=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.bannerT=0;
   if(typeof fatalReset==='function')fatalReset();if(typeof vfxReset==='function')vfxReset();

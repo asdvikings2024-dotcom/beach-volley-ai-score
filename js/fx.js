@@ -68,8 +68,10 @@ function drawSelectFig(){
 //  Demo automatica (come i cabinati) dopo 25 secondi sul menu
 // ------------------------------------------------------------
 function startDemo(){
+  // la demo usa solo lottatori già scaricati (niente attese sul menu)
+  const ok=CHARS.map((c,i)=>i).filter(i=>!ANIM[CHARS[i].id]||ANIM_DONE[CHARS[i].id]);if(ok.length<2)return;
   APP.demo=true;APP.mode='versus';APP.alt=[false,false];
-  const a=Math.floor(Math.random()*CHARS.length);let b=Math.floor(Math.random()*CHARS.length);if(b===a)b=(b+1)%CHARS.length;
+  const a=ok[Math.floor(Math.random()*ok.length)];let b=ok[Math.floor(Math.random()*ok.length)];if(b===a)b=ok[(ok.indexOf(a)+1)%ok.length];
   APP.arena=ARENAS[Math.floor(Math.random()*ARENAS.length)];
   const saveDiff=APP.diff;APP.diff='hard';startMatch(a,b);APP.diff=saveDiff;
   G.fighters[0].control='cpu';G.fighters[1].control='cpu';

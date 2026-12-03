@@ -264,7 +264,8 @@ function netRestart(){
   const msg={t:'start',m:NET.m+1,p1:NET.picks[0].ci,p2:NET.picks[1].ci,a1:NET.picks[0].alt,a2:NET.picks[1].alt,arena:NET.game==='volley'?'beach':APP.arena,speed:APP.speed,delay,game:NET.game||'fight',seed:(Math.random()*4294967295)>>>0,fx:APP.fx};
   netSend(msg);netBegin(msg);
 }
-function netBegin(m){
+function netBegin(m){return needAnim([m.p1,m.p2],()=>netBeginNow(m))}
+function netBeginNow(m){
   NET.m=m.m;NET.f=0;NET.delay=m.delay||3;NET.sent=NET.delay;NET.stallT=0;NET.desync=false;NET.wantRematch=false;NET.remotePause=false;
   NET.loc.clear();NET.hash.clear();
   for(const k of [...NET.rem.keys()])if(Math.floor(k/1e7)<m.m)NET.rem.delete(k);
