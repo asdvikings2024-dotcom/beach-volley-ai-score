@@ -625,7 +625,7 @@ let acc=0,lastT=0;
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
-  acc+=dt*(APP.speed||.85);let steps=0;
+  acc+=dt*(APP.speed||.76);let steps=0;
   while(acc>=1/60&&steps<4){acc-=1/60;steps++;fixedStep()}
   padPoll();
   if(G.phase!=='menu')render();
@@ -777,9 +777,9 @@ async function boot(){
   await loadAll();spiritLoad();
   await splashWait();
   $('#loading').classList.remove('active');show('title');
-  try{APP.speed=+localStorage.getItem('kotc-speed')||.85}catch(e){APP.speed=.85}
+  try{APP.speed=+localStorage.getItem('kotc-speed2')||.76}catch(e){APP.speed=.76}
   document.querySelectorAll('[data-speed]').forEach(b=>{b.classList.toggle('sel',+b.dataset.speed===APP.speed);b.onclick=()=>{APP.speed=+b.dataset.speed;
-    try{localStorage.setItem('kotc-speed',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
+    try{localStorage.setItem('kotc-speed2',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
   document.querySelectorAll('[data-diff]').forEach(b=>{b.classList.toggle('sel',b.dataset.diff===APP.diff);b.onclick=()=>{APP.diff=b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b))}});
   $('#b-arcade').onclick=()=>{initAudio();openSelect('arcade')};
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};

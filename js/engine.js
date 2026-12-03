@@ -360,8 +360,8 @@ function updateFighter(f,o){
       f.crouching=isDown(d);
       const threat=incomingThreat(o,f);
       if(f.crouching){f.state='crouch';f.vx=0}
-      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1);if(G.frame%20===0)addDust(f.x-f.face*20,FLOOR,.3)}
-      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.2/*passi indietro più svelti*/;if(G.frame%24===0)addDust(f.x,f.y,.3)} }
+      else if(d===6){f.state='walk';f.vx=f.face*f.c.walkF*(f.aura>0?1.25:1);if(G.frame%13===0)stepDust(f)}
+      else if(d===4){ if(threat){f.state='idle';f.vx=0;f.guardPose=true} else {f.state='walk';f.vx=-f.face*f.c.walkB*1.2/*passi indietro più svelti*/;if(G.frame%14===0)stepDust(f)} }
       else {f.state='idle';f.vx=0}
       if(G.ring&&f.cmd.zdir&&!f.crouching){f.z=clamp((f.z||0)+f.cmd.zdir*f.c.walkF*.8,0,ZDEPTH);if(f.state==='idle')f.state='walk'}
       f.guardPose=threat&&holdingBack(f);
@@ -563,7 +563,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   if(d.state!=='dizzy'){d.dz+=dmg;d.dzT=0}
   d.vis.hit=10;d.vis.hitK=m.super?1:m.heavy?.85:.45;d.vis.gut=!!(m.box&&m.box.y>-235)||m.level==='low';
   a.meter=Math.min(3000,a.meter+(m.super?0:Math.round(dmg*1.1)));d.meter=Math.min(3000,d.meter+Math.round(dmg*.6));
-  G.hitstop=Math.max(G.hitstop,(m.stop||8)+(counter?3:punish?5:0));
+  G.hitstop=Math.max(G.hitstop,Math.round((m.stop||8)*1.35)+(counter?4:punish?6:0)+(m.heavy?3:0));if(m.heavy&&!m.super)G.slowmo=Math.max(G.slowmo||0,8);
   if(m.heavy)G.shake=Math.max(G.shake,m.super?10:5);
   addSpark(pt.x,pt.y,m.super||a.c.id==='blueace'?'super':m.heavy?'heavy':'light');
   emit('sfx',{name:m.sfx==='glove'?'glove':m.heavy?'heavy':'body',rate:.9+Math.random()*.2,vol:m.heavy?1:.8});
@@ -833,6 +833,7 @@ function rumbleEliminate(f,by,dir,how){
 //  Effetti visivi (solo dati: li disegna render.js)
 // ------------------------------------------------------------
 function addSpark(x,y,kind){G.sparks.push({x,y,z:G.curZ||0,kind,t:0,life:kind==='super'?22:kind==='heavy'?16:kind==='block'?12:11,rot:Math.random()*6.28,seed:Math.random()})}
+function stepDust(f){if(f.y<FLOOR-2||(G.sparks.length>140))return;for(let i=0;i<4;i++)G.sparks.push({x:f.x+(Math.random()-.5)*40-f.vx*3,y:FLOOR,z:G.curZ||0,kind:'dust',t:0,life:18,vx:-f.vx*.25+(Math.random()-.5)*1.5,vy:-Math.random()*1.4,r:6+Math.random()*8})}
 function addDust(x,y,s){for(let i=0;i<8;i++)G.sparks.push({x:x+(Math.random()-.5)*60*s,y,z:G.curZ||0,kind:'dust',t:0,life:24,vx:(Math.random()-.5)*5*s,vy:-Math.random()*2.5*s,r:10+Math.random()*16*s})}
 function addText(txt,x,y,color){G.texts.push({txt,x,y,z:G.curZ||0,color,t:0,life:50})}
 

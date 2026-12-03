@@ -289,6 +289,14 @@ function drawFighter(f){
   if(f.flash>0) drawFighterImage(f,L,.55*f.flash/5,f.x,f.y,f.face,'lighter');
   if(f.state==='dizzy')drawDizzy(f);
   if(f.invuln>0&&f.state==='wakeup'&&G.frame%4<2) drawFighterImage(f,L,.25,f.x,f.y,f.face,'lighter');
+  // scia del colpo: un arco che mostra la traiettoria di calci e pugni
+  if(f.state==='attack'&&f.move&&f.move.box&&f.t>=f.move.su-2&&f.t<f.move.su+f.move.ac+4&&!fxLite()){
+    const m=f.move,b=worldBox(f,m.box),kick=/K/.test(m.key||''),k=Math.min(1,(f.t-m.su+2)/(m.ac+3)),fade=f.t<m.su+m.ac?1:1-(f.t-m.su-m.ac)/4;
+    const cx=sx(f.x),cy=f.y-f.c.h*(kick?.42:.62),tx=sx(f.face>0?b.x+b.w:b.x),ty=b.y+b.h/2,r=Math.hypot(tx-cx,ty-cy),a1=Math.atan2(ty-cy,tx-cx),sw=(kick?1.3:.7)*(m.heavy?1.2:1);
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(const [w,al] of [[22,.12],[11,.3],[4,.75]]){ctx.strokeStyle=f.c.id==='blueace'?`rgba(255,215,80,${al*fade})`:`rgba(255,255,255,${al*fade})`;ctx.lineWidth=w*(m.heavy?1.3:1);ctx.beginPath();
+      const s0=f.face>0?a1+sw*(1-k)+.05:a1-sw*(1-k)-.05;ctx.arc(cx,cy,r,f.face>0?a1+sw:a1-sw,f.face>0?Math.min(s0,a1+sw):Math.max(s0,a1-sw),f.face>0);ctx.arc(cx,cy,r,f.face>0?a1+sw:a1-sw,a1,f.face>0);ctx.stroke()}
+    ctx.restore()}
   // linee di velocità nei colpi pesanti
   if(f.state==='attack'&&f.move&&f.move.heavy&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac+2&&f.move.box){
     const b=worldBox(f,f.move.box);ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;
