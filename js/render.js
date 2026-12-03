@@ -138,9 +138,7 @@ function animLook(f,L){
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super)use('super',f.rushHits?(f.rushHits%2?2:1):1); break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
-      if(fwd){use('walk',Math.floor(G.frame/5)%n);L.lift=0;break}
-      // indietro: in guardia, a saltelli rapidi come nei picchiaduro SNK (niente camminata al contrario)
-      {const ph=(G.frame%14)/14;if(A.idle)use('idle',ph<.5?0:Math.min(1,A.idle.length-1));else use('walk',n-1-Math.floor(G.frame/4)%n);L.lift=Math.sin(ph*Math.PI)*13;L.rot=-.035*f.face;L.sy=1-Math.sin(ph*Math.PI*2)*.015}break}
+      const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
     case 'land': if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
     case 'air': use('jump',f.vy<-7?1:f.vy<5?2:3); break;

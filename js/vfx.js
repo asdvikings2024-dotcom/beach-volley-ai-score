@@ -101,7 +101,6 @@ function drawVfxFront(){
 function vfxTrailWant(f){
   if(f.out)return false;
   if(f.state==='dash'||f.state==='superRush')return true;
-  if(f.state==='walk'&&f.vx&&Math.sign(f.vx)!==f.face)return true;   // passi indietro: scia come se volasse
   if(f.state==='attack'&&f.move&&(f.move.heavy||f.move.super||f.move.special)&&f.t>=f.move.su-2&&f.t<f.move.su+f.move.ac+4)return true;
   if(f.state==='launched'&&Math.abs(f.vx)+Math.abs(f.vy)>10)return true;
   return false;
