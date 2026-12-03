@@ -2,8 +2,8 @@
 //  KING OF THE COURT — avvio, menu, comandi, round, audio
 // ============================================================
 const $=s=>document.querySelector(s);
-const ARENAS=['marconi','cascella','beach','silvi','moon','cerrano','shore','vikings','juice','marcucci','cipollone'];
-const ARENA_NAMES={marconi:'PIAZZA MARCONI',cascella:'LA NAVE DI CASCELLA',beach:'SPIAGGIA',silvi:'SILVI · BELVEDERE',moon:'NOTTE DI LUNA',cerrano:'TORRE DI CERRANO',shore:'LUNGOMARE',vikings:'VIKINGS ARENA',juice:'JUICE · AGENZIA',marcucci:'MARCUCCI PUBBLICITÀ',cipollone:'STUDIO CIPOLLONE'};
+const ARENAS=['marconi','cascella','beach','silvi','moon','cerrano','shore','vikings','juice','marcucci','cipollone','kore'];
+const ARENA_NAMES={kore:'KORE OFFICINA',marconi:'PIAZZA MARCONI',cascella:'LA NAVE DI CASCELLA',beach:'SPIAGGIA',silvi:'SILVI · BELVEDERE',moon:'NOTTE DI LUNA',cerrano:'TORRE DI CERRANO',shore:'LUNGOMARE',vikings:'VIKINGS ARENA',juice:'JUICE · AGENZIA',marcucci:'MARCUCCI PUBBLICITÀ',cipollone:'STUDIO CIPOLLONE'};
 const APP={alt:[false,false],altPick:false,trainKind:'free',kinds:[],score:0,p1:0,p2:1,mode:'arcade',ladder:[],step:0,arena:'marconi',selecting:0,cursor:0,music:true,started:false};
 
 // ------------------------------------------------------------
@@ -145,7 +145,7 @@ function sfx(name,rate=1,vol=.8){
 }
 // Colonna sonora originale 8-bit: un brano per arena, uno per il round finale e uno per il ring
 const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'tramonto-di-piombo',shore:'lungomare-furioso',cascella:'arrembaggio',silvi:'tempesta',moon:'notte-di-fuoco',cerrano:'la-torre',
-  vikings:'sangue-e-acciaio',juice:'caos-in-ufficio',marcucci:'inchiostro-e-neon',cipollone:'parcella-ko',palazzetto:'royal-rumble',ring:'royal-rumble'};
+  vikings:'sangue-e-acciaio',juice:'caos-in-ufficio',marcucci:'inchiostro-e-neon',cipollone:'parcella-ko',kore:'vs-schermo-titoli',palazzetto:'royal-rumble',ring:'royal-rumble'};
 function fightTrack(){
   if(G.rumble)return 'royal-rumble';
   if(G.round===3&&!G.training)return 'ultimo-round';

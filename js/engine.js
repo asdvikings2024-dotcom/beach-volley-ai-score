@@ -531,7 +531,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
     d.invuln=8;return;
   }
   if(tryParry(a,d,m,pt,fromProj))return;
-  if((m.special||m.super||m.drive||fromProj)&&!canBlock(d,m.level)){G.sigFx=G.sigFx||[];if(G.sigFx.length<6)G.sigFx.push({id:a.c.id,x:pt.x,y:pt.y,t:0,life:m.super?40:26,size:m.super?380:m.drive?300:230,rot:(Math.random()-.5)*.4})}
+  if((m.special||m.super||m.drive||fromProj||a.c.id==='blueace')&&!canBlock(d,m.level)){G.sigFx=G.sigFx||[];if(G.sigFx.length<6)G.sigFx.push({id:a.c.id,x:pt.x,y:pt.y,t:0,life:m.super?40:26,size:m.super?380:m.drive?300:230,rot:(Math.random()-.5)*.4})}
   if(!fromProj){a.hasHit=true;a.contact=true;a.lastHitT=a.t;a.hitsDone++}
   // armatura (assorbe un colpo)
   if(d.armor>0&&!m.super&&!fromProj?.super){d.armor--;d.flash=6;G.hitstop=8;emit('sfx',{name:'block',rate:.7});addSpark(pt.x,pt.y,'armor');d.hp-=Math.round(m.dmg*.5);d.red=d.red;return}
@@ -565,7 +565,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   a.meter=Math.min(3000,a.meter+(m.super?0:Math.round(dmg*1.1)));d.meter=Math.min(3000,d.meter+Math.round(dmg*.6));
   G.hitstop=Math.max(G.hitstop,(m.stop||8)+(counter?3:punish?5:0));
   if(m.heavy)G.shake=Math.max(G.shake,m.super?10:5);
-  addSpark(pt.x,pt.y,m.super?'super':m.heavy?'heavy':'light');
+  addSpark(pt.x,pt.y,m.super||a.c.id==='blueace'?'super':m.heavy?'heavy':'light');
   emit('sfx',{name:m.sfx==='glove'?'glove':m.heavy?'heavy':'body',rate:.9+Math.random()*.2,vol:m.heavy?1:.8});
   if(counter){addText('COUNTER!',d.x,d.y-d.c.h-40,'#ff4d6d');emit('sfx',{name:'heavy',rate:1.3,vol:.6})}
   if(punish){addText('PUNISH!',d.x,d.y-d.c.h-40,'#ff9b3d');emit('sfx',{name:'crowd',rate:1.35,vol:.35});G.shake=Math.max(G.shake,6)}

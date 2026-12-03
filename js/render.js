@@ -74,7 +74,7 @@ function fighterLook(f){
 // ------------------------------------------------------------
 //  Animazione "da cartone": elasticità, reazioni, stordimento, ingressi, vittorie
 // ------------------------------------------------------------
-const ENTRANCE={fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
+const ENTRANCE={blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
 function introOffset(f){
   if(G.phase!=='intro'||G.round!==1||G.rumble||G.tag||G.training||f.state!=='idle')return null;
   const e=G.phaseT,type=ENTRANCE[f.c.id]||'walk',back=-f.face;
@@ -262,7 +262,7 @@ function drawFighter(f){
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
   drawSpirit(f,L);
   if(!fxLite())vfxTrail(f,L);
-  if(f.aura>0||f.state==='powerup')drawAura(f,L,false);
+  if(f.aura>0||f.state==='powerup'||f.c.id==='blueace')drawAura(f,L,false);
   // Drive: alone verde (rush e impact), grigio (burnout), anello blu (parata)
   {const di=f.state==='attack'&&f.move&&f.move.drive,rush=f.state==='dash'&&f.rush||f.rushT>0&&f.state==='attack';
    if(di||rush){const cx=sx(f.x),cy=f.y-f.c.h*.5,r=f.c.h*(di?.75+Math.sin(G.frame*.6)*.06:.6),g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
@@ -280,7 +280,7 @@ function drawFighter(f){
   if(f.parryFx>0){const k=1-f.parryFx/24,cx=sx(f.x),cy=f.y-f.c.h*.55;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#4dd2ff';ctx.lineWidth=8*(1-k)+2;ctx.beginPath();ctx.ellipse(cx,cy,f.c.h*(.35+k*.6),f.c.h*(.55+k*.5),0,0,7);ctx.stroke();ctx.restore();
     if(f.parryFx>14)drawFighterImage(f,L,.6,f.x,f.y,f.face,'lighter')}
   if(f.burnout){ctx.save();ctx.globalAlpha=.5;for(let i=0;i<3;i++){const k=((G.frame+i*20)%60)/60;ctx.fillStyle='#8a8f99';ctx.beginPath();ctx.arc(sx(f.x)+Math.sin(G.frame*.05+i*2)*20,f.y-f.c.h*1.02-k*60,8+k*14,0,7);ctx.globalAlpha=.45*(1-k);ctx.fill()}ctx.restore()}
-  if(f.aura>0||f.state==='powerup')drawAura(f,L,true);
+  if(f.aura>0||f.state==='powerup'||f.c.id==='blueace')drawAura(f,L,true);
   // onda della super del DJ
   if(f.state==='attack'&&f.move&&f.move.wave&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac){
     const k=(f.t-f.move.su)/f.move.ac;
@@ -301,7 +301,7 @@ function drawFighter(f){
 //  AURA: fiamme di energia attorno al lottatore (5 secondi)
 // ------------------------------------------------------------
 function drawAura(f,L,front){
-  const fade=f.state==='powerup'?1:Math.min(1,f.aura/40),pulse=.8+.2*Math.sin(G.frame*.35);
+  const fade=f.state==='powerup'?1:f.aura>0?Math.min(1,f.aura/40):(f.c.id==='blueace'?.6:0),pulse=.8+.2*Math.sin(G.frame*.35);
   const x=sx(f.x)+(L.ox||0),y=f.y+(L.oy||0),h=f.c.h,w=h*.42,col=f.c.color||'#ffcf2e',T=G.frame;
   ctx.save();
   if(!front){

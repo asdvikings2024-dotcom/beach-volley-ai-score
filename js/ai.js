@@ -10,7 +10,7 @@ const PERSONA={
   fonzie:{aggro:.9,fireball:1.3}, pask:{aggro:1.1,punish:.05}, presidente:{aggro:.65,punish:.15,block:.08},
   mamba:{aggro:1.45,block:-.08}, ironhand:{aggro:1,punish:.12}, showbird:{aggro:1.1,fireball:1.2},
   titanico:{aggro:.8,block:.05}, cris:{aggro:1.4,block:-.06}, re:{aggro:.8,fireball:1.3,punish:.08},
-  mirko:{aggro:1,fireball:1.2}, principe:{aggro:.9,punish:.12,block:.05}, bagheer:{aggro:1.25}, coach:{aggro:.85,punish:.1,block:.06},
+  mirko:{aggro:1,fireball:1.2}, principe:{aggro:.9,punish:.12,block:.05}, bagheer:{aggro:1.25}, blueace:{aggro:1.1,fireball:1.1,punish:.1}, coach:{aggro:.85,punish:.1,block:.06},
 };
 function aiParams(f){
   const D={...DIFFICULTY[G.difficulty]},p=PERSONA[f.c.id]||{};
