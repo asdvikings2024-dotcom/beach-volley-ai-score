@@ -415,11 +415,7 @@ function drawSpark(s){
 // ------------------------------------------------------------
 // striscioni degli sponsor appesi nello sfondo (coordinate sull'immagine larga 720)
 const SPONSOR_POS=[[0,203],[213,128],[351,109],[470,374],[854,165],[1029,215]],SPONSOR_H=128;
-const ARENA_BANNERS={
-  marconi:[[70,250,26,0],[450,252,24,4]],
-  cascella:[[105,282,24,1],[610,280,24,5]],
-  silvi:[[320,252,22,3],[575,262,24,2]],
-  beach:[[215,250,24,0],[600,246,22,1]]};
+const ARENA_BANNERS={};
 function drawArenaBanners(ox,oy,s){
   const L=ARENA_BANNERS[G.arena],im=IMG.sponsors;if(!L||!im)return;
   ctx.save();if(G.arena==='beach'||G.arena==='moon')ctx.filter='brightness(.72) saturate(.85)';
