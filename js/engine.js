@@ -275,11 +275,13 @@ function readHuman(f,o){
   const LV=(ex,h)=>ex?'X':h?'H':'L';
   const lvlP=p.HP?1:0, lvlK=p.HK?1:0;
   const want=[];
+  // sulla levetta a schermo la diagonale finale (giù-avanti) basta per la mezzaluna
+  const touchy=f.side===0&&!(typeof NET!=='undefined'&&NET.live)&&!G.replay&&typeof document!=='undefined'&&document.body.classList.contains('touch');
   // super: tasto dedicato o doppia mezzaluna + pugno
   if(p.AU||both('HP','HK')&&isDown(d)&&f.meter>=1000&&!f.aura) want.push('aura');
   if(p.DR||both('HP','HK')&&!isDown(d)) want.push(f.state==='attack'&&f.contact&&f.move&&f.move.kind==='normal'?'driveRush':'driveImpact');
   if(p.TA) want.push('taunt');
-  if(p.SU||(P&&motion(h,[2,6,2,6],36))) want.push('super');
+  if(p.SU||((P||K)&&(motion(h,[2,6,2,6],80)||touchy&&motion(h,[2,3,2,3],80)))) want.push('super');
   // scorciatoia speciale (tasto SP): neutro=colpo a distanza, su=anti-aereo, avanti=carica, giù=presa/picchiata
   if(p.SP){
     const s=f.c.specials,lv=1;
@@ -292,9 +294,9 @@ function readHuman(f,o){
     for(const t of pick)if(s[t]){want.push(t+(lv?'H':'L'));c.shortcut=true;break}
   }
   // comandi alla Street Fighter, tolleranti: la diagonale si può saltare (giù poi avanti basta)
-  const dp=motion(h,[6,2,3],18)||motion(h,[6,3,2,3],20)||motion(h,[6,2],12)||motion(h,[6,3],10);   // → ↓ basta
-  const hcf=motion(h,[4,1,2,3,6],28)||motion(h,[4,2,6],26),hcb=motion(h,[6,3,2,1,4],28)||motion(h,[6,2,4],26);
-  const qcf=motion(h,[2,3,6],24)||motion(h,[2,6],18),qcb=motion(h,[2,1,4],24)||motion(h,[2,4],18);
+  const dp=motion(h,[6,2,3],30)||motion(h,[6,3,2,3],32)||motion(h,[6,2],20)||motion(h,[6,3],16);   // → ↓ basta
+  const hcf=motion(h,[4,1,2,3,6],46)||motion(h,[4,2,6],42),hcb=motion(h,[6,3,2,1,4],46)||motion(h,[6,2,4],42);
+  const qcf=motion(h,[2,3,6],40)||motion(h,[2,6],32)||touchy&&motion(h,[2,3],26)&&d===3,qcb=motion(h,[2,1,4],40)||motion(h,[2,4],32)||touchy&&motion(h,[2,1],26)&&d===1;
   const add=(L,lv)=>{const t=L.find(x=>f.c.specials&&f.c.specials[x]&&(x!=='dive'||airborne(f)));if(t)want.push(t+lv)};   // la prima speciale che il personaggio ha
   if(P){const lv=LV(exP,lvlP);
     if(dp) add(['rising','rush'],lv);
@@ -346,7 +348,7 @@ function updateFighter(f,o){
   if(f.aura>0&&--f.aura===0)emit('auraEnd',{who:f.side});
   if(!['hitstun','launched','knockdown','dizzy'].includes(f.state)&&++f.dzT>90&&f.dz>0)f.dz=Math.max(0,f.dz-5);
   // memoria direzioni per le mezzelune
-  f.hist.push(f.cmd.dir); if(f.hist.length>48)f.hist.shift();
+  f.hist.push(f.cmd.dir); if(f.hist.length>96)f.hist.shift();
   driveStep(f);
 
   // azione: umano o CPU

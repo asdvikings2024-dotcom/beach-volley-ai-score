@@ -226,6 +226,13 @@ function warmPalette(f){
   const id=f.c.id;(IMG.chars[id]||[]).forEach(im=>palImg(im,f.pal));palImg(IMG.portrait[id],f.pal);
   const A=IMG.anim[id];if(A){const fr=Object.values(A).flat().find(x=>x);if(fr)palImg(fr.atlas,f.pal)}
 }
+// con l'AURA il lottatore si gonfia: più alto e più grosso (cresce durante la carica, si sgonfia alla fine)
+function auraGrow(f){
+  if(!f||f.state==='x')return 0;
+  if(f.state==='powerup'){const k=G.freeze>0&&G.freezeAura?1-G.freeze/36:1;const e=Math.min(1,k*1.15);return e<1?e+Math.sin(e*Math.PI*5)*.08*(1-e):1}
+  if(f.aura>0)return Math.min(1,f.aura/40)*(1+.025*Math.sin(G.frame*.18));
+  return 0;
+}
 function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   let im=null,anc,k=charScale(f);
   if(L.anim){const fr=IMG.anim[f.c.id]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[f.c.id][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
@@ -249,6 +256,7 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
     ctx.translate(0,-h*.45);ctx.rotate(L.rot);ctx.translate(0,h*.45);
   }
   if(L.spin){ctx.translate(0,-h*.5);ctx.scale(Math.cos(G.frame*.5)>0?1:-1,1);ctx.translate(0,h*.5)}
+  {const g=auraGrow(f);if(g)ctx.scale(1+.17*g,1+.13*g)}
   ctx.scale(L.sxk||1,L.sy||1);
   if(r)ctx.drawImage(src,r[0],r[1],r[2],r[3],-anc*w+(L.dx||0)*f.sz,-h,w,h);
   else ctx.drawImage(src,-anc*w+(L.dx||0)*f.sz,-h,w,h);
@@ -310,7 +318,7 @@ function drawFighter(f){
 // ------------------------------------------------------------
 function drawAura(f,L,front){
   const fade=f.state==='powerup'?1:f.aura>0?Math.min(1,f.aura/40):(f.c.id==='blueace'?.6:0),pulse=.8+.2*Math.sin(G.frame*.35);
-  const x=sx(f.x)+(L.ox||0),y=f.y+(L.oy||0),h=f.c.h,w=h*.42,col=f.c.color||'#ffcf2e',T=G.frame;
+  const x=sx(f.x)+(L.ox||0),y=f.y+(L.oy||0),h=f.c.h*(1+.13*auraGrow(f)),w=h*.42*(1+.1*auraGrow(f)),col=f.c.color||'#ffcf2e',T=G.frame;
   ctx.save();
   if(!front){
     const g=ctx.createRadialGradient(x,y-h*.5,10,x,y-h*.5,h*.8);
@@ -348,7 +356,7 @@ function auraSilhouette(f,L,x,col,a){
   g.clearRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';g.drawImage(src,r[0],r[1],r[2],r[3],20,20,w,h);
   g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
   ctx.save();
-  ctx.translate(x,f.y+(L.oy||0));ctx.scale(f.face,1);ctx.scale(L.sxk||1,L.sy||1);
+  ctx.translate(x,f.y+(L.oy||0));ctx.scale(f.face,1);{const gg=auraGrow(f);if(gg)ctx.scale(1+.17*gg,1+.13*gg)}ctx.scale(L.sxk||1,L.sy||1);
   const ox=-anc*w+(L.dx||0)*f.sz-20,oy=-h-20,sp=(5+2*Math.sin(G.frame*.3))*f.sz;
   for(const [dx,dy,al] of [[-sp,0,.7],[sp,0,.7],[0,-sp*1.3,.75],[-sp*.7,-sp*.7,.6],[sp*.7,-sp*.7,.6]]){ctx.globalAlpha=a*al;ctx.drawImage(c,0,0,w+40,h+40,ox+dx,oy+dy,w+40,h+40)}
   ctx.restore();
