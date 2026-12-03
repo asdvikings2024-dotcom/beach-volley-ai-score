@@ -1262,7 +1262,7 @@ function vbDrawNearPole(){
   const nt=vbNetTop(),H0=FLOOR-nt,nx=VB_NET-20,ny=VBC.near,nh=H0*1.08,ntop=ny-nh;ctx.save();
   ctx.fillStyle='#b8c0c8';ctx.fillRect(nx-6,ntop-16,12,nh+16);
   const pad=ctx.createLinearGradient(nx-11,0,nx+11,0);pad.addColorStop(0,'#123f9c');pad.addColorStop(.45,'#2f7bf0');pad.addColorStop(1,'#0c2f7a');ctx.fillStyle=pad;ctx.fillRect(nx-11,ny-120,22,116);
-  ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='bold 11px sans-serif';ctx.save();ctx.translate(nx+4,ny-20);ctx.rotate(-Math.PI/2);ctx.fillText('KOTC',0,0);ctx.restore();
+  {const SP=['ARENA','JUICE','CIPOLLONE','MARCUCCI'],sp=SP[Math.floor(G.frame/360)%SP.length];ctx.fillStyle='rgba(255,255,255,.92)';ctx.font='bold 11px sans-serif';ctx.save();ctx.translate(nx+4,ny-8);ctx.rotate(-Math.PI/2);ctx.fillText(sp,0,0);ctx.restore()}
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(nx,ny+2,18,5,0,0,7);ctx.fill();
   ctx.restore();
 }
