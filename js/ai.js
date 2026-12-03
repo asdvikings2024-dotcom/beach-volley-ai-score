@@ -20,7 +20,7 @@ function aiParams(f){
     D.react=Math.max(5,D.react-3*G.bossLevel);D.combo=Math.min(5,D.combo+G.bossLevel)}
   return D;
 }
-const STYLE_RANGE={fonzie:[360,520],pask:[340,500],presidente:[260,420],mamba:[150,260],ironhand:[170,280],showbird:[330,480],titanico:[200,320],cris:[150,260],re:[320,480],mirko:[300,460],principe:[170,280],bagheer:[160,270],coach:[200,320]};
+const STYLE_RANGE={fonzie:[360,520],pask:[340,500],presidente:[260,420],mamba:[150,260],ironhand:[170,280],showbird:[330,480],titanico:[200,320],cris:[150,260],re:[320,480],mirko:[300,460],principe:[170,280],bagheer:[160,270],coach:[200,320],blueace:[220,380]};
 
 function aiThink(f,o){
   const D=aiParams(f);
@@ -112,7 +112,7 @@ function aiThink(f,o){
   ai.tick--;
   if(ai.tick<=0){
     ai.tick=8+Math.floor(Math.random()*10);
-    const [lo,hi]=STYLE_RANGE[f.c.id];
+    const [lo,hi]=STYLE_RANGE[f.c.id]||[220,380];
     const want=lo+(hi-lo)*(1-D.aggro);
     if(dd>want+60) ai.dir=(dd>650&&roll(.25))?'dash':6;
     else if(dd<want-80) ai.dir=roll(.75)?4:6;

@@ -5,11 +5,15 @@
 // ============================================================
 const RUMBLE_MAX_IN=4, RUMBLE_GAP=60*11;
 
-function startRumble(p1){return needAnim([CHARS.map((c,i)=>i)],()=>startRumbleNow(p1))}
-function startRumbleNow(p1){
+function startRumble(p1){
+  const humans=Array.isArray(p1)?p1:[p1];
+  const others=CHARS.map((c,i)=>i).filter(i=>!humans.includes(i)).sort(()=>Math.random()-.5).slice(0,8-humans.length);
+  return needAnim([humans,others],()=>startRumbleNow(p1,others));
+}
+function startRumbleNow(p1,pre){
   const humans=Array.isArray(p1)?p1:[p1];p1=humans[0];
   APP.mode='rumble';G.tag=null;document.body.classList.remove('tag');document.body.classList.add('rumble');
-  const others=CHARS.map((c,i)=>i).filter(i=>!humans.includes(i)).sort(()=>Math.random()-.5).slice(0,8-humans.length);
+  const others=pre||CHARS.map((c,i)=>i).filter(i=>!humans.includes(i)).sort(()=>Math.random()-.5).slice(0,8-humans.length);
   const order=[...humans,...others];
   G.override={};G.bossLevel=0;G.training=false;G.trainInfo=null;G.tut=null;G.trial=null;
   document.body.classList.remove('training','two');

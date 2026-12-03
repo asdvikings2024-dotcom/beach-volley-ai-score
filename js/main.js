@@ -38,15 +38,28 @@ async function loadAll(){
 // e prima di un incontro si aspettano solo quelli dei lottatori in campo.
 const ANIM_P={},ANIM_DONE={};
 function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+// Telefoni e tablet: atlanti a metà risoluzione (1/4 della memoria) e solo quelli dei lottatori in campo.
+// Con gli atlanti interi (1,4 GB di memoria) Safari e i browser di Instagram/WhatsApp chiudevano la pagina.
+const ANIM_LITE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4)}catch(e){return true}})();
+const ANIM_VER={},ANIM_HALF={};
 function loadAnim(id){
   if(!ANIM[id])return Promise.resolve();
-  return ANIM_P[id]||(ANIM_P[id]=loadImg(`assets/chars/${id}/anim.webp?v=${animVer(id)}`).then(atlas=>{if(!atlas)return;IMG.anim[id]={};
+  if(!ANIM_VER[id])ANIM_VER[id]=animVer(id);
+  const file=ANIM_LITE?'anim_m':'anim';
+  return ANIM_P[id]||(ANIM_P[id]=loadImg(`assets/chars/${id}/${file}.webp?v=${ANIM_VER[id]}`).then(atlas=>{if(!atlas)return;
+    // atlante dimezzato: i riquadri si dimezzano e la scala raddoppia (le misure a schermo restano uguali)
+    if(ANIM_LITE&&!ANIM_HALF[id]){ANIM_HALF[id]=true;for(const set in ANIM[id])for(const fr of ANIM[id][set])if(fr&&fr.r){fr.r=fr.r.map(v=>v/2);fr.k*=2}}
+    IMG.anim[id]={};
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)}).finally(()=>{ANIM_DONE[id]=true}));
 }
-async function loadAnimBg(){for(const c of CHARS){try{await loadAnim(c.id)}catch(e){}}}
+async function loadAnimBg(){if(ANIM_LITE)return;for(const c of CHARS){try{await loadAnim(c.id)}catch(e){}}}
+// sui telefoni si libera la memoria dei lottatori che non servono più
+function animEvict(keep){if(!ANIM_LITE)return;for(const id in IMG.anim)if(!keep.includes(id)){delete IMG.anim[id];delete ANIM_P[id];delete ANIM_DONE[id]}}
 let NEED_BUSY=false;
 function needAnim(idx,fn){
-  const ids=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).map(i=>CHARS[i].id))].filter(id=>ANIM[id]&&!ANIM_DONE[id]);
+  const all=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).map(i=>CHARS[i].id))];
+  if(!NEED_BUSY)animEvict(all);
+  const ids=all.filter(id=>ANIM[id]&&!ANIM_DONE[id]);
   if(!ids.length)return fn();
   if(NEED_BUSY)return;NEED_BUSY=true;
   let o=document.getElementById('lazy-ld');
