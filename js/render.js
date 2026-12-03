@@ -601,14 +601,23 @@ function renderInner(){
   drawAdrenaline();
   if(G.phase!=='menu'){if(G.rumble)drawRumbleHUD();else drawBars();if(!G.replay)drawBanner()}
   if(G.training)drawTrainingInfo();
+  if(G.ann&&G.frame-G.ann.at<70&&G.phase!=='menu'){const A=G.ann,e=G.frame-A.at,k=Math.min(1,e/6),x=A.side===0?40+(1-k)*-300:W-40+(1-k)*300;
+    ctx.save();ctx.globalAlpha=e<55?1:1-(e-55)/15;ctx.translate(x,335);ctx.rotate(A.side===0?-.05:.05);
+    txt(A.t,0,0,40,A.col,A.side===0?'left':'right',7,'#000',typeof FDRIP!=='undefined'?FDRIP:undefined);ctx.restore()}
   netOverlay();
 }
 const ARROW={1:'↙',2:'↓',3:'↘',4:'←',5:'•',6:'→',7:'↖',8:'↑',9:'↗'};
 function drawTrainingInfo(){
   if(drawTrainingPanel())return;
   const T=G.trainInfo||{};
-  txt('ALLENAMENTO · '+(G.dummyMode==='block'?'MANICHINO PARA':G.dummyMode==='jump'?'MANICHINO SALTA':'MANICHINO FERMO'),W/2,128,20,'#9fe8ff','center',4);
-  txt('TAB o tasto MANICHINO = cambia comportamento',W/2,152,15,'#cfd6e6','center',3);
+  txt('ALLENAMENTO · '+(typeof DUMMY_NAME!=='undefined'&&DUMMY_NAME[G.dummyMode]||'MANICHINO'),W/2,128,20,'#9fe8ff','center',4);
+  txt('TAB/MANICHINO = comportamento · R/REC = registra · B/RIQUADRI = riquadri dei colpi',W/2,152,15,'#cfd6e6','center',3);
+  if(G.trec&&G.trec.on&&G.frame%40<28)txt('● REC '+(G.trec.seq.length/60).toFixed(1)+'s',W-30,200,22,'#ff4d6d','right',4);
+  if(G.showBoxes)for(const f of G.fighters){ctx.save();ctx.lineWidth=2;
+    for(const b of hurtboxes(f)){ctx.fillStyle='rgba(60,140,255,.18)';ctx.strokeStyle='#5aa0ff';ctx.fillRect(sx(b.x),b.y,b.w,b.h);ctx.strokeRect(sx(b.x),b.y,b.w,b.h)}
+    const ab=activeBox(f);if(ab){ctx.fillStyle='rgba(255,50,70,.35)';ctx.strokeStyle='#ff3346';ctx.fillRect(sx(ab.x),ab.y,ab.w,ab.h);ctx.strokeRect(sx(ab.x),ab.y,ab.w,ab.h)}
+    if(f.state==='attack'&&f.move){const m=f.move,ph=f.t<m.su?'AVVIO':f.t<m.su+m.ac?'ATTIVO':'RECUPERO';txt(`${m.name||m.key} · ${m.su}/${m.ac}/${m.rc} · ${ph}`,sx(f.x),f.y+28,14,ph==='ATTIVO'?'#ff6b81':'#fff','center',3)}
+    ctx.restore()}
   // cronologia comandi (→ = avanti)
   const hist=(T.inputs||[]).slice(-11);
   ctx.save();ctx.fillStyle='rgba(5,8,16,.55)';ctx.fillRect(14,176,150,hist.length*26+12);ctx.restore();

@@ -33,6 +33,7 @@ function driveImpactMove(f){
   return {key:'driveImpact',kind:'drive',drive:true,name:'DRIVE IMPACT',su:20,ac:4,rc:24,dmg:90,hs:0,bs:26,box:{x:10,y:-330,w:190,h:220},level:'mid',
     pose:POSE.strong,wind:POSE.block,lunge:46,armor:2,heavy:true,knockdown:true,stop:22,push:22,sfx:'heavy',rank:3}}
 function driveStep(f){
+  if(['wakeup','blockstun','knockdown'].includes(f.state))f.busyT=G.frame;
   if(f.rushT>0)f.rushT--;if(f.parryFx>0)f.parryFx--;
   if(f.burnout){f.drive+=1.25;if(f.drive>=DRIVE_MAX){f.drive=DRIVE_MAX;f.burnout=false;addText('DRIVE PRONTA!',f.x,f.y-f.c.h-50,'#5dff9e')}}
   else if(!['hitstun','blockstun','launched','knockdown','attack'].includes(f.state)&&f.drive<DRIVE_MAX)f.drive=Math.min(DRIVE_MAX,f.drive+(f.state==='walk'&&f.vx*f.face>0?.6:.4));
@@ -180,7 +181,7 @@ function canCancel(f,next){
 // ------------------------------------------------------------
 function startMove(f,mv){
   if(f.state==='attack'&&f.move&&mv.key===f.move.key)f.chainLights++; else if(!(f.state==='attack'))f.chainLights=0;
-  f.atkId=(f.atkId||0)+1;
+  f.atkId=(f.atkId||0)+1;f.revId=(mv.special||mv.super)&&G.frame-(f.busyT??-99)<=4?f.atkId:-1;
   f.state='attack';f.move=mv;f.key=mv.key;f.t=0;f.hasHit=false;f.contact=false;f.hitsDone=0;f.lastHitT=-99;
   f.armor=mv.armor||0;
   if(mv.air)f.usedAir[mv.key]=true;
@@ -561,7 +562,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   emit('sfx',{name:m.sfx==='glove'?'glove':m.heavy?'heavy':'body',rate:.9+Math.random()*.2,vol:m.heavy?1:.8});
   if(counter){addText('COUNTER!',d.x,d.y-d.c.h-40,'#ff4d6d');emit('sfx',{name:'heavy',rate:1.3,vol:.6})}
   if(punish){addText('PUNISH!',d.x,d.y-d.c.h-40,'#ff9b3d');emit('sfx',{name:'crowd',rate:1.35,vol:.35});G.shake=Math.max(G.shake,6)}
-  emit('hit',{who:a.side,n,key:m.key||'proj',assist:!!(fromProj&&fromProj.assist),special:!!(m.special&&!m.super),super:!!m.super,air:!!m.air||(m.key||'').startsWith('j'),x:pt.x,y:pt.y,heavy:!!m.heavy,counter:!!counter,punish:!!punish,face:a.face,col:a.c.color,z:G.curZ||0});
+  emit('hit',{who:a.side,n,reversal:!fromProj&&a.revId===a.atkId&&n===1,key:m.key||'proj',assist:!!(fromProj&&fromProj.assist),special:!!(m.special&&!m.super),super:!!m.super,air:!!m.air||(m.key||'').startsWith('j'),x:pt.x,y:pt.y,heavy:!!m.heavy,counter:!!counter,punish:!!punish,face:a.face,col:a.c.color,z:G.curZ||0});
   if(n>=2)emit('combo',{who:a.side,n,dmg:d.comboDmg});
   if(d.hp<=0&&!G.training)return koHit(a,d,pt,m);
   if(G.training&&d.hp<=0)d.hp=1;

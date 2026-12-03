@@ -117,6 +117,7 @@ function pickVoice(){
 const VOICE_FILES={'round one':'round1','round two':'round2','round three':'round3','final round':'final','fight!':'fight','k.o.!':'ko','k.o.... perfect!':'perfect',
   'you win!':'youwin','you lose':'youlose','time!':'time','royal rumble!':'rumble','player one wins':'p1wins','player two wins':'p2wins','last chance!':'lastchance','winner!':'winner'};
 function loadVoices(){for(const k of new Set(Object.values(VOICE_FILES)))fetch(`assets/voice/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AUDIO.ctx.decodeAudioData(b)).then(d=>AUDIO.buf['vo_'+k]=d).catch(()=>{})}
+function annCall(t,col,side){G.ann={t,col,side,at:G.frame};say(t.replace(/!$/,'!').toLowerCase())}
 function say(text){
   const vf=VOICE_FILES[text.toLowerCase()];
   if(APP.voice&&vf&&AUDIO.buf['vo_'+vf]){sfx('vo_'+vf,1,1);return}
@@ -398,7 +399,9 @@ function menuKey(code){
     if(code==='Enter')openSelect('arcade');
   } else if(!APP.screen&&(code==='Escape'||code==='KeyP')&&['fight','intro'].includes(G.phase)){pause(true)}
   else if(APP.screen==='pause'&&(code==='Escape'||code==='KeyP'))pause(false);
-  if(G.training&&code==='Tab'&&!APP.screen){G.dummyMode={stand:'block',block:'jump',jump:'stand'}[G.dummyMode]}
+  if(G.training&&code==='Tab'&&!APP.screen){G.dummyMode=DUMMY_NEXT[G.dummyMode]||'stand'}
+  if(G.training&&!APP.screen&&code==='KeyR')trainRecToggle();
+  if(G.training&&!APP.screen&&code==='KeyB')G.showBoxes=!G.showBoxes;
   if(code==='KeyM')toggleMusic();
   if(code==='KeyH')document.body.classList.toggle('nohelp');
 }
@@ -479,7 +482,7 @@ function startRound(){
   if(survivalOn()&&APP.survHP!=null){const f=G.fighters[0];f.hp=f.red=Math.round(APP.survHP);f.meter=APP.survMeter||0}
   G.koWinner=undefined;G.koFx=null;  G.proj=[];G.sparks=[];G.texts=[];G.cam.x=(STAGE_W-W)/2;G.timer=99;G.timerTick=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.events=[];
   if(G.training){G.phase='fight';return}
-  G.phase='intro';G.phaseT=0;sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
+  G.firstHit=false;G.phase='intro';G.phaseT=0;sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
   say(G.round===3?'Final round':'Round '+['one','two','three'][G.round-1]);
   if(G.round===3){sfx('crowd',.9,.7);playMusic(fightTrack())}
 }
@@ -499,6 +502,16 @@ function handleEvents(){
     if(e.type==='combo'){comboCallout(e);const cf=G.fighters.find(g=>g.side===e.who);if(cf)cf.comboShow={n:e.n,dmg:e.dmg,at:G.frame};if(e.who===0&&G.ms)G.ms.maxCombo=Math.max(G.ms.maxCombo,e.n)}
     if(e.type==='hit'&&G.training)trialOnHit(e);
     if(e.type==='hit')hitBuzz(e);
+    // annunciatore da sala giochi
+    if(e.type==='hit'&&G.phase==='fight'&&!G.training&&!APP.demo){
+      if(!G.firstHit){G.firstHit=true;annCall('FIRST ATTACK!','#ffcf2e',e.who)}
+      else if(e.reversal)annCall('REVERSAL!','#ff9b3d',e.who);
+      else if(e.punish&&e.n===1)annCall('PUNISH COUNTER!','#ff4d6d',e.who);
+      else if(e.counter&&e.n===1)annCall('COUNTER!','#ff4d6d',e.who);
+      else if(e.n===10||e.n===15)annCall(e.n+' HIT COMBO!','#7dff9b',e.who)}
+    if(e.type==='parry'&&!G.training&&(G.parryCall=(G.parryCall||0)+1)%3===1)annCall('PARRY!','#4dd2ff',e.who);
+    if(e.type==='drive'&&e.kind==='crush')annCall('GUARD CRUSH!','#5dff9e',e.who);
+    if(e.type==='burnout')annCall('BURNOUT!','#9aa3b5',1-e.who);
     if(e.type==='hit'){
       if(e.key==='proj')sfx('explode',e.super?.9:1.3,e.super?.9:.5);
       if(e.super&&e.last)sfx('explode',.85,1);
@@ -593,8 +606,12 @@ function dummyThink(f,o){
     if(near&&['idle','walk'].includes(f.state)&&f.atkT>55){f.atkT=0;if(G.dummyMode==='attack')f.cmd.press.HP=6;else{f.cmd.dir=2;f.cmd.press.LK=6}}
     if(G.dummyMode==='attackLow'&&f.state==='attack')f.cmd.dir=2;
   }
+  else if(G.dummyMode==='parry'){f.cmd.dir=5;const m=o.state==='attack'&&o.move;if(m&&o.t===m.su-3){f.cmd.dir=m.level==='low'?2:6}f.tapF=f.tapF;}
+  else if(G.dummyMode==='replay'&&G.trec&&G.trec.seq.length){const s=G.trec.seq[G.trec.i%G.trec.seq.length];G.trec.i++;f.cmd.dir=s.dir;for(const b of s.pr)f.cmd.press[b]=6}
   else f.cmd.dir=5;
 }
+const DUMMY_NEXT={stand:'block',block:'parry',parry:'jump',jump:'attack',attack:'attackLow',attackLow:'stand',replay:'stand'};
+const DUMMY_NAME={stand:'MANICHINO FERMO',block:'MANICHINO PARA',parry:'MANICHINO PARATA PERFETTA',jump:'MANICHINO SALTA',attack:'MANICHINO ATTACCA',attackLow:'MANICHINO ATTACCA BASSO',replay:'MANICHINO RIPETE LA REGISTRAZIONE'};
 
 // ------------------------------------------------------------
 //  Ciclo principale (60 aggiornamenti al secondo)
@@ -654,11 +671,15 @@ function fixedInner(){
   handleEvents();
   phaseStep();
 }
+// Allenamento: registra quello che fai tu (max 10 s) e il manichino lo ripete
+function trainRecToggle(){G.trec=G.trec||{seq:[]};if(G.trec.on)trainRecStop();else{G.trec={on:true,seq:[]};setBanner('REGISTRAZIONE','fai la sequenza: il manichino la ripeterà · premi di nuovo REC per fermare',90,'#ff4d6d')}}
+function trainRecStop(){if(!G.trec)return;G.trec.on=false;if(G.trec.seq.length>10){G.dummyMode='replay';G.trec.i=0;setBanner('RIPRODUZIONE','il manichino ripete la tua sequenza a ciclo',80,'#7dff9b')}}
 // Allenamento: cronologia comandi, danni combo, vantaggio in frame
 function trainingTrack(){
   const T=G.trainInfo||(G.trainInfo={inputs:[]}),[a,d]=G.fighters;
   const btn=['LP','HP','LK','HK','SP','SU'].filter(b=>a.cmd.held[b]&&!T.prevHeld?.[b]).map(b=>({LP:'PL',HP:'PF',LK:'CL',HK:'CF',SP:'SP',SU:'SU'})[b]).join('+');
   T.prevHeld={...a.cmd.held};
+  if(G.trec&&G.trec.on){const pr=['LP','HP','LK','HK','SP','SU'].filter(b=>a.cmd.press[b]>=5);G.trec.seq.push({dir:a.cmd.dir,pr});if(G.trec.seq.length>=600)trainRecStop()}
   const last=T.inputs[T.inputs.length-1];
   if(!last||last.dir!==a.cmd.dir||btn){T.inputs.push({dir:a.cmd.dir,btn,n:1});if(T.inputs.length>40)T.inputs.shift()}else last.n++;
   if(d.combo>0)T.combo={n:d.combo,dmg:d.comboDmg};
@@ -793,7 +814,9 @@ async function boot(){
   const gp=()=>{const r=$('#game').getBoundingClientRect(),b=$('#g-pause'),k=Math.min(r.width/W,r.height/H),oy=r.top+(r.height-H*k)/2;b.style.top=(oy+100*k)+'px';b.style.left=(r.left+r.width/2)+'px'};gp();addEventListener('resize',gp);setInterval(gp,1000);
   $('#g-pause').addEventListener('click',e=>{e.stopPropagation();initAudio();if(['fight','intro'].includes(G.phase)&&!G.replay)pause(true);else if(G.phase==='ko'||G.replay){replaySkip()}});
   $('#t-dummy').addEventListener('click',()=>{if(G.trial){G.trial.i=(G.trial.i+1)%TRIALS.length;G.trial.hits=[];G.trial.prog=0;return}
-    if(G.tut)return;G.dummyMode={stand:'block',block:'jump',jump:'stand'}[G.dummyMode]||'stand'});
+    if(G.tut)return;G.dummyMode=DUMMY_NEXT[G.dummyMode]||'stand'});
+  $('#t-rec').addEventListener('click',()=>{if(G.training&&!G.tut&&!G.trial)trainRecToggle()});
+  $('#t-box').addEventListener('click',()=>{if(G.training)G.showBoxes=!G.showBoxes});
   $('#help-moves').innerHTML=CHARS.map((c,i)=>moveListHTML(i)).join('');
   setupTouch();setupSelectPhone();
   menuFxStart();
