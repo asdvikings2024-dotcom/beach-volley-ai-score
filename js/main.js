@@ -24,6 +24,7 @@ async function loadAll(){
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)});
   for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
+  IMG.vbfx={crack:[],sand:[]};for(let i=0;i<6;i++){loadImg(`assets/fx/vb/crack_${i}.webp`).then(v=>IMG.vbfx.crack[i]=v);loadImg(`assets/fx/vb/sand_${i}.webp`).then(v=>IMG.vbfx.sand[i]=v)}
   IMG.sig={};for(const c of CHARS){const o=IMG.sig[c.id]={};loadImg(`assets/fx/sig/${c.id}_t.webp`).then(v=>o.t=v);loadImg(`assets/fx/sig/${c.id}_i.webp`).then(v=>o.i=v)}
   add(loadImg('assets/fx/crowd.webp'),v=>IMG.fx.crowd=v);
   add(loadImg('assets/fx/boom.webp'),v=>IMG.fx.boom=v);

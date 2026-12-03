@@ -19,6 +19,42 @@ const VB_SIG={fonzie:['ONDA DEL LEVIATANO','#3ad0ff','#e8fbff','water'],pask:['D
   titanico:['TERREMOTO','#ff8a1e','#4a2a10','quake'],cris:['LAMPO','#fff04a','#7ae6ff','bolt'],re:['COLPO REALE','#ffcf2e','#fff6c0','gold'],
   mirko:['SOLE A PICCO','#ff7a1a','#ffe35a','sun'],principe:["TAGLIO D'AURORA",'#7dffcf','#c47dff','aurora'],
   bagheer:['ARTIGLIO DELLA PANTERA','#a8ff3a','#1a1a1a','claw'],coach:['FISCHIO FINALE','#ff5a5a','#ffffff','whistle']};
+// colpi speciali (tavole vbX): nome e tipo di scia
+const VB_SPC={fonzie:['SILURO DEL LEVIATANO','torp'],mirko:['MARTELLO DI ZEUS','zeus'],cris:['FRUSTATA LAMPO','zig'],coach:['COLPO DEL MAESTRO','beam'],
+  principe:['DIAGONALE ELEGANTE','beam'],mamba:['MORSO DEL SERPENTE','zig'],bagheer:['ARTIGLIO DELLA PANTERA','claw'],ironhand:['MANO DI FERRO','beam'],
+  showbird:['COLPO DEL PAVONE','beam'],titanico:['SCHIACCIATA DEL TITANO','quake'],pask:['BATTUTA SINCOPATA','zig'],presidente:['MAZZATA PRESIDENZIALE','quake'],re:['PALLONETTO REALE','beam']};
+const VB_SPC_T=86;
+function vbSpcPos(t){const ph=Math.max(0,t-14)/21;const m=((ph%2)+2)%2;return m<1?m:2-m}
+function vbSpcZone(x){const d=Math.abs(x-.5);return d<.075?'perf':d<.23?'ok':'miss'}
+function vbSpecialStart(p){
+  const id=p.c.id,S=VB_SPC[id]||['COLPO SPECIALE','beam'],hum=p===VB.active?0:p===VB.active1?1:-1;
+  const lv={easy:0,normal:1,hard:2}[typeof APP!=='undefined'?APP.diff:'normal']??1;
+  let grade=null,cpuT=0;
+  if(VB.net)grade='ok';
+  else if(hum<0||p.control!=='human'){const r=Math.random();grade=r<.22+lv*.1?'perf':r<.8?'ok':'miss';for(let t=34;t<80;t++)if(vbSpcZone(vbSpcPos(t))===grade){cpuT=t;break}if(!cpuT)cpuT=40}
+  VB.spc={p,id,name:S[0],kind:S[1],t:0,hum,grade:VB.net?null:null,cpuGrade:grade,cpuT,stopX:null,gT:0,prev:true};
+  if(VB.net){VB.spc.grade='ok';VB.spc.stopX=.5;VB.spc.gT=40}
+  VB.freeze=VB_SPC_T;VB.summon={p,t:0};p.spc=1;p.glow=90;G.shake=Math.max(G.shake,16);
+  if(typeof crowdHype==='function')crowdHype(160);sfx('super',.7,1);sfx('explode',.4,.8);
+  if(typeof summonFx==='function'){try{summonFx({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,side:p.team,z:0},3)}catch(e){}}
+}
+function vbSpecialStep(){
+  const c=VB.spc;if(!c||c.done)return;c.t++;
+  if(!c.grade){
+    if(c.hum>=0){const r=vbRaw(c.hum),btn=!!(r.LP||r.HP||r.LK||r.SP||r.SU||r.JU);
+      if(btn&&!c.prev&&c.t>12){c.stopX=vbSpcPos(c.t);c.grade=vbSpcZone(c.stopX);c.gT=c.t}c.prev=btn;
+      if(!c.grade&&c.t>=VB_SPC_T-6){c.stopX=vbSpcPos(c.t);c.grade='miss';c.gT=c.t}}
+    else if(c.t>=c.cpuT){c.stopX=vbSpcPos(c.t);c.grade=c.cpuGrade;c.gT=c.t}
+    if(c.grade){sfx(c.grade==='perf'?'super':'punch_h2',c.grade==='perf'?1.3:1,1);if(c.grade==='perf'){G.flash=10;sfx('crowd',1.1,.7)}
+      VB.freeze=Math.min(VB.freeze,22)}
+  }
+  if(VB.freeze<=1&&!c.done){c.done=1;const g=c.grade||'miss';VB.spcGrade=g;
+    if(g==='miss'){VB.spiked=1;VB.spkQ='good'}else{VB.spiked=2;VB.spkQ='perf'}
+    VB.spcFx={id:c.id,kind:c.kind,t:0,pts:[],c1:(VB_SIG[c.id]||[0,'#fff'])[1],c2:(VB_SIG[c.id]||[0,0,'#fff'])[2],team:c.p.team};
+    G.shake=Math.max(G.shake,g==='perf'?30:18);sfx('explode',.6,1);sfx('heavy',.7,1);VB.rings.push({x:VB.ball.x,y:VB.ball.y,t:0,col:VB.spcFx.c1,big:1});
+    vbPop(c.p.x,c.p.y-c.p.c.h*1.6,g==='perf'?'SPECIALE PERFETTO!':g==='ok'?c.name+'!':'SPECIALE FIACCO...',g==='miss'?'#aaa':VB.spcFx.c1,g==='perf'?40:30);
+  }
+}
 for(const c of CHARS){const S=c.stats,b=VB_ST[c.id];if(S&&b){b[0]=Math.max(1,Math.round((S.p+1)/2));b[2]=Math.max(1,Math.round((S.v+S.r+2)/4))}}
 const vbSt=(p,i)=>((VB_ST[p.c.id]||[3,3,3,3])[i]); // da coordinate dello schermo al mondo (effetti del picchiaduro)
 // ---- creazione ------------------------------------------------
@@ -131,7 +167,7 @@ function vbSetupServe(){
   if(VB.net)NET.rs=((NET.seed^Math.imul((VB.ptN||0)+1,2654435761))>>>0)||1;
   if(VB.net){VB.prevIn=[{},{}];VB.hitT=0;VB.slow=VB.hs=VB.freeze=VB.bt=0;VB.dirt=0;VB.pcut=null;VB.cut=null;VB.summon=null;
     for(const p of VB.P)Object.assign(p,{cool:0,hitBuf:0,act:null,spikeQ:false,blockQ:false,aimIn:null,lastQ:undefined,upT:0,upBag:0,rollId:-1,willHit:true,flipQ:false,serveKind:null,srvHit:0,jumpServe:false,secRoll:-1,secGo:false,badBtn:false,bagUp:0,cpuShank:false,tvx:0,step:0})}
-  const tm=VB.serveTeam,P=VB.P;VB.rec=[];VB.hadSave=0;VB.shot=null;VB.fin=null;VB.rpPending=false;VB.flashes=[];VB.combo=null;VB.comboHit=0;VB.summon2=null;VB.hotCalled=0;VB.ghost=[];VB.fire=[];VB.cone=null;VB.sig=null;VB.claw=null;VB.bolt=null;VB.rid=(VB.rid||0)+1;VB.slowUsed=0;VB.blocker=null;VB.phase='serve';VB.pt=0;VB.touches=0;VB.lastTeam=-1;VB.superBall=false;VB.trail=[];VB.rally=0;VB.spiked=0;VB.lastHit=null;
+  const tm=VB.serveTeam,P=VB.P;VB.crater=null;VB.crack=null;VB.spc=null;VB.spcFx=null;VB.spcGrade=null;for(const q of VB.P)q.spc=0;VB.rec=[];VB.hadSave=0;VB.shot=null;VB.fin=null;VB.rpPending=false;VB.flashes=[];VB.combo=null;VB.comboHit=0;VB.summon2=null;VB.hotCalled=0;VB.ghost=[];VB.fire=[];VB.cone=null;VB.sig=null;VB.claw=null;VB.bolt=null;VB.rid=(VB.rid||0)+1;VB.slowUsed=0;VB.blocker=null;VB.phase='serve';VB.pt=0;VB.touches=0;VB.lastTeam=-1;VB.superBall=false;VB.trail=[];VB.rally=0;VB.spiked=0;VB.lastHit=null;
   for(const p of P){p.fat=Math.max(0,(p.fat||0)-.12);if(p.fat<.6)p.tiredSaid=0;p.state='ready';p.vx=p.tvx=0;p.vy=0;p.y=FLOOR;p.t=0;p.face=p.team===0?1:-1;p.wait=0;p.blockRoll=-1;
     p.x=vbHome(p)}
   const srv=P.find(p=>p.team===tm&&p.slot===VB.serveSlot[tm])||P.find(p=>p.team===tm);
@@ -246,7 +282,7 @@ function vbHit(p,kind,sup,auto){
     const setter=combo?VB.combo.setter:null;
     if(combo){VB.comboHit=1;VB.combo=null;G.flash=14;VB.neg=8;for(let x=VB_L;x<VB_R;x+=60)vbSand(x,FLOOR,14,2.2,0);VB.rings.push({x:b.x,y:b.y,t:0,col:'#ffd23a',big:1})}
     if(sup){VB.superBall=true;sfx('explode',.5,1);sfx('super',.7,.9);sfx('crowd',1,.6);
-      vbSuperFx(p,setter?'APOCALISSE':'SUPER SCHIACCIATA',setter);vbImpact('super',b,p)}
+      if(setter)vbSuperFx(p,'APOCALISSE',setter);else vbSpecialStart(p);vbImpact('super',b,p)}
     else{VB.superBall=false;vbImpact('spike',b,p);if(VB.spiked){VB.sig={id:p.c.id,st:sig[3],c1:sig[1],c2:sig[2],t:0,x0:b.x,y0:b.y};vbPop(p.x,p.y-p.c.h*1.5,sig[0]+'!',sig[1],30);vbSigBurst(b,p)}if(typeof crowdHype==='function')crowdHype(30)}
   } else if(kind==='tip'){
     p.state='spike';p.t=0;{const hp=vbHandTop(p,'vbF',1);b.x=hp.x;b.y=hp.y}
@@ -307,9 +343,9 @@ function vbSuperFx(p,title,duo){
   if(typeof summonFx==='function'){try{summonFx({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,side:p.team,z:0},3)}catch(e){}}
 }
 function vbArm(team){
-  const two=VB.tm[team]>=200&&!VB.solo;VB.armed[team]=two?2:1;vbCall(two?'SUPER COMBINATA PRONTA!':'SUPER!',team===0?'#ffd23a':'#ff4d5e',two);sfx('super',1,.8);sfx('crowd',1,.5);G.flash=6;
+  const two=VB.tm[team]>=200&&!VB.solo;VB.armed[team]=two?2:1;vbCall(two?'SUPER COMBINATA PRONTA!':'SPECIALE!',team===0?'#ffd23a':'#ff4d5e',two);sfx('super',1,.8);sfx('crowd',1,.5);G.flash=6;
   for(const p of VB.P)if(p.team===team){p.glow=60;addSpark(vbW(p.x),p.y-p.c.h*.6,'super')}
-  vbPop(team===0?320:W-320,H*.36,team===0?'SUPER PRONTA!':'ATTENTO: SUPER!',team===0?'#ffd23a':'#ff4d5e',40);
+  vbPop(team===0?320:W-320,H*.36,team===0?'SPECIALE ARMATO!':'ATTENTO: SPECIALE!',team===0?'#ffd23a':'#ff4d5e',40);
 }
 // ---- muro a rete ---------------------------------------------
 function vbBlockCheck(){
@@ -542,7 +578,7 @@ function vbCpu(p){
   if(ground&&role==='spiker'&&b&&!b.held&&b.vy>-2&&mine(b.x)){
     const fr=16,f=vbBallAt(fr);if(Math.abs(f.x-p.x)<p.c.h*.5&&f.y<FLOOR-p.c.h*1.2&&f.y>FLOOR-p.c.h*2.2){p.vy=vbJumpV(p);p.fat=Math.min(1,(p.fat||0)+.045);p.y=FLOOR-1;p.state='air';p.t=0;vbMark(p.x,'jump');vbSand(p.x,FLOOR,20,1.1,0)}}
   // una sola "decisione" per ogni palla in arrivo: le schiacciate sono difficili da prendere
-  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spiked===2?Math.random()<.12+lv*.04:VB.spiked===1?Math.random()<Math.min(.85,[.26,.34,.42][lv]*(1+bo*.15)*(.8+vbSt(p,2)*.04)*({perf:.45,good:.85,weak:1.9}[VB.spkQ]||1)):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
+  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spcGrade==='perf'?false:VB.spiked===2?Math.random()<.12+lv*.04:VB.spiked===1?Math.random()<Math.min(.85,[.26,.34,.42][lv]*(1+bo*.15)*(.8+vbSt(p,2)*.04)*({perf:.45,good:.85,weak:1.9}[VB.spkQ]||1)):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
   // schiacciata che non riesce a prendere: si tuffa lo stesso, ma non ci arriva
   if(!p.willHit&&VB.spiked&&ground&&b&&!b.held&&mine(b.x)&&b.vy>0&&b.y>FLOOR-p.c.h*1.1&&Math.abs(b.x-p.x)<p.c.h*1.6&&Math.abs(b.x-p.x)>p.c.h*.2&&p.state!=='dive'){vbDive(p,Math.sign(b.x-p.x));return}
   const incoming=VB.lastTeam!==p.team;
@@ -587,6 +623,8 @@ function vbFxStep(){
   if(VB.on&&Math.random()<(typeof fxLite==='function'&&fxLite()?.08:.3)*(1+Math.abs(VB.wind||0)*60)){const wd=(VB.wind||0)<0?-1:1;(VB.sand||(VB.sand=[])).push({x:wd>0?-10:W+10,y:FLOOR-10-Math.random()*120,vx:wd*(3+Math.random()*3+Math.abs(VB.wind||0)*200),vy:-.4,t:0,life:300,sz:1.2,c:'rgba(240,220,170,.7)',rest:0,wind:1})}for(const r of VB.rings)r.t++;VB.rings=VB.rings.filter(r=>r.t<24);
   if(VB.summon&&++VB.summon.t>150)VB.summon=null;
   if(VB.cut&&++VB.cut.t>(VB.cut.duo?64:50))VB.cut=null;
+  vbSpecialStep();
+  if(VB.spcFx&&VB.ball){const f=VB.spcFx;f.t++;if(!VB.ball.held&&VB.phase==='play'){f.pts.push({x:VB.ball.x,y:VB.ball.y});if(f.pts.length>26)f.pts.shift()}else if(f.pts.length)f.pts.shift();if(f.t>240&&!f.pts.length)VB.spcFx=null}
   if(VB.pcut&&++VB.pcut.t>90)VB.pcut=null;
   for(const p of VB.P)if(p.glow>0)p.glow--;
   try{vfxStep();crowdStep();afxStep();ambientStep();weatherStep()}catch(e){}
@@ -709,6 +747,7 @@ function vbBallPhys(b,dead){
   if(b.x<-40||b.x>W+40){vbPoint(VB.lastTeam===0?1:0,'FUORI!');return}
   if(b.y>=FLOOR-VB_BR){
     b.y=FLOOR-VB_BR;const sup=VB.superBall;b.sq=8;b.sqA=Math.PI/2;
+    if(!dead&&VB.spcFx&&VB.spcFx.team===VB.lastTeam){VB.crater={x:b.x,t:0};if(VB.spcGrade==='perf')VB.crack={x:b.x,t:0};G.shake=Math.max(G.shake,26);sfx('explode',.45,1)}
     if(!dead&&VB.lastHit&&(sup||VB.spiked&&VB.spkQ==='perf'))VB.sigImp={id:VB.lastHit.c.id,x:b.x,y:FLOOR-60,t:0,size:sup?420:300};
     addDust(vbW(b.x),FLOOR,sup?2:1.1);vfxRing(vbW(b.x),sup?'#ff7a2a':'#e9d6a3',sup,0);if(sup)vfxBoom(vbW(b.x),FLOOR,'dust',300,0);else vfxBoom(vbW(b.x),FLOOR,'dust',150,0);
     if(VB.sig&&VB.spiked&&!sup&&(VB.sig.st==='quake'||VB.sig.st==='heavy')){G.shake=Math.max(G.shake,22);vbSand(b.x,FLOOR,120,2.4,0);VB.rings.push({x:b.x,y:FLOOR,t:0,col:VB.sig.c1,big:1})}
@@ -913,14 +952,14 @@ function vbLook(p){
     case 'walk':{const ph=p.x*.09,st=Math.floor(Math.abs(p.x)/34)%2,run=Math.abs(p.vx)>p.speed*.6;
       if((ours&&toNet)||(run&&toNet))use('vbE',st);else use('vbD',st?1:0);   // indietreggiando: passetti all'indietro, mai la corsa in avanti   // corsa o rincorsa / passetti in posizione
       L.lift=Math.abs(Math.sin(ph))*(run?8:5);L.rot=p.vx*p.face*.01;L.sy=1-Math.abs(Math.sin(ph))*.02;L.dx=0;break}
-    case 'land':{const k=Math.min(1,t/7);use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
+    case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){use('vbA',2);L.sy=1.04}
       else{const caric=p.vy>=-3&&b&&!b.held&&ours!==false&&Math.abs(p.x-VB_NET)<380;t<4?use('vbE',2):p.vy<-3?use('vbE',3):(caric&&use('vbS',0))||use('vbF',0);if(t<6){L.sy=1.08;L.sxk=.93}else if(p.vy>=-3&&!(A&&A.vbS)){L.rot=-.14*p.face*dir;L.sxk=1.04}}          // stacco: si allunga
       break;
     case 'bump':use('vbA',1);L.sy=t<5?.93+t*.014:1;L.rot=t<6?-.05:0;break;
     case 'set':use('vbA',2);L.lift=t<8?t*.9:Math.max(0,7-(t-8)*.6);L.sy=t<6?1.05:1;break;
-    case 'spike':if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
+    case 'spike':if(p.spc&&A&&A.vbX){use('vbX',VB.spc&&VB.freeze>0?(VB.spc.grade?2:1):t<14?2:3);if(VB.spc&&VB.freeze>0)L.sy=1+Math.sin(F*.6)*.02;break}if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?(use('vbS',t<3?1:2)||use('vbF',1)):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
     case 'dive':use('vbA',3);L.lift=t<14?Math.sin(t/14*Math.PI)*22:0;L.dx=0;L.sy=1;break;
@@ -964,6 +1003,8 @@ function vbDrawBall(b){
 function vbDrawSig(b){
   const g=VB.sig,T=VB.trail;
   {const I=VB.sigImp;if(I&&typeof drawSigImpact==='function'){I.t++;const k=I.t/40;if(k>=1)VB.sigImp=null;else drawSigImpact(I.id,I.x,I.y-I.size*.15*k,I.size*(k<.15?.5+k/.15*.6:1.1+k*.2),k<.6?1:1-(k-.6)/.4)}}
+  if(VB.crater)vbDrawCrater(VB.crater);
+  if(VB.spcFx&&VB.spcFx.pts.length>1)vbDrawSpcBeam(VB.spcFx);
   {const who=VB.lastHit;if(who&&(VB.superBall||VB.spiked&&(VB.spkQ==='perf'||VB.missileT))&&VB.phase==='play'&&typeof drawSigTrail==='function'&&!b.held){const sp=Math.hypot(b.vx,b.vy);
     if(sp>6){const ang=Math.atan2(b.vy,Math.abs(b.vx)),dir=Math.sign(b.vx)||1;drawSigTrail(who.c.id,b.x+dir*VB_BR*.6,b.y,dir,VB.superBall?520:360,.95,dir>0?ang:-ang)}}}
   if(g&&VB.spiked&&T.length>2&&!VB.superBall){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -1011,6 +1052,7 @@ function drawVolleyInner(){
   // telecamera: spinta sui colpi forti, zoom sulla super
   let tk=1,tx=W/2,ty=H*.6;
   if(VB.rpDraw&&VB.ball){tk=1.42;tx=VB.ball.x;ty=Math.min(VB.ball.y+60,FLOOR-150)}
+  else if(VB.spc&&VB.freeze>0){const q=VB.spc.p;tk=1.38+Math.min(.12,VB.spc.t*.003);tx=q.x;ty=q.y-q.c.h*.75}
   else if(VB.cut&&VB.cut.p){tk=1.2;tx=VB.cut.p.x;ty=VB.cut.p.y-VB.cut.p.c.h*.7}
   else if(VB.cam&&VB.phase==='play'&&!(typeof fxLite==='function'&&fxLite()&&false)){tk=VB.cam.k;tx=VB.cam.x;ty=VB.cam.y}
   else if(VB.phase==='point'&&VB.fin&&VB.pt<108){const f=VB.fin,fp=f.type==='out'&&f.loser?f.loser:f.p;if(VB.pt<34||!fp){tk=f.type==='block'?1.25:1.32;tx=f.type==='block'?VB_NET:f.x;ty=FLOOR-(f.type==='block'?220:150)}else{tk=1.55;tx=fp.x;ty=fp.y-fp.c.h*.55}}
@@ -1122,7 +1164,7 @@ function drawVolleyInner(){
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
   if(VB.phase==='intro'){vbDrawIntro();return}
   if(VB.phase==='kwait'){vbDrawKwait();return}
-  drawVolleyHud();vbDrawPointCut();vbDrawCutin();vbDrawCall();if(typeof drawBanner==='function')drawBanner();
+  vbDrawCrack();drawVolleyHud();vbDrawPointCut();vbDrawCutin();vbDrawSpecial();vbDrawCall();if(typeof drawBanner==='function')drawBanner();
   if(VB.phase==='over'&&VB.pt>150)vbDrawWinners();
   if(VB.net&&NET.on){txt('ONLINE · PING '+Math.round(NET.ping)+' ms',W-12,H-44,14,NET.ping>120?'#ff4d6d':'#9fe8ff','right',3,'#000',FTAG);
     if(NET.remotePause&&!G.paused)txt('PAUSA DELL\'AMICO',W/2,H/2,44,'#ffcf2e','center',6,'#000',FDRIP);else if(NET.stallT>30&&NET.live)txt('IN ATTESA DELL\'AMICO…',W/2,H/2,36,'#fff','center',6,'#000',FDRIP)}
@@ -1269,17 +1311,24 @@ function drawVolleyHud(){
   for(const p of P){
     const left=p.team===0,i=p.slot,cx=left?78+i*140:W-78-i*140,cy=78,full=VB.tm[p.team]>=100,arm=VB.armed[p.team];
     vbCard(p,cx,cy,S,(left?-1:1)*(i?.05:-.03),!left,{hot:full||arm||(p===VB.active&&left)});
-    const bw=S,bx=cx-bw/2,by=cy+S/2+14;
-    ctx.fillStyle='#0a0a0c';roughPath(bx-3,by-3,bw+6,18,0,p.ci+9,2);ctx.fill();
-    const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,p.c.accent||p.c.color);g.addColorStop(1,full&&G.frame%16<8?'#fff':p.c.color);
-    const tv=VB.tm[p.team];ctx.fillStyle=arm?(G.frame%10<5?'#fff':'#ffd23a'):g;ctx.fillRect(bx,by,bw*Math.min(1,tv/100),12);
-    if(tv>100){ctx.fillStyle=G.frame%12<6?'#ff3a0a':'#ffd23a';ctx.fillRect(bx,by+3,bw*Math.min(1,(tv-100)/100),6)}
-    ctx.fillStyle='#000';ctx.fillRect(bx+bw/2-1,by,2,12);
-    if(arm===2)txt(i===0?'COMBINATA ARMATA':'',left?150:W-150,by+36,22,G.frame%8<4?'#ffd23a':'#ff3a0a','center',5,'#000',FTAG);
-    else if(arm)txt(i===0?'SUPER ARMATA':'',left?150:W-150,by+36,22,G.frame%10<5?'#ffd23a':'#ff3a0a','center',5,'#000',FTAG);
-    else if(VB.tm[p.team]>=200&&i===0&&!VB.solo)txt(left?'COMBINATA PRONTA · PREMI SUPER':'COMBINATA PRONTA',left?150:W-150,by+36,18,G.frame%10<5?'#ff3a0a':'#ffd23a','center',5,'#000',FTAG);
-    else if(full&&i===0)txt(left?'SUPER PRONTA · PREMI SUPER':'SUPER PRONTA',left?150:W-150,by+36,20,G.frame%16<8?'#ffd23a':'#fff','center',5,'#000',FTAG);
-    else if(p===(VB.net&&NET.side?VB.active1:VB.active))txt('TU',cx,by+34,22,'#7dff9b','center',5,'#000',FTAG);
+    const by=cy+S/2+14;
+    if(i===0){ // barra SPECIALE della squadra, larga sotto i due riquadri
+      const bw=258,bx=left?78-S/2:W-78-S/2-140,tv=VB.tm[p.team],k1=Math.min(1,tv/100),ready=tv>=100,col=p.c.color;
+      ctx.save();ctx.fillStyle='#0a0a0c';roughPath(bx-4,by-4,bw+8,26,0,p.ci+9,2);ctx.fill();
+      const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,p.c.accent||col);g.addColorStop(1,col);
+      ctx.fillStyle=arm?(G.frame%10<5?'#fff':'#ffd23a'):g;ctx.fillRect(left?bx:bx+bw*(1-k1),by,bw*k1,18);
+      if(tv>100){ctx.fillStyle=G.frame%12<6?'#ff3a0a':'#ffd23a';const k2=Math.min(1,(tv-100)/100);ctx.fillRect(left?bx:bx+bw*(1-k2),by+12,bw*k2,6)}
+      // riflesso che scorre
+      const sh=((G.frame*6)%(bw+80))-40;ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx+Math.max(0,Math.min(bw*k1,left?sh:bw-sh)),by,10,18);ctx.globalCompositeOperation='source-over';
+      for(let q=1;q<4;q++){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx+bw*q/4-1,by,2,18)}
+      txt('SPECIALE',left?bx+6:bx+bw-6,by+15,15,ready?(G.frame%16<8?'#000':'#fff'):'#fff',left?'left':'right',ready?0:4,'#000',FTAG);
+      if(ready&&!(typeof fxLite==='function'&&fxLite())&&G.frame%4===0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=G.frame%8?col:'#fff';ctx.beginPath();ctx.arc(bx+Math.random()*bw,by+Math.random()*18,2+Math.random()*3,0,7);ctx.fill()}
+      ctx.restore()}
+    if(arm===2)txt(i===0?'COMBINATA ARMATA':'',left?150:W-150,by+46,22,G.frame%8<4?'#ffd23a':'#ff3a0a','center',5,'#000',FTAG);
+    else if(arm)txt(i===0?'SPECIALE ARMATO!':'',left?150:W-150,by+46,22,G.frame%10<5?'#ffd23a':'#ff3a0a','center',5,'#000',FTAG);
+    else if(VB.tm[p.team]>=200&&i===0&&!VB.solo)txt(left?'COMBINATA PRONTA · PREMI SUPER':'COMBINATA PRONTA',left?150:W-150,by+46,18,G.frame%10<5?'#ff3a0a':'#ffd23a','center',5,'#000',FTAG);
+    else if(full&&i===0)txt(left?'SPECIALE PRONTO · PREMI SUPER':'SPECIALE PRONTO',left?150:W-150,by+46,20,G.frame%16<8?'#ffd23a':'#fff','center',5,'#000',FTAG);
+    else if(p===(VB.net&&NET.side?VB.active1:VB.active))txt('TU',cx,by+44,22,'#7dff9b','center',5,'#000',FTAG);
     if(VB.server===p&&VB.phase==='serve')txt('BATTE',cx,cy-S/2-12,18,'#ffd23a','center',4,'#000',FTAG);
   }
   if(VB.onFire>=0&&VB.phase!=='intro'){const x=VB.onFire===0?W/2-90:W/2+90;ctx.save();ctx.translate(x,150);ctx.rotate(VB.onFire===0?-.05:.05);const s2=1+Math.sin(G.frame*.3)*.06;ctx.scale(s2,s2);txt('IN FIAMME',0,0,26,G.frame%8<4?'#ff5a1a':'#ffd23a','center',6,'#000',FDRIP);ctx.restore()}
@@ -1382,6 +1431,83 @@ function vbLegend(){
                 :pads?'PAD: A schiaccia · B salta · X bagher · Y alzata · RT super · levetta in volo: avanti lungolinea, indietro CUT, giù A PICCO':'A D muovi · W salta · U bagher · I alzata · J schiaccia (in volo: D lungolinea, A cut, S a picco) · L super';
   ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0a0a0c';roughPath(W/2-470,H-34,940,30,0,7,3);ctx.fill();ctx.restore();
   txt(t,W/2,H-12,17,'#fff','center',3,'#000',FTAG);
+}
+
+
+// cratere nella sabbia e vetro dello schermo che si crepa (tavole assets/fx/vb)
+function vbFxImg(k,i){const F=IMG.vbfx&&IMG.vbfx[k];return F&&F[i]}
+function vbDrawCrater(c){c.t++;const w=420;
+  const fi=Math.min(2,Math.floor(c.t/5)),im=vbFxImg('sand',fi);
+  if(im){const h=im.height*w/im.width;ctx.drawImage(im,c.x-w/2,FLOOR+18-h*.7,w,h)}
+  if(c.t<30){const bi=3+Math.min(2,Math.floor(c.t/10)),bm=vbFxImg('sand',bi);if(bm){const w2=520,h2=bm.height*w2/bm.width;ctx.save();ctx.globalAlpha=Math.min(1,(30-c.t)/8);
+    ctx.drawImage(bm,c.x-w2/2,FLOOR-h2*.9,w2,h2);ctx.translate(c.x,0);ctx.scale(-1,1);ctx.drawImage(bm,-w2/2+w2*.15,FLOOR-h2*.9,w2,h2);ctx.restore()}}
+}
+function vbDrawCrack(){const c=VB.crack;if(!c)return;c.t++;if(c.t>150){VB.crack=null;return}
+  const fi=Math.min(5,Math.floor(c.t/3)),im=vbFxImg('crack',fi);if(!im)return;
+  const a=c.t>110?(150-c.t)/40:1,w=W*1.15,h=im.height*w/im.width,x=Math.max(W*.3,Math.min(W*.7,c.x)),y=H*.46;
+  ctx.save();ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';ctx.drawImage(im,x-w/2,y-h/2,w,h);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a*.35;ctx.filter='invert(1)';ctx.drawImage(im,x-w/2+2,y-h/2+2,w,h);ctx.filter='none';ctx.restore();
+  if(c.t<4){ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(0,0,W,H)}
+}
+// ---- colpo speciale: raggio laser dietro la palla -------------------
+function vbDrawSpcBeam(f){
+  const P=f.pts,n=P.length,lite=typeof fxLite==='function'&&fxLite();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+  const wob=(i)=>f.kind==='zig'?((i*7+f.t)%4<2?1:-1)*10*(i/n):f.kind==='claw'?Math.sin(i*.9+f.t*.4)*8:0;
+  for(const [w,a,col] of [[46,.18,f.c1],[26,.45,f.c1],[10,.95,f.c2]]){
+    ctx.strokeStyle=col;ctx.globalAlpha=a;ctx.lineWidth=w*(f.kind==='quake'?1.3:1);ctx.beginPath();
+    P.forEach((q,i)=>{const y=q.y+wob(i);i?ctx.lineTo(q.x,y):ctx.moveTo(q.x,y)});ctx.stroke()}
+  if(!lite){for(let i=0;i<n;i+=3){const q=P[i];ctx.globalAlpha=.8*i/n;ctx.fillStyle=i%2?f.c1:'#fff';const r=3+Math.random()*5;ctx.beginPath();ctx.arc(q.x+(Math.random()-.5)*30,q.y+(Math.random()-.5)*30,r,0,7);ctx.fill()}}
+  if(f.kind==='zeus'||f.kind==='zig'){ctx.globalAlpha=.9;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();P.forEach((q,i)=>{const j=(Math.random()-.5)*36;i?ctx.lineTo(q.x+j,q.y+j*.6):ctx.moveTo(q.x,q.y)});ctx.stroke()}
+  // anello d'energia sulla palla
+  const b=P[n-1];ctx.globalAlpha=.9;ctx.strokeStyle=f.c2;ctx.lineWidth=5;ctx.beginPath();ctx.arc(b.x,b.y,VB_BR*1.9+Math.sin(f.t*.8)*5,0,7);ctx.stroke();
+  ctx.restore();
+}
+// ---- colpo speciale: stacco stile Mario Strikers, con barra del tempo ----
+function vbSpcFrame(id,i){const A=IMG.anim[id];return A&&A.vbX&&A.vbX[i]}
+function vbDrawSpecial(){
+  const c=VB.spc;if(!c||VB.freeze<=0||c.done)return;
+  const p=c.p,t=c.t,left=p.team===0,col=(VB_SIG[c.id]||[0,p.c.color])[1],col2=(VB_SIG[c.id]||[0,0,'#fff'])[2];
+  const inK=easeOut(Math.min(1,t/10));
+  ctx.save();
+  // sfondo: buio, raggi che girano nel colore del personaggio
+  ctx.fillStyle=`rgba(4,6,16,${.72*inK})`;ctx.fillRect(0,0,W,H);
+  const cx=left?W*.34:W*.66,cy=H*.48;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.012*(left?1:-1));ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2;ctx.fillStyle=i%2?col:col2;ctx.globalAlpha=.16*inK;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*1500,Math.sin(a)*1500);ctx.lineTo(Math.cos(a+.09)*1500,Math.sin(a+.09)*1500);ctx.closePath();ctx.fill()}
+  ctx.restore();
+  // mostro gigante dietro
+  if(typeof drawMonster==='function'){ctx.save();ctx.globalAlpha=.55*inK;drawMonster(c.id,Math.floor(t/7)%4,left?W*.8:W*.2,H+80,H*1.25,left?-1:1);ctx.restore()}
+  // il personaggio gigante: carica -> stacco -> colpo
+  const fi=c.grade?2:t<26?0:1,fr=vbSpcFrame(c.id,fi);
+  if(fr){const h=H*(fi===0?.62:.8)*(1+Math.sin(t*.5)*.01),w=fr.r[2]*h/fr.r[3],sh=c.grade&&t-c.gT<6?(Math.random()-.5)*18:0;
+    ctx.save();ctx.translate(cx+sh-(left?0:0),H*.93);if(!left)ctx.scale(-1,1);
+    ctx.shadowColor=col;ctx.shadowBlur=40;
+    // contorno bianco come nei manga: la figura ripetuta e spostata
+    ctx.globalAlpha=.9;ctx.drawImage(fr.atlas,fr.r[0],fr.r[1],fr.r[2],fr.r[3],-w*.5,-h,w,h);
+    ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.restore()}
+  // nome del colpo che piomba dentro
+  const nk=easeOut(Math.min(1,Math.max(0,t-6)/10)),nx=left?W*.97:W*.03;
+  ctx.save();ctx.translate(nx+(left?1:-1)*(1-nk)*600,H*.2);ctx.rotate(left?-.06:.06);
+  txt('COLPO SPECIALE',0,-46,24,col2,left?'right':'left',5,'#000',FTAG);
+  const words=c.name.split(' ');const mid=Math.ceil(words.length/2);
+  txt(words.slice(0,mid).join(' '),0,10,60,'#fff',left?'right':'left',10,'#000',FDRIP);
+  if(words.length>1)txt(words.slice(mid).join(' '),0,72,60,col,left?'right':'left',10,'#000',FDRIP);
+  ctx.restore();
+  txt(p.c.name,left?W*.97:W*.03,H*.2+150,26,'#fff',left?'right':'left',6,'#000',FTAG);
+  // barra del tempo: ferma la lancetta al centro
+  const bw=560,bx=W/2-bw/2,by=H-110,x=c.stopX!=null?c.stopX:vbSpcPos(t);
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx-10,by-10,bw+20,44);
+  ctx.fillStyle='#b8202a';ctx.fillRect(bx,by,bw,24);
+  ctx.fillStyle='#ffd23a';ctx.fillRect(bx+bw*(.5-.23),by,bw*.46,24);
+  ctx.fillStyle='#3dff7a';ctx.fillRect(bx+bw*(.5-.075),by,bw*.15,24);
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(bx,by,bw,24);
+  const nx2=bx+bw*x;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(nx2,by-4);ctx.lineTo(nx2-12,by-22);ctx.lineTo(nx2+12,by-22);ctx.closePath();ctx.fill();ctx.fillRect(nx2-3,by-4,6,32);
+  if(!c.grade)txt(c.hum>=0?'PREMI UN TASTO SUL VERDE!':'...',W/2,by+62,22,G.frame%14<7?'#fff':'#ffd23a','center',5,'#000',FTAG);
+  else{const g=c.grade,k=Math.min(1,(t-c.gT)/6),sc=2.2-1.2*easeOut(k);ctx.save();ctx.translate(W/2,by-70);ctx.scale(sc,sc);ctx.rotate(-.05);
+    txt(g==='perf'?'PERFETTO!':g==='ok'?'BUONO!':'FIACCO...',0,0,54,g==='perf'?'#3dff7a':g==='ok'?'#ffd23a':'#ff5a5a','center',10,'#000',FDRIP);ctx.restore()}
+  // lampo bianco all'inizio e al colpo
+  if(t<4||(c.grade&&t-c.gT<3)){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(0,0,W,H)}
+  ctx.restore();
 }
 // stacco della super: banda diagonale col ritratto, come nel picchiaduro
 function vbDrawMonster(){
