@@ -363,7 +363,7 @@ body.touch #t-confirm{display:none}
 #t-sponsor .sp-track{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 #t-sponsor .sp-row{display:inline-flex;align-items:center;gap:26px;white-space:nowrap;animation:spRun 26s linear infinite;padding-left:20px}
 @keyframes spRun{to{transform:translateX(-33.333%)}}
-#t-sponsor .spl{height:40px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#t-sponsor .spl{display:inline-block;height:40px;flex:0 0 auto;border-radius:5px;background:url(assets/ui/sponsors.webp) 0 0/439.0px 40px no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 #t-sponsor i{color:#ffcf2e;font-style:normal;font-size:14px}
 #t-sponsor .sp{font-size:21px;letter-spacing:.04em}
 #t-sponsor .sp1{font-family:'KOTC',Impact,sans-serif;color:#fff;font-style:italic}
@@ -371,7 +371,7 @@ body.touch #t-confirm{display:none}
 #t-sponsor .sp3{font:800 19px Georgia,serif;color:#f1d58a;letter-spacing:.12em}
 #t-sponsor .sp4{font:900 20px system-ui;color:#ff4fa3}#t-sponsor .sp4 small{font-size:12px;color:#fff;letter-spacing:.15em}
 #title #t-opts{bottom:max(70px,11vh)}#title #t-confirm{bottom:60px}
-@media (max-height:500px),(max-width:900px){#t-sponsor{height:34px}#t-sponsor .spl{height:26px}#t-sponsor .sp{font-size:15px}#t-sponsor>b{font-size:10px}#title #t-opts{bottom:36px}}
+@media (max-height:500px),(max-width:900px){#t-sponsor{height:34px}#t-sponsor .spl{zoom:.65}#t-sponsor .sp{font-size:15px}#t-sponsor>b{font-size:10px}#title #t-opts{bottom:36px}}
 </style>
 </head>
 <body>
@@ -400,7 +400,7 @@ body.touch #t-confirm{display:none}
     <button id="to-trophy" class="ic" title="Medaglie e classifiche">🏆</button>
     <button id="to-full" class="ic" title="Schermo intero">⛶</button>
   </div>
-  <div id="t-sponsor"><b>SPONSOR UFFICIALI</b><div class="sp-track"><div class="sp-row"><img class="spl" src="assets/ui/sponsor/vikings.webp" alt="Vikings Arena"><i>★</i><img class="spl" src="assets/ui/sponsor/juice.webp" alt="Juice"><i>★</i><img class="spl" src="assets/ui/sponsor/cipollone.webp" alt="Alessio Cipollone"><i>★</i><img class="spl" src="assets/ui/sponsor/marcucci.webp" alt="Marcucci Pubblicità"><i>★</i><img class="spl" src="assets/ui/sponsor/vikings.webp" alt="Vikings Arena"><i>★</i><img class="spl" src="assets/ui/sponsor/juice.webp" alt="Juice"><i>★</i><img class="spl" src="assets/ui/sponsor/cipollone.webp" alt="Alessio Cipollone"><i>★</i><img class="spl" src="assets/ui/sponsor/marcucci.webp" alt="Marcucci Pubblicità"><i>★</i><img class="spl" src="assets/ui/sponsor/vikings.webp" alt="Vikings Arena"><i>★</i><img class="spl" src="assets/ui/sponsor/juice.webp" alt="Juice"><i>★</i><img class="spl" src="assets/ui/sponsor/cipollone.webp" alt="Alessio Cipollone"><i>★</i><img class="spl" src="assets/ui/sponsor/marcucci.webp" alt="Marcucci Pubblicità"><i>★</i></div></div></div>
+  <div id="t-sponsor"><b>SPONSOR UFFICIALI</b><div class="sp-track"><div class="sp-row"><span class="spl" style="width:50.0px;background-position:-0.0px 0"></span><i>★</i><span class="spl" style="width:56.5px;background-position:-50.0px 0"></span><i>★</i><span class="spl" style="width:163.0px;background-position:-106.5px 0"></span><i>★</i><span class="spl" style="width:169.5px;background-position:-269.5px 0"></span><i>★</i><span class="spl" style="width:50.0px;background-position:-0.0px 0"></span><i>★</i><span class="spl" style="width:56.5px;background-position:-50.0px 0"></span><i>★</i><span class="spl" style="width:163.0px;background-position:-106.5px 0"></span><i>★</i><span class="spl" style="width:169.5px;background-position:-269.5px 0"></span><i>★</i><span class="spl" style="width:50.0px;background-position:-0.0px 0"></span><i>★</i><span class="spl" style="width:56.5px;background-position:-50.0px 0"></span><i>★</i><span class="spl" style="width:163.0px;background-position:-106.5px 0"></span><i>★</i><span class="spl" style="width:169.5px;background-position:-269.5px 0"></span><i>★</i></div></div></div>
   <div id="t-confirm"><kbd>⏎</kbd> CONFERMA</div>
   <div id="t-settings"><div class="panel menu"><h2>IMPOSTAZIONI</h2>
     <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button><button data-diff="expert">CAMPIONE</button></div>
