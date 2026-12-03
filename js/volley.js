@@ -709,6 +709,7 @@ function vbBallPhys(b,dead){
   if(b.x<-40||b.x>W+40){vbPoint(VB.lastTeam===0?1:0,'FUORI!');return}
   if(b.y>=FLOOR-VB_BR){
     b.y=FLOOR-VB_BR;const sup=VB.superBall;b.sq=8;b.sqA=Math.PI/2;
+    if(!dead&&VB.lastHit&&(sup||VB.spiked&&VB.spkQ==='perf'))VB.sigImp={id:VB.lastHit.c.id,x:b.x,y:FLOOR-60,t:0,size:sup?420:300};
     addDust(vbW(b.x),FLOOR,sup?2:1.1);vfxRing(vbW(b.x),sup?'#ff7a2a':'#e9d6a3',sup,0);if(sup)vfxBoom(vbW(b.x),FLOOR,'dust',300,0);else vfxBoom(vbW(b.x),FLOOR,'dust',150,0);
     if(VB.sig&&VB.spiked&&!sup&&(VB.sig.st==='quake'||VB.sig.st==='heavy')){G.shake=Math.max(G.shake,22);vbSand(b.x,FLOOR,120,2.4,0);VB.rings.push({x:b.x,y:FLOOR,t:0,col:VB.sig.c1,big:1})}
     vbMark(b.x,'crater',sup?1.8:1);VB.dirt=Math.min(1,VB.dirt+.02);
@@ -962,6 +963,9 @@ function vbDrawBall(b){
 }
 function vbDrawSig(b){
   const g=VB.sig,T=VB.trail;
+  {const I=VB.sigImp;if(I&&typeof drawSigImpact==='function'){I.t++;const k=I.t/40;if(k>=1)VB.sigImp=null;else drawSigImpact(I.id,I.x,I.y-I.size*.15*k,I.size*(k<.15?.5+k/.15*.6:1.1+k*.2),k<.6?1:1-(k-.6)/.4)}}
+  {const who=VB.lastHit;if(who&&(VB.superBall||VB.spiked&&(VB.spkQ==='perf'||VB.missileT))&&VB.phase==='play'&&typeof drawSigTrail==='function'&&!b.held){const sp=Math.hypot(b.vx,b.vy);
+    if(sp>6){const ang=Math.atan2(b.vy,Math.abs(b.vx)),dir=Math.sign(b.vx)||1;drawSigTrail(who.c.id,b.x+dir*VB_BR*.6,b.y,dir,VB.superBall?520:360,.95,dir>0?ang:-ang)}}}
   if(g&&VB.spiked&&T.length>2&&!VB.superBall){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     const path=(w,col,off)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();T.forEach((q,i)=>{const o=off?off(i):0;i?ctx.lineTo(q.x,q.y+o):ctx.moveTo(q.x,q.y+o)});ctx.lineTo(b.x,b.y);ctx.stroke()};
     ctx.globalCompositeOperation='lighter';

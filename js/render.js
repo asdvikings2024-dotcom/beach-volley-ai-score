@@ -130,8 +130,9 @@ function animLook(f,L){
   // avvio → colpo → rientro con pose scelte a mano (accovacciato, presa, super)
   const seq=(set,s0,a0,r0)=>{if(!A[set])return false;return use(set,t<m.su?s0:t<m.su+m.ac?a0:r0)};
   switch(f.state){
-    case 'idle': if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor(G.frame/9)%A.idle.length); break;
-    case 'crouch': if(A.crouch)use('crouch',f.t<3?0:1); break;
+    case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
+      if(f.state==='crouch'){if(A.crouch)use('crouch',f.t<3?0:1);break}
+      if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor(G.frame/9)%A.idle.length); break;
     case 'blockstun': if(A.block)use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0); break;
     case 'throwing': if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
@@ -149,6 +150,7 @@ function animLook(f,L){
         if(m.superRush){use('super',t<m.su?0:3);break}
         if(seq('super',0,2,t<m.su+m.ac+12?2:3))break;
       }
+      if(m.drive&&A.drive){phase('drive',2);break}
       if(m.key==='LP')phase('LP',2);
       else if(m.key==='HP')phase('HP',2);
       else if(m.key==='LK')phase('LK',1);
@@ -172,8 +174,8 @@ function animLook(f,L){
       else use('fall',1);
       if(!f.bounced&&f.t>=6&&flat(1)<.95)L.rot=-clamp((f.t-6)*.02,0,.35);
       break}
-    case 'knockdown': case 'ko': case 'defeated': use('fall',2); break;
-    case 'wakeup': if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
+    case 'knockdown': case 'ko': case 'defeated': use('fall',A.rise?3:2); break;
+    case 'wakeup': if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
     case 'win':{const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
   }
 }
@@ -364,9 +366,16 @@ function kiCell(i,x,y,w,rot=0,flip=1,alpha=1){
   ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.rotate(rot);ctx.scale(flip,1);
   ctx.drawImage(im,(i%2)*cw,Math.floor(i/2)*ch,cw,ch,-w/2,-h/2,w,h);ctx.restore();
 }
+// scia firmata del personaggio: la testa del disegno sta sul punto (x,y), la coda dietro
+function drawSigTrail(id,x,y,dir,len,al,ang){const S=IMG.sig&&IMG.sig[id];if(!S||!S.t)return false;const im=S.t,h=len*im.height/im.width;
+  ctx.save();ctx.globalAlpha=al==null?1:al;ctx.translate(x,y);if(ang)ctx.rotate(ang);ctx.scale(dir<0?-1:1,1);ctx.drawImage(im,-len*.97,-h/2,len,h);ctx.restore();return true}
+function drawSigImpact(id,x,y,size,al,rot){const S=IMG.sig&&IMG.sig[id];if(!S||!S.i)return false;const im=S.i,w=size,h=size*im.height/im.width;
+  ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true}
+function drawSigFx(){if(!G.sigFx)return;for(const s of G.sigFx){const k=s.t/s.life,pop=k<.15?.5+k/.15*.6:1.1+k*.25;drawSigImpact(s.id,sx(s.x),s.y,s.size*pop,k<.6?1:1-(k-.6)/.4,s.rot)}}
 function drawProjectile(p){
   if(p.fx==='none')return;
   const x=sx(p.x),y=p.y,flip=Math.sign(p.vx);
+  if(p.owner&&drawSigTrail(p.owner.c.id,x+flip*p.size*.4,y,flip,(p.super?620:420)*(p.size/90),1)){if(p.super)kiCell(1,x,y,p.size*.8,G.frame*.2,1,.55);return}
   if(p.fx===0){ // cometa
     kiCell(0,x-flip*p.size*.25,y,p.size*1.6,0,flip,.95);
     if(p.super){kiCell(1,x,y,p.size*.9,G.frame*.2,1,.7)}
@@ -580,6 +589,7 @@ function renderInner(){
   drawTagWorld();
   if(G.ring){drawRingFront();drawRumbleTags()}
   for(const p of G.proj)zs(p,()=>drawProjectile(p));
+  drawSigFx();
   for(const s of G.sparks)zs(s,()=>drawSpark(s));
   drawVfxFront();afxDrawFront();
   drawAmbientFront();drawWeatherFront();drawSummonFront();

@@ -19,10 +19,11 @@ async function loadAll(){
     add(loadImg(`assets/chars/${c.id}/portrait.webp`),v=>IMG.portrait[c.id]=v);
   }
   // pose animate: un unico foglio (atlante) per personaggio
-  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=6`),atlas=>{if(!atlas)return;IMG.anim[id]={};
+  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=7`),atlas=>{if(!atlas)return;IMG.anim[id]={};
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)});
   for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
+  IMG.sig={};for(const c of CHARS){const o=IMG.sig[c.id]={};loadImg(`assets/fx/sig/${c.id}_t.webp`).then(v=>o.t=v);loadImg(`assets/fx/sig/${c.id}_i.webp`).then(v=>o.i=v)}
   add(loadImg('assets/fx/crowd.webp'),v=>IMG.fx.crowd=v);
   add(loadImg('assets/fx/boom.webp'),v=>IMG.fx.boom=v);
   add(loadImg('assets/arenas/ring.webp'),v=>{IMG.arena.ring=v;IMG.arena.palazzetto=v});
@@ -622,6 +623,7 @@ function fixedInner(){
   if(VB.on&&APP.mode==='volley'){vbStep();return}
   // effetti
   for(const s of G.sparks)s.t++;G.sparks=G.sparks.filter(s=>s.t<s.life);
+  if(G.sigFx){for(const s of G.sigFx)s.t++;G.sigFx=G.sigFx.filter(s=>s.t<s.life)}
   for(const t of G.texts)t.t++;G.texts=G.texts.filter(t=>t.t<t.life);
   if(G.shake>0)G.shake=Math.max(0,G.shake-.8);if(G.flash>0)G.flash--;
   if(G.bannerT>0){G.bannerT--;G.bannerAge++}

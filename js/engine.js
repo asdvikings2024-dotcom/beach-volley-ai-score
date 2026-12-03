@@ -523,6 +523,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
     d.invuln=8;return;
   }
   if(tryParry(a,d,m,pt,fromProj))return;
+  if((m.special||m.super||m.drive||fromProj)&&!canBlock(d,m.level)){G.sigFx=G.sigFx||[];if(G.sigFx.length<6)G.sigFx.push({id:a.c.id,x:pt.x,y:pt.y,t:0,life:m.super?40:26,size:m.super?380:m.drive?300:230,rot:(Math.random()-.5)*.4})}
   if(!fromProj){a.hasHit=true;a.contact=true;a.lastHitT=a.t;a.hitsDone++}
   // armatura (assorbe un colpo)
   if(d.armor>0&&!m.super&&!fromProj?.super){d.armor--;d.flash=6;G.hitstop=8;emit('sfx',{name:'block',rate:.7});addSpark(pt.x,pt.y,'armor');d.hp-=Math.round(m.dmg*.5);d.red=d.red;return}
