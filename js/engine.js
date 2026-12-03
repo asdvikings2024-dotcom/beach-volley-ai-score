@@ -232,14 +232,14 @@ function tryAction(f,o,a){
   else if(a.startsWith('jump')){ if(!['idle','walk','crouch'].includes(f.state))return false; doJump(f,+a.slice(4),false); return true; }
   else if(a==='dashF'||a==='dashB'){
     if(!['idle','walk','crouch'].includes(f.state))return false;
-    f.state='dash';f.t=0;f.dashDir=a==='dashF'?1:-1;f.vx=f.face*f.dashDir*f.c.dash*(a==='dashF'?1:.85);
-    if(a==='dashB')f.invuln=6; emit('sfx',{name:'dash',rate:1,vol:.6}); return true;
+    f.state='dash';f.t=0;f.dashDir=a==='dashF'?1:-1;f.vx=f.face*f.dashDir*f.c.dash*(a==='dashF'?1.5:1.35);
+    if(a==='dashB')f.invuln=8; emit('sfx',{name:'dash',rate:1,vol:.6}); return true;
   }
   else mv=normalMove(f,a);
   if(!mv)return false;
   if(mv.air&&!airborne(f))return false;
   if(!mv.air&&airborne(f))return false;
-  const free=(neutral(f)||f.state==='dash'&&f.rush&&f.t>=4)&&(!mv.air||f.state==='air');
+  const free=(neutral(f)||f.state==='dash'&&f.rush&&f.t>=4||f.state==='dash'&&!f.rush&&f.dashDir>0&&f.t>=6)&&(!mv.air||f.state==='air');
   if(free){
     if(mv.air&&f.airAtk>=1&&!f.superJump)return false;
     if(mv.air&&f.usedAir[mv.key]&&f.superJump)return false;
@@ -324,8 +324,8 @@ function readHuman(f,o){
   // salti e scatti
   if(['idle','walk','crouch'].includes(f.state)){
     if(isUp(d)&&!isUp(f.prevDir)) tryAction(f,o,'jump'+d);
-    else if(d===6&&f.prevDir===5){ if(G.frame-f.lastTap[6]<14&&f.tapClean[6])tryAction(f,o,'dashF'); f.lastTap[6]=G.frame;f.tapClean[6]=true }
-    else if(d===4&&f.prevDir===5){ if(G.frame-f.lastTap[4]<14&&f.tapClean[4])tryAction(f,o,'dashB'); f.lastTap[4]=G.frame;f.tapClean[4]=true }
+    else if(d===6&&f.prevDir===5){ if(G.frame-f.lastTap[6]<16&&f.tapClean[6])tryAction(f,o,'dashF'); f.lastTap[6]=G.frame;f.tapClean[6]=true }
+    else if(d===4&&f.prevDir===5){ if(G.frame-f.lastTap[4]<16&&f.tapClean[4])tryAction(f,o,'dashB'); f.lastTap[4]=G.frame;f.tapClean[4]=true }
     // un tocco vale per lo scatto solo se è avanti/indietro puro, seguito dal neutro
     if(d!==6&&d!==5)f.tapClean[6]=false; if(d!==4&&d!==5)f.tapClean[4]=false;
     else if(isUp(d)&&f.state!=='prejump') tryAction(f,o,'jump'+d);
@@ -368,7 +368,7 @@ function updateFighter(f,o){
     case 'prejump': f.crouching=false; if(f.t>=4)launchJump(f); break;
     case 'air': break;
     case 'land': if(f.t>=4){f.state='idle'} break;
-    case 'dash': if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.9; if(f.t>=(f.rush?20:f.dashDir>0?17:19)){f.state='idle';f.vx=0;f.rush=false} break;
+    case 'dash': if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.84; if(f.t>=(f.rush?20:f.dashDir>0?13:15)){f.state='idle';f.vx=0;f.rush=false} break;
     case 'attack': updateAttack(f,o); break;
     case 'hitstun': case 'blockstun':
       if(f.state==='blockstun')f.crouching=isDown(d);
@@ -471,7 +471,7 @@ function activeBox(f){
 //  Colpi
 // ------------------------------------------------------------
 function canBlock(d,level){
-  if(!['idle','walk','crouch','blockstun','land'].includes(d.state)&&!(d.state==='dash'&&d.dashDir<0&&d.t>10))return false;
+  if(!['idle','walk','crouch','blockstun','land'].includes(d.state)&&!(d.state==='dash'&&d.dashDir<0&&d.t>8))return false;
   if(airborne(d))return false;
   const dir=d.cmd.dir;
   if(!DIRS_BACK.includes(dir))return false;
