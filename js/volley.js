@@ -76,7 +76,7 @@ function startVolley(teamA,teamB){
   {const cp=typeof NET!=='undefined'&&NET.live?null:vbCostPal();if(cp)for(const p of P)if(p.team===0){p.pal=cp;try{warmPalette(p)}catch(e){}}}
   document.body.classList.add('volley');vbButtons(true);vbTapInit();
   show(null);G.phase='fight';G.paused=false;
-  {const T=['spiaggia-in-festa','schiacciata-pazza','estate-al-massimo'];playMusic(T[Math.floor((typeof NATIVE_RANDOM==='function'?NATIVE_RANDOM:Math.random)()*T.length)])}
+  {const T=['vs-sabbia-elettrica','vs-palla-infuocata','vs-rete-di-fuoco'];playMusic(T[Math.floor((typeof NATIVE_RANDOM==='function'?NATIVE_RANDOM:Math.random)()*T.length)])}
   sfx('gong',1,.55);setTimeout(()=>sfx('whoosh',.8,.7),250);setTimeout(()=>{sfx('explode',.6,.5);sfx('crowd',1,.6)},700);
 }
 function vbHome(p){const side=p.team===0?-1:1;return VB_NET+side*(VB.solo?300:p.slot===0?440:250)}
