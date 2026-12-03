@@ -19,7 +19,8 @@ async function loadAll(){
     add(loadImg(`assets/chars/${c.id}/portrait.webp`),v=>IMG.portrait[c.id]=v);
   }
   // pose animate: un unico foglio (atlante) per personaggio
-  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=8`),atlas=>{if(!atlas)return;IMG.anim[id]={};
+  function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+  for(const id in ANIM)add(loadImg(`assets/chars/${id}/anim.webp?v=${animVer(id)}`),atlas=>{if(!atlas)return;IMG.anim[id]={};
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)});
   for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
@@ -749,7 +750,7 @@ function pwaSetup(){
   addEventListener('fullscreenchange',()=>{if(b)b.textContent=document.fullscreenElement?'⛶ ESCI':'⛶ SCHERMO INTERO'});
   // il service worker serve solo quando il gioco è aperto dal suo sito (non dentro un'altra pagina)
   let top=true;try{top=window.top===window}catch(e){top=false}
-  if('serviceWorker' in navigator&&top&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&top&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&APP.screen!=='fight'&&G.phase!=='fight'){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 }
 // premio delle medaglie: il palazzetto del Rumble diventa un'arena normale
 function arenaUnlockSync(){if(SAVE.arenaRing&&!ARENAS.includes('palazzetto')){ARENAS.push('palazzetto');ARENA_NAMES.palazzetto='PALAZZETTO'}}
