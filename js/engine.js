@@ -354,6 +354,7 @@ function updateFighter(f,o){
   else readHuman(f,o);
 
   const d=f.cmd.dir;
+  if(DIRS_BACK.includes(d)){f.backT=G.frame;f.backDir=d}
   switch(f.state){
     case 'idle':case 'walk':case 'crouch':{
       f.crouching=isDown(d);
@@ -470,12 +471,18 @@ function activeBox(f){
 // ------------------------------------------------------------
 //  Colpi
 // ------------------------------------------------------------
+// guardia facile: su telefono e in Facile/Normale tenere indietro para sia alti che bassi
+function easyGuard(d){return d.control==='human'&&((typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))||['easy','normal'].includes(typeof APP!=='undefined'?APP.diff:G.difficulty))}
 function canBlock(d,level){
-  if(!['idle','walk','crouch','blockstun','land'].includes(d.state)&&!(d.state==='dash'&&d.dashDir<0&&d.t>8))return false;
+  const okState=['idle','walk','crouch','blockstun','land'].includes(d.state)||(d.state==='dash'&&d.dashDir<0&&d.t>8)||(d.state==='wakeup'&&d.t>=10)||(d.state==='prejump'&&d.t<2);
+  if(!okState)return false;
   if(airborne(d))return false;
-  const dir=d.cmd.dir;
+  let dir=d.cmd.dir;
+  // tolleranza: indietro premuto negli ultimi 5 fotogrammi vale ancora
+  if(!DIRS_BACK.includes(dir)&&d.control==='human'&&G.frame-(d.backT??-99)<=5)dir=d.backDir||4;
   if(!DIRS_BACK.includes(dir))return false;
   if(level==='throw')return false;
+  if(easyGuard(d))return true;
   if(level==='low')return dir===1;
   if(level==='high')return dir===4||dir===7;
   return true;
@@ -539,7 +546,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
     const chip=m.special||fromProj?Math.round(m.dmg*.15):d.burnout?Math.round(m.dmg*.1):0;
     if(chip){d.hp=Math.max(G.training?1:0,d.hp-chip); if(d.hp<=0)return koHit(a,d,pt,m)}
     pushApart(a,d,(m.push||8)*1.1);if(m.heavy)addDust(d.x-a.face*30,FLOOR,.5);
-    a.meter=Math.min(3000,a.meter+(m.dmg*.25|0));d.meter=Math.min(3000,d.meter+(m.dmg*.35|0));
+    a.meter=Math.min(3000,a.meter+(m.dmg*.25|0));d.meter=Math.min(3000,d.meter+(m.dmg*.45|0));if(!m.drive&&!d.burnout)d.drive=Math.min(DRIVE_MAX,d.drive+12);d.guardFx=14;
     G.hitstop=Math.max(G.hitstop,Math.round((m.stop||8)*.8));
     addSpark(pt.x,pt.y,'block');emit('sfx',{name:'block',rate:m.heavy?.85:1.1});
     return;

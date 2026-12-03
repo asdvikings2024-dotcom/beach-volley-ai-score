@@ -273,6 +273,10 @@ function drawFighter(f){
   if(f.burnout&&typeof ctx.filter==='string'){ctx.save();ctx.filter='saturate(.25) brightness(.85)';drawFighterImage(f,L,1);ctx.restore()}
   else drawFighterImage(f,L,1);
   if(f.state==='attack'&&f.move&&f.move.drive&&f.t<f.move.su&&G.frame%6<3)drawFighterImage(f,L,.35,f.x,f.y,f.face,'lighter');
+  if(f.guardFx>0){const k=f.guardFx/14,cx=sx(f.x+f.face*f.c.h*.18),cy=f.y-f.c.h*(f.crouching?.35:.55);f.guardFx--;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75*k;ctx.strokeStyle='#7fd8ff';ctx.lineWidth=5;
+    for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(cx,cy,f.c.h*(.16+i*.06)*(1.15-k*.15),f.c.h*(.42+i*.08)*(1.15-k*.15),0,-1.2,1.2,f.face<0);ctx.stroke()}
+    ctx.fillStyle='rgba(120,210,255,.18)';ctx.beginPath();ctx.ellipse(cx,cy,f.c.h*.2,f.c.h*.45,0,0,7);ctx.fill();ctx.restore()}
   if(f.parryFx>0){const k=1-f.parryFx/24,cx=sx(f.x),cy=f.y-f.c.h*.55;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#4dd2ff';ctx.lineWidth=8*(1-k)+2;ctx.beginPath();ctx.ellipse(cx,cy,f.c.h*(.35+k*.6),f.c.h*(.55+k*.5),0,0,7);ctx.stroke();ctx.restore();
     if(f.parryFx>14)drawFighterImage(f,L,.6,f.x,f.y,f.face,'lighter')}
   if(f.burnout){ctx.save();ctx.globalAlpha=.5;for(let i=0;i<3;i++){const k=((G.frame+i*20)%60)/60;ctx.fillStyle='#8a8f99';ctx.beginPath();ctx.arc(sx(f.x)+Math.sin(G.frame*.05+i*2)*20,f.y-f.c.h*1.02-k*60,8+k*14,0,7);ctx.globalAlpha=.45*(1-k);ctx.fill()}ctx.restore()}
