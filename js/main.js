@@ -310,14 +310,14 @@ function setupSelectPhone(){
 }
 function dossier(i){
   const c=CHARS[i],s=c.specials;
-  const st=(n,v)=>`<div class="stat"><span>${n}</span><i style="--v:${Math.max(1,Math.min(5,v))}"></i></div>`;
-  const pw=Math.round((c.dmg-.9)*25+2),sp=Math.round((c.walkF-3.2)*2+1),df=Math.round((c.hp-1100)/45+2);
+  const st=(n,v,k)=>`<div class="stat"><span>${n}</span><i style="--v:${Math.max(.5,Math.min(5,v))}"></i>${k?`<b>${k}</b>`:''}</div>`;
+  const S=c.stats||{v:5,p:5,r:5},pw=S.p/2,sp=S.v/2,df=S.r/2,LV=typeof charLevel==='function'?charLevel(c.id):1,lvR=typeof charRec==='function'?charRec(c.id):{xp:0},lvTxt=`<small class="lvl">LIVELLO ${LV}${LV<10?` · ${lvR.xp}/${chNeed(LV)} XP`:' · MAX'}</small>`;
   const list=Object.values(s).map(x=>x.name).concat([c.super.name+' (SUPER)']);
   if(APP.mode==='volley'&&typeof VB_ST!=='undefined'){const v=VB_ST[c.id]||[3,3,3,3],g=VB_SIG[c.id]||['SCHIACCIATA'];
-    return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>Beach volley</small>
+    return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>Beach volley</small>${lvTxt}
     ${st('POTENZA',v[0])}${st('SALTO',v[1])}${st('DIFESA',v[2])}${st('MURO',v[3])}<ul><li>Schiacciata firmata: <b>${g[0]}</b></li></ul><button id="pal-btn" class="locked" style="display:none"></button></div>`}
-  return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>${c.style}</small>
-    ${st('POTENZA',pw)}${st('VELOCITÀ',sp)}${st('RESISTENZA',df)}<ul>${list.map(n=>`<li>${n}</li>`).join('')}</ul>
+  return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>${c.style}</small>${lvTxt}
+    ${st('POTENZA',pw,S.p)}${st('VELOCITÀ',sp,S.v)}${st('RESISTENZA',df,S.r)}<ul>${list.map(n=>`<li>${n}</li>`).join('')}</ul>
     <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?PAL_NAME[APP.altPick]+' · cambia':'COLORE 2 🔒 finisci la Storia'}</button>
     ${SAVE.best[c.id]?`<small class="best">Record: ${SAVE.best[c.id].toLocaleString('it-IT')}${SAVE.story[c.id]?' · Storia ✔':''}</small>`:''}</div>`;
 }

@@ -71,6 +71,7 @@ function medalEvent(e) {
     if (e.counter) { SAVE.stats.counters = (SAVE.stats.counters || 0) + 1; if (SAVE.stats.counters >= 10) medalGive('counter10'); else saveGame() }
     if (e.assist) { SAVE.stats.assists = (SAVE.stats.assists || 0) + 1; if (SAVE.stats.assists >= 5) medalGive('assist5'); else saveGame() }
   }
+  if (e.type === 'ko' && !G.training && !APP.demo) { if (e.winner && human(e.winner.side)) charXP(e.winner.c.id, 60); if (e.loser && human(e.loser.side)) charXP(e.loser.c.id, 25) }
   if (e.type === 'ko' && e.winner && human(e.winner.side)) {
     if (e.super) medalGive('superko');
     if (e.winner.hp >= e.winner.c.hp && !G.rumble) medalGive('perfect');
@@ -102,4 +103,16 @@ function showMedals() {
     <div class="md-rew">${REWARDS.map(r => `<span class="${SAVE[r.key] ? 'on' : ''}">${SAVE[r.key] ? '🎁' : '🔒'} ${r.n} medaglie · ${r.name}</span>`).join('')}</div>
     <div class="md-grid">${MEDALS.map(m => `<div class="md ${SAVE.medals[m.id] ? 'on' : ''}"><span class="mi">${SAVE.medals[m.id] ? m.ico : '🔒'}</span><b>${m.name}</b><i>${m.desc}</i></div>`).join('')}</div>`;
   show('medals');
+}
+
+// ---- livelli dei personaggi: crescono giocando (lotta e beach volley) ----
+const CH_MAX = 10;
+function chNeed(l) { return 120 + l * 80 }
+function charRec(id) { SAVE.chLvl = SAVE.chLvl || {}; return SAVE.chLvl[id] = SAVE.chLvl[id] || { xp: 0, lvl: 1 } }
+function charLevel(id) { return (SAVE.chLvl && SAVE.chLvl[id] && SAVE.chLvl[id].lvl) || 1 }
+function charXP(id, n) {
+  const R = charRec(id); if (R.lvl >= CH_MAX) return; R.xp += n; let up = false;
+  while (R.lvl < CH_MAX && R.xp >= chNeed(R.lvl)) { R.xp -= chNeed(R.lvl); R.lvl++; up = true }
+  if (up) { const c = CHARS.find(x => x.id === id); setTimeout(() => { toast((c ? c.name : id) + ' SALE AL LIVELLO ' + R.lvl + '!' + (R.lvl === CH_MAX ? ' MASSIMO!' : ''), 2600); sfx('super', 1.3, .5) }, 600) }
+  try { saveGame() } catch (e) {}
 }

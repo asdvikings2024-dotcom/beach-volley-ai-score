@@ -22,7 +22,9 @@ function emit(type,data){G.events.push({type,...data})}
 // ------------------------------------------------------------
 function makeFighter(side,ci,control){
   const ov=G.override&&G.override[side];
-  const c=ov&&ov.c?{...CHARS[ci],...ov.c}:CHARS[ci];
+  let c=ov&&ov.c?{...CHARS[ci],...ov.c}:CHARS[ci];
+  {const L=typeof charLevel==='function'&&control==='human'&&!(typeof NET!=='undefined'&&NET.live)?charLevel(c.id):1;   // livello del personaggio: +1% per livello, mai online
+    if(L>1)c={...c,dmg:c.dmg*(1+(L-1)*.01),hp:Math.round(c.hp*(1+(L-1)*.01))}}
   return {side,ci,c,pal:ov&&ov.pal||null,sz:c.h/330,control,
     x:STAGE_W/2+(side===0?-230:230),y:FLOOR,vx:0,vy:0,push:0,face:side===0?1:-1,
     hp:c.hp,red:c.hp,redDelay:0,meter:0,

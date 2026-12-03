@@ -151,6 +151,13 @@ const CHARS=[
   super:{name:'TIME OUT', kind:'wave', fx:2, hits:6, dmg:50},
  },
 ];
+// statistiche reali dei personaggi (1-10): v = velocità, p = potenza, r = resistenza
+const CHAR_STATS={fonzie:{v:5,p:8,r:2},pask:{v:8,p:8,r:6},presidente:{v:1,p:7,r:10},mamba:{v:8,p:5,r:4},ironhand:{v:5,p:7,r:4},showbird:{v:6,p:5,r:3},
+  titanico:{v:2,p:9,r:6},cris:{v:10,p:5,r:3},re:{v:6,p:7,r:8},mirko:{v:8,p:8,r:8},principe:{v:6,p:4,r:1},bagheer:{v:5,p:7,r:7},coach:{v:9,p:9,r:9}};
+for(const c of CHARS){const S=CHAR_STATS[c.id];if(!S)continue;c.stats=S;
+  c.walkF=+(4.5+(S.v-1)*.3).toFixed(2);c.walkB=+(c.walkF*.76).toFixed(2);c.dash=+(10.5+(S.v-1)*.35).toFixed(2);c.jumpX=+(3.9+(S.v-1)*.11).toFixed(2);
+  c.dmg=+(.86+(S.p-1)*.03).toFixed(3);c.hp=Math.round(1100+(S.r-1)*26)}
+
 
 
 // Animazioni a più disegni (per ora solo Fonzie). Ogni posa: a = ancora orizzontale, k = scala rispetto alle pose base.

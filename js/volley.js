@@ -19,6 +19,7 @@ const VB_SIG={fonzie:['ONDA DEL LEVIATANO','#3ad0ff','#e8fbff','water'],pask:['D
   titanico:['TERREMOTO','#ff8a1e','#4a2a10','quake'],cris:['LAMPO','#fff04a','#7ae6ff','bolt'],re:['COLPO REALE','#ffcf2e','#fff6c0','gold'],
   mirko:['SOLE A PICCO','#ff7a1a','#ffe35a','sun'],principe:["TAGLIO D'AURORA",'#7dffcf','#c47dff','aurora'],
   bagheer:['ARTIGLIO DELLA PANTERA','#a8ff3a','#1a1a1a','claw'],coach:['FISCHIO FINALE','#ff5a5a','#ffffff','whistle']};
+for(const c of CHARS){const S=c.stats,b=VB_ST[c.id];if(S&&b){b[0]=Math.max(1,Math.round((S.p+1)/2));b[2]=Math.max(1,Math.round((S.v+S.r+2)/4))}}
 const vbSt=(p,i)=>((VB_ST[p.c.id]||[3,3,3,3])[i]); // da coordinate dello schermo al mondo (effetti del picchiaduro)
 // ---- creazione ------------------------------------------------
 function vbPlayer(ci,team,slot,control){
@@ -805,6 +806,7 @@ function vbMatchEnd(){
   if(!D.done){D.n+=dc[1]==='win'?(won?1:0):S[dc[1]]||0;if(D.n>=dc[2]){D.done=true;daily=true;xp+=150}}
   const car=APP.vbCar;let carUp=false;if(car&&won&&car.stage===(V.car||0)&&(V.car||0)<VB_CAR.length){V.car=(V.car||0)+1;carUp=true;xp+=100+car.stage*40}
   V.tot=(V.tot||0)+xp;V.wins=(V.wins||0)+(won?1:0);
+  if(!VB.net)for(const p of VB.P)if(p.team===0&&typeof charXP==='function')charXP(p.c.id,Math.round(xp*.5));
   const lv0=V.lvl;V.xp+=xp;while(V.xp>=vbNeed(V.lvl)){V.xp-=vbNeed(V.lvl);V.lvl++}V.games++;
   if(!V.best||'SABC'.indexOf(grade)<'SABC'.indexOf(V.best))V.best=grade;
   const unl=VB_SKINS.filter(k=>k[1]>lv0&&k[1]<=V.lvl).map(k=>'PALLONE '+k[0]).concat(VB_COST.filter(k=>k[1]>lv0&&k[1]<=V.lvl).map(k=>'COSTUME '+k[0]));
