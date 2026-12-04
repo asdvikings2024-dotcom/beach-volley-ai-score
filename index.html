@@ -250,7 +250,7 @@ body.training #t-dummy{display:block}#t-rec,#t-box{display:none;position:absolut
   #arenas .arena{width:80px}.arena span{font-size:9px}
 }
 @media (max-height:500px){
-  #roster{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.card b{display:none}
+  #roster{grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}.card b{display:none}
   #select{gap:6px;padding:8px}#select h2{font-size:22px;text-shadow:2px 2px 0 #c8102e}
   #dossier{padding:6px 10px}#dossier>img{width:70px;height:70px}#dossier h3{font-size:22px}#dossier ul{font-size:12px}
   #arenas .arena{width:74px}.arena span{font-size:8px}.hint{display:none}
@@ -307,7 +307,7 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
   #select #arenas,#select .hint{display:none}
   #select #roster{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;width:auto;padding:8px max(12px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 30%);scroll-snap-type:x proximity;scrollbar-width:none}
   #roster::-webkit-scrollbar{display:none}
-  #roster .card{flex:0 0 64px;scroll-snap-align:center;border-width:2px}
+  #roster .card{flex:1 1 0;min-width:38px;max-width:64px;scroll-snap-align:center;border-width:2px}
   #roster .card.cur,#roster .card.cur2{transform:translateY(-6px) scale(1.08)}
   #roster .card b{display:none}
   body.net-guest #arena-pick{display:none!important}
@@ -518,29 +518,29 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1254"></script>
-<script src="js/engine.js?v=1254"></script>
-<script src="js/ai.js?v=1254"></script>
-<script src="js/render.js?v=1254"></script>
-<script src="js/fx.js?v=1254"></script>
-<script src="js/vfx.js?v=1254"></script>
-<script src="js/spirit.js?v=1254"></script>
-<script src="js/streethud.js?v=1254"></script>
-<script src="js/fatality.js?v=1254"></script>
-<script src="js/volley.js?v=1254"></script>
-<script src="js/crowd.js?v=1254"></script>
-<script src="js/arenafx.js?v=1254"></script>
-<script src="js/replay.js?v=1254"></script>
-<script src="js/tag.js?v=1254"></script>
-<script src="js/tourney.js?v=1254"></script>
-<script src="js/rumble.js?v=1254"></script>
-<script src="js/story.js?v=1254"></script>
-<script src="js/modes.js?v=1254"></script>
-<script src="js/medals.js?v=1254"></script>
-<script src="js/firebase-config.js?v=1254"></script>
-<script src="js/online.js?v=1254"></script>
-<script src="js/pad.js?v=1254"></script>
-<script src="js/net.js?v=1254"></script>
-<script src="js/main.js?v=1254"></script>
+<script src="js/data.js?v=1255"></script>
+<script src="js/engine.js?v=1255"></script>
+<script src="js/ai.js?v=1255"></script>
+<script src="js/render.js?v=1255"></script>
+<script src="js/fx.js?v=1255"></script>
+<script src="js/vfx.js?v=1255"></script>
+<script src="js/spirit.js?v=1255"></script>
+<script src="js/streethud.js?v=1255"></script>
+<script src="js/fatality.js?v=1255"></script>
+<script src="js/volley.js?v=1255"></script>
+<script src="js/crowd.js?v=1255"></script>
+<script src="js/arenafx.js?v=1255"></script>
+<script src="js/replay.js?v=1255"></script>
+<script src="js/tag.js?v=1255"></script>
+<script src="js/tourney.js?v=1255"></script>
+<script src="js/rumble.js?v=1255"></script>
+<script src="js/story.js?v=1255"></script>
+<script src="js/modes.js?v=1255"></script>
+<script src="js/medals.js?v=1255"></script>
+<script src="js/firebase-config.js?v=1255"></script>
+<script src="js/online.js?v=1255"></script>
+<script src="js/pad.js?v=1255"></script>
+<script src="js/net.js?v=1255"></script>
+<script src="js/main.js?v=1255"></script>
 </body>
 </html>
