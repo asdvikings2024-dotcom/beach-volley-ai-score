@@ -227,9 +227,9 @@ body.in-fight #g-pause{display:block}body.demo #g-pause,body.in-fight.touch #g-p
 #touch{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
 body.in-fight.touch #touch{display:block}
 #t-zone{position:absolute;left:0;top:14%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
-#t-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));--s:clamp(130px,26vmin,230px);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:none}
+#t-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));--s:clamp(150px,30vmin,250px);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:none}
 #t-knob{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);will-change:transform;transition:none;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid #fff}
-#t-btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));--b:clamp(56px,11.5vmin,96px);display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b));gap:clamp(8px,1.6vmin,16px);pointer-events:auto;touch-action:none}
+#t-btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));--b:clamp(62px,13vmin,108px);display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b));gap:clamp(8px,1.6vmin,16px);pointer-events:auto;touch-action:none}
 #t-dummy{display:none;position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#9fe8ff;border:1px solid #9fe8ff;font-size:13px;padding:6px 10px}
 body.training #t-dummy{display:block}#t-rec,#t-box{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#ff8fa3;border:1px solid #ff8fa3;font-size:13px;padding:6px 10px;border-radius:8px}#t-rec{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}#t-box{top:calc(max(8px,env(safe-area-inset-top)) + 124px);color:#9fe8ff;border-color:#9fe8ff}body.training #t-rec,body.training #t-box{display:block}
 #t-btns button{border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-size:clamp(14px,2.4vmin,22px);background:rgba(20,24,36,.4);padding:0}
@@ -240,6 +240,7 @@ body.training #t-dummy{display:block}#t-rec,#t-box{display:none;position:absolut
 #t-btns .t-tag{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);width:var(--b);height:calc(var(--b) * .8);border-color:#ffcf2e!important;font-size:12px}#t-btns .t-tag{bottom:calc(var(--b) * 1.05)}#t-btns .t-as{bottom:calc(var(--b) * 2)}body.tag #t-btns .t-tag{display:block}
 #t-jump{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);bottom:0;width:var(--b);height:var(--b);border-color:#7dff9b!important}body.rumble #t-jump{display:block}
 #t-btns .t-ex{position:absolute;top:calc(var(--b) * -.62);height:calc(var(--b) * .5);width:calc(var(--b) * 1.45);border-radius:14px!important;font-size:clamp(11px,1.8vmin,15px);font-weight:900}#t-btns .t-au{right:0;border-color:#ffcf2e!important;background:linear-gradient(90deg,rgba(255,120,0,.55),rgba(255,207,46,.55))}#t-btns .t-ta{right:calc(var(--b) * 1.6);border-color:#9fe8ff!important}#t-btns .t-pv{right:calc(var(--b) * 3.2);border-color:#d68cff!important;background:rgba(110,40,160,.5)}
+#t-tech{position:absolute;left:calc(-1.25 * var(--b) - 14px);bottom:0;width:calc(var(--b) * 1.15);height:var(--b);border-color:#ffcf2e!important;background:rgba(255,160,0,.35)!important;font-size:clamp(11px,1.9vmin,15px);font-weight:900;line-height:1.05}#t-tech small{display:block;font-size:.62em;opacity:.8;font-weight:700}body.rumble #t-tech{display:none}
 #t-btns [data-btn=SU]{border-color:#ffcf2e;background:rgba(200,16,46,.6)}
 #t-pause{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.6);font-size:13px;padding:6px 10px}
 @media (max-width:760px){
@@ -455,7 +456,7 @@ body.touch #t-confirm{display:none}
   <button class="back">INDIETRO</button></div></section>
 
 <section id="train-menu" class="screen"><div class="panel menu"><h2>ALLENAMENTO</h2>
-  <button data-train="tutorial" class="primary">TUTORIAL<small>10 passi: movimento, parata, combo, speciali, prese, super.</small></button>
+  <button data-train="tutorial" class="primary">TUTORIAL<small>12 passi: movimento, parata, combo, speciali, tecniche, prese, super.</small></button>
   <button data-train="trials">PROVE COMBO<small>5 combo da imparare per ogni lottatore.</small></button>
   <button data-train="free">LIBERO<small>Manichino, barra infinita, dati dei frame.</small></button>
   <button class="back">INDIETRO</button></div></section>
@@ -512,34 +513,34 @@ body.touch #t-confirm{display:none}
 <div id="rotate"><div class="ph"></div>GIRA IL TELEFONO<small>King of the Court si gioca in orizzontale</small></div>
 <div id="touch">
   <div id="t-zone"></div><div id="t-stick"><div id="t-knob"></div></div>
-  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="DR" class="t-ex t-ta t-dr">DRIVE</button><button data-btn="TA" class="t-ex t-pv">PROVOCA</button></div>
+  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER</button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="DR" class="t-ex t-ta t-dr">DRIVE</button><button data-btn="TA" class="t-ex t-pv">PROVOCA</button><button data-btn="TE" id="t-tech">TECNICA<small>← per la 2ª</small></button></div>
   <button id="t-pause">Ⅱ PAUSA · MENU</button><button id="t-dummy">MANICHINO</button><button id="t-rec">● REC</button><button id="t-box">RIQUADRI</button>
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1250"></script>
-<script src="js/engine.js?v=1250"></script>
-<script src="js/ai.js?v=1250"></script>
-<script src="js/render.js?v=1250"></script>
-<script src="js/fx.js?v=1250"></script>
-<script src="js/vfx.js?v=1250"></script>
-<script src="js/spirit.js?v=1250"></script>
-<script src="js/streethud.js?v=1250"></script>
-<script src="js/fatality.js?v=1250"></script>
-<script src="js/volley.js?v=1250"></script>
-<script src="js/crowd.js?v=1250"></script>
-<script src="js/arenafx.js?v=1250"></script>
-<script src="js/replay.js?v=1250"></script>
-<script src="js/tag.js?v=1250"></script>
-<script src="js/tourney.js?v=1250"></script>
-<script src="js/rumble.js?v=1250"></script>
-<script src="js/story.js?v=1250"></script>
-<script src="js/modes.js?v=1250"></script>
-<script src="js/medals.js?v=1250"></script>
-<script src="js/firebase-config.js?v=1250"></script>
-<script src="js/online.js?v=1250"></script>
-<script src="js/pad.js?v=1250"></script>
-<script src="js/net.js?v=1250"></script>
-<script src="js/main.js?v=1250"></script>
+<script src="js/data.js?v=1252"></script>
+<script src="js/engine.js?v=1252"></script>
+<script src="js/ai.js?v=1252"></script>
+<script src="js/render.js?v=1252"></script>
+<script src="js/fx.js?v=1252"></script>
+<script src="js/vfx.js?v=1252"></script>
+<script src="js/spirit.js?v=1252"></script>
+<script src="js/streethud.js?v=1252"></script>
+<script src="js/fatality.js?v=1252"></script>
+<script src="js/volley.js?v=1252"></script>
+<script src="js/crowd.js?v=1252"></script>
+<script src="js/arenafx.js?v=1252"></script>
+<script src="js/replay.js?v=1252"></script>
+<script src="js/tag.js?v=1252"></script>
+<script src="js/tourney.js?v=1252"></script>
+<script src="js/rumble.js?v=1252"></script>
+<script src="js/story.js?v=1252"></script>
+<script src="js/modes.js?v=1252"></script>
+<script src="js/medals.js?v=1252"></script>
+<script src="js/firebase-config.js?v=1252"></script>
+<script src="js/online.js?v=1252"></script>
+<script src="js/pad.js?v=1252"></script>
+<script src="js/net.js?v=1252"></script>
+<script src="js/main.js?v=1252"></script>
 </body>
 </html>

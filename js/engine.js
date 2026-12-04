@@ -134,7 +134,7 @@ function specialMove(f,type,lvl){ // lvl 0 = leggero, 1 = forte, 2 = EX (mezza b
     box:{x:-5,y:-440,w:120,h:340},invulnTo:lvl?10:6,rise:sp.vy[lvl],riseVx:lvl?3.2:2.2,knockdown:true,multi:lvl?2:1,rehit:6,antiAir:true,stop:13};
   if(type==='rush') return {...base,su:9,ac:Math.round(240/sp.speed[lvl]),rc:17,pose:sp.pose,wind:POSE.wind,lunge:0,dmg:sp.dmg,hs:18,bs:14,
     box:{x:5,y:-310,w:140,h:200},move:sp.speed[lvl],multi:sp.hits[lvl],rehit:7,armor:sp.armor?1:0,knockdownLast:true,push:10,afterimg:true};
-  if(type==='grab') return {...base,su:6,ac:3,rc:42,pose:POSE.push,wind:POSE.wind,lunge:26,dmg:sp.dmg,level:'throw',command:true,box:{x:0,y:-300,w:125,h:260},stop:16};
+  if(type==='grab') return {...base,su:6,ac:3,rc:56,pose:POSE.push,wind:POSE.wind,lunge:26,dmg:sp.dmg,level:'throw',command:true,box:{x:0,y:-300,w:125,h:260},stop:16};
   if(type==='counter') return {...base,su:4,ac:22,rc:16,pose:POSE.block,wind:POSE.wind,lunge:0,counter:true,dmg:sp.dmg,noLimb:true,level:'mid'};
   if(type==='dive') return {...base,su:5,ac:60,rc:10,pose:POSE.kickMid,lunge:0,dmg:sp.dmg,hs:19,bs:13,box:{x:20,y:-140,w:120,h:120},level:'high',dive:true,air:true,stop:10,push:12};
   return null;
@@ -317,7 +317,8 @@ function readHuman(f,o){
   // presa normale: avanti/indietro + pugno forte da vicino
   if(p.HP&&(d===6||d===4)&&!airborne(f)&&dist(f,o)<(95+40)*f.sz&&!airborne(o)&&!['hitstun','blockstun','knockdown','wakeup','thrown'].includes(o.state)&&neutral(f))want.push('throw');
   // tecniche: avanti + calcio forte / indietro + calcio forte (a terra)
-  if(p.HK&&!airborne(f)&&TECH[f.c.id]){const fw=d===6,bk=d===4;if(fw)want.push('techA');else if(bk)want.push('techB')}
+  const teBtn=f.side===0&&f.control==='human'&&typeof window!=='undefined'&&window.TECH_TAP!=null&&G.frame-window.TECH_TAP<10;
+  if(p.HK&&!airborne(f)&&TECH[f.c.id]){const fw=d===6||teBtn&&!DIRS_BACK.includes(d),bk=d===4||teBtn&&DIRS_BACK.includes(d);if(fw)want.push('techA');else if(bk)want.push('techB');if(teBtn)window.TECH_TAP=null}
   // super salto dopo il launcher
   if(isUp(d)&&f.state==='attack'&&f.move.launch&&f.hasHit)want.push('superjump');
   // normali
@@ -559,6 +560,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
     const chip=m.special||fromProj?Math.round(m.dmg*.15):d.burnout?Math.round(m.dmg*.1):0;
     if(chip){d.hp=Math.max(G.training?1:0,d.hp-chip); if(d.hp<=0)return koHit(a,d,pt,m)}
     pushApart(a,d,(m.push||8)*1.1);if(m.heavy)addDust(d.x-a.face*30,FLOOR,.5);
+    if(!fromProj&&!airborne(a)){const corner=!G.ring&&(d.x<52+140||d.x>STAGE_W-52-140);a.push=(a.push||0)-a.face*((m.heavy?6:3.5)+(corner?5:0))}
     a.meter=Math.min(3000,a.meter+(m.dmg*.25|0));d.meter=Math.min(3000,d.meter+(m.dmg*.45|0));if(!m.drive&&!d.burnout)d.drive=Math.min(DRIVE_MAX,d.drive+12);d.guardFx=14;
     G.hitstop=Math.max(G.hitstop,Math.round((m.stop||8)*.8));
     addSpark(pt.x,pt.y,'block');emit('sfx',{name:'block',rate:m.heavy?.85:1.1});
@@ -670,7 +672,7 @@ function techMove(f,which){
     su:T.su,ac:T.ac,rc:T.rc,dmg:T.dmg,hs:20,bs:14,box:T.box,lunge:T.step||0,pose:POSE.strong,wind:POSE.wind,push:12};
   for(const k of ['multi','rehit','move','armor','invulnTo','launch','knockdown','antiAir','counter','rise','riseVx','act','acts','quake','bolt','hop','wall'])if(T[k]!==undefined)m[k]=T[k];
   if(T.lastKD)m.knockdownLast=true;
-  if(T.grab){m.level='throw';m.command=true;m.grabPath=T.grab;m.act=1;m.hs=0;m.bs=0;m.stop=16;if(T.hopGrab)m.hopGrab=true}
+  if(T.grab){m.level='throw';m.command=true;m.grabPath=T.grab;m.act=1;m.hs=0;m.bs=0;m.stop=16;m.rc=(m.rc||36)+16;m.dmg=Math.round(m.dmg*.9);if(T.hopGrab)m.hopGrab=true}
   if(T.counter){m.box=null;m.noLimb=true}
   if(m.rise){m.multi=1}
   return m;

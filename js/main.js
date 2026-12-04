@@ -297,8 +297,8 @@ function setupTouch(){
       document.querySelectorAll('.touch-toggle').forEach(b=>b.textContent='TASTI A SCHERMO: ON')}},{passive:true});
   document.querySelectorAll('[data-btn]').forEach(el=>{
     const k=el.dataset.btn;
-    const keys=k==='DR'?['HP','HK']:[k];   // DRIVE = PF+CF insieme
-    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();for(const q of keys){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+    const keys=k==='DR'?['HP','HK']:k==='TE'?['HK']:[k];   // DRIVE = PF+CF insieme; TECNICA = CF con la tecnica (← per la seconda)
+    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;for(const q of keys){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
     const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
@@ -760,7 +760,7 @@ function splashWait(){
     $('#press-start').textContent=matchMedia('(pointer:coarse)').matches?'TOCCA PER INIZIARE':'PREMI START';
     APP.screen='loading';let gone=false;
     const go=()=>{if(gone)return;gone=true;window.splashGo=null;initAudio();autoFullscreen();APP.started=true;G.phase='menu';menuMusic();sfx('super',1.2,.8);sfx('crowd',1,.4);
-      ld.classList.add('go');removeEventListener('keydown',go);ld.removeEventListener('pointerdown',go);setTimeout(res,520)};
+      ld.classList.add('go');removeEventListener('keydown',go);ld.removeEventListener('pointerdown',go);setTimeout(res,520);setTimeout(firstTimeTip,1400)};
     window.splashGo=go;addEventListener('keydown',go);ld.addEventListener('pointerdown',go);
     const pp=()=>{if(gone)return;if(padList().some(p=>p.buttons[0]?.pressed||p.buttons[9]?.pressed))go();else requestAnimationFrame(pp)};pp();
   });
@@ -939,3 +939,19 @@ function hitBuzz(e){const v=1-e.who;buzz(v,e.super?120:45,e.super?.9:.5);buzz(e.
   q('#t-settings').addEventListener('click',e=>{if(e.target.id==='t-settings')q('#ts-close').click()});
   setTimeout(sync,300);setInterval(()=>{if(APP.screen==='title')sync()},1500);
 })();
+
+// Primo avvio: proposta del tutorial (una volta sola)
+function firstTimeTip(){
+  let asked=null;try{asked=localStorage.getItem('kotc-tutask')}catch(e){}
+  if(asked||(typeof SAVE!=='undefined'&&SAVE.tut)||APP.screen!=='title')return;
+  try{localStorage.setItem('kotc-tutask','1')}catch(e){}
+  const o=document.createElement('div');o.id='tut-ask';
+  o.style.cssText='position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(5,5,12,.78)';
+  o.innerHTML='<div style="max-width:min(520px,90vw);background:#0c1120;border:3px solid #ffcf2e;padding:22px 24px;text-align:center;color:#fff;font:16px system-ui,sans-serif">'+
+    '<div style="font:30px KOTC,Impact,sans-serif;color:#ffcf2e;letter-spacing:1px;margin-bottom:8px">PRIMA VOLTA SUL COURT?</div>'+
+    '<p style="margin:0 0 16px;line-height:1.4">In 2 minuti impari a muoverti, parare (anche in aria), fare combo, mosse speciali, tecniche e super.</p>'+
+    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="tut-yes" class="primary" style="min-width:200px;font-size:20px;padding:12px 18px">SÌ, TUTORIAL</button><button id="tut-no" style="min-width:160px;font-size:18px;padding:12px 18px">GIOCO SUBITO</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('#tut-yes').onclick=()=>{o.remove();APP.trainKind='tutorial';openSelect('training')};
+  o.querySelector('#tut-no').onclick=()=>o.remove();
+}

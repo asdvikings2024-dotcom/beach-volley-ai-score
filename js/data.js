@@ -33,7 +33,7 @@ const BASE_MOVES={
 //  fireball (↓↘→ + P), rising (→↓↘ + P), rush (↓↙← + K),
 //  grab (←↙↓↘→ + P, presa di comando), dive (in salto ↓↘→ + K)
 const CHARS=[
- {id:'fonzie', quote:'La sabbia è casa mia. Tu sei solo di passaggio.', winq:'Torna quando avrai imparato a stare in piedi sulla sabbia.', name:'FONZIE', style:'Beach Kickboxing · equilibrato', h:330, hp:1190, dmg:1.02, walkF:5.80, walkB:4.42, dash:13, jumpX:4.6,
+ {id:'fonzie', quote:'La sabbia è casa mia. Tu sei solo di passaggio.', winq:'Torna quando avrai imparato a stare in piedi sulla sabbia.', name:'FONZIE', style:'Beach Kickboxing · equilibrato', h:330, hp:1165, dmg:1.093, walkF:5.80, walkB:4.42, dash:13, jumpX:4.6,
   color:'#55e7ef', accent:'#1d7cff', music:'court-ignition',
   specials:{
    fireball:{name:'BEACH BLAST', fx:0, speed:[7.5,10.5], dmg:85, size:120},
@@ -42,7 +42,7 @@ const CHARS=[
   },
   super:{name:'BEACH STORM', kind:'beam', fx:0, hits:6, dmg:55},
  },
- {id:'pask', quote:'Alza il volume: questo è il mio pezzo.', winq:'Fine del set. Applausi, grazie.', name:'IL DJ', style:'Lotta · prese potenti', h:336, hp:1240, dmg:1.0, walkF:5.13, walkB:4.03, dash:12, jumpX:4.2,
+ {id:'pask', quote:'Alza il volume: questo è il mio pezzo.', winq:'Fine del set. Applausi, grazie.', name:'IL DJ', style:'Lotta · prese potenti', h:336, hp:1280, dmg:1.093, walkF:5.13, walkB:4.03, dash:12, jumpX:4.2,
   color:'#ffc369', accent:'#ff5a2c', music:'asphalt-fury',
   specials:{
    fireball:{name:'BASS DROP', fx:2, speed:[6,8], dmg:75, size:140},
@@ -51,7 +51,7 @@ const CHARS=[
   },
   super:{name:'DROP FINALE', kind:'wave', fx:2, hits:6, dmg:48},
  },
- {id:'presidente', quote:'Il Court ha un solo Presidente.', winq:'Mozione respinta. Si chiude la seduta.', name:'IL PRESIDENTE', style:'Potenza · lento ma devastante', h:350, hp:1280, dmg:1.0, walkF:4.59, walkB:3.64, dash:11, jumpX:4.0,
+ {id:'presidente', quote:'Il Court ha un solo Presidente.', winq:'Mozione respinta. Si chiude la seduta.', name:'IL PRESIDENTE', style:'Potenza · lento ma devastante', h:350, hp:1320, dmg:1.033, walkF:4.59, walkB:3.64, dash:11, jumpX:4.0,
   color:'#ffd44d', accent:'#ff3b1f', music:'last-throne',
   specials:{
    fireball:{name:'DECRETO REALE', fx:1, speed:[5,6.8], dmg:95, size:150},
@@ -60,7 +60,7 @@ const CHARS=[
   },
   super:{name:'DOMINIO DEL COURT', kind:'rush', hits:7, dmg:48},
  },
- {id:'mamba', quote:'Non mi vedrai arrivare.', winq:'Troppo lento. Molto troppo lento.', name:'MAMBA', style:'Velocità · pressione e mixup', h:322, hp:1220, dmg:1.03, walkF:6.75, walkB:5.07, dash:16, jumpX:5.2,
+ {id:'mamba', quote:'Non mi vedrai arrivare.', winq:'Troppo lento. Molto troppo lento.', name:'MAMBA', style:'Velocità · pressione e mixup', h:322, hp:1230, dmg:1.004, walkF:6.75, walkB:5.07, dash:16, jumpX:5.2,
   color:'#6cff81', accent:'#0aa84f', music:'asphalt-fury',
   specials:{
    rush:{name:'SCATTO VIPERA', pose:POSE.strong, speed:[10,13], hits:[1,2], dmg:60},
@@ -69,7 +69,7 @@ const CHARS=[
   },
   super:{name:'MORSO MORTALE', kind:'rush', hits:9, dmg:36},
  },
- {id:'ironhand', quote:'Guardia alta. Ti servirà.', winq:'Il ferro non si piega.', name:'IRON HAND', style:'Boxe · contrattacco', h:332, hp:1220, dmg:1.02, walkF:5.67, walkB:4.55, dash:13, jumpX:4.4,
+ {id:'ironhand', quote:'Guardia alta. Ti servirà.', winq:'Il ferro non si piega.', name:'IRON HAND', style:'Boxe · contrattacco', h:332, hp:1230, dmg:1.067, walkF:5.67, walkB:4.55, dash:13, jumpX:4.4,
   color:'#81baff', accent:'#2c5cff', music:'court-ignition',
   specials:{
    rush:{name:'PUGNO DI FERRO', pose:POSE.strong, speed:[9,12], hits:[1,1], dmg:100},
@@ -78,7 +78,7 @@ const CHARS=[
   },
   super:{name:'RAFFICA D’ACCIAIO', kind:'rush', hits:10, dmg:33},
  },
- {id:'showbird', quote:'Sorridi, ti stanno guardando tutti.', winq:'Lo spettacolo è finito. Il pubblico ha scelto.', name:'SHOWBIRD', style:'Acrobazie · gioco aereo', h:328, hp:1210, dmg:1.06, walkF:6.08, walkB:4.68, dash:14, jumpX:5.0,
+ {id:'showbird', quote:'Sorridi, ti stanno guardando tutti.', winq:'Lo spettacolo è finito. Il pubblico ha scelto.', name:'SHOWBIRD', style:'Acrobazie · gioco aereo', h:328, hp:1320, dmg:1.063, walkF:6.08, walkB:4.68, dash:14, jumpX:5.0,
   color:'#dc8aff', accent:'#8a2cff', music:'asphalt-fury',
   specials:{
    fireball:{name:'VENTAGLIO REALE', fx:3, speed:[6.5,9.5], dmg:80, size:120},
@@ -87,7 +87,7 @@ const CHARS=[
   },
   super:{name:'TEMPESTA DI PIUME', kind:'beam', fx:3, hits:6, dmg:52},
  },
- {id:'titanico', quote:'Più grosso sei, più rumore fai cadendo.', winq:'Ti avevo avvisato: pesa tutto, qui.', name:'TITANICO', style:'Presa e potenza · lento', h:342, hp:1240, dmg:1.0, walkF:4.73, walkB:3.77, dash:11, jumpX:4.0,
+ {id:'titanico', quote:'Più grosso sei, più rumore fai cadendo.', winq:'Ti avevo avvisato: pesa tutto, qui.', name:'TITANICO', style:'Presa e potenza · lento', h:342, hp:1225, dmg:1.101, walkF:4.73, walkB:3.77, dash:11, jumpX:4.0,
   color:'#ff8b69', accent:'#d6281f', music:'last-throne',
   specials:{
    grab:{name:'MANI GIGANTI', dmg:180},
@@ -96,7 +96,7 @@ const CHARS=[
   },
   super:{name:'TERREMOTO', kind:'wave', fx:2, hits:6, dmg:50},
  },
- {id:'cris', quote:'Uno, due... già fatto.', winq:'Hai sbattuto le palpebre? Peccato.', name:'CRIS', style:'Velocità pura · scatti', h:326, hp:1200, dmg:1.04, walkF:7.16, walkB:5.33, dash:17, jumpX:5.4,
+ {id:'cris', quote:'Uno, due... già fatto.', winq:'Hai sbattuto le palpebre? Peccato.', name:'CRIS', style:'Velocità pura · scatti', h:326, hp:1155, dmg:0.984, walkF:7.16, walkB:5.33, dash:17, jumpX:5.4,
   color:'#a6ff45', accent:'#2fae22', music:'asphalt-fury',
   specials:{
    rush:{name:'SCATTO FULMINEO', pose:POSE.kickMid, speed:[11,14], hits:[2,2], dmg:50},
@@ -105,7 +105,7 @@ const CHARS=[
   },
   super:{name:'LAMPO NEON', kind:'rush', hits:11, dmg:30},
  },
- {id:'re', quote:'Inginocchiati, o ti ci metto io.', winq:'Il trono resta mio. Come sempre.', name:'IL RE', style:'Regale · zone e contrattacco', h:338, hp:1230, dmg:1.0, walkF:5.13, walkB:4.03, dash:12, jumpX:4.3,
+ {id:'re', quote:'Inginocchiati, o ti ci metto io.', winq:'Il trono resta mio. Come sempre.', name:'IL RE', style:'Regale · zone e contrattacco', h:338, hp:1325, dmg:1.058, walkF:5.13, walkB:4.03, dash:12, jumpX:4.3,
   color:'#ffe389', accent:'#c8102e', music:'last-throne',
   specials:{
    fireball:{name:'ONDA REALE', fx:1, speed:[6,8.5], dmg:85, size:140},
@@ -114,7 +114,7 @@ const CHARS=[
   },
   super:{name:'CORTE REALE', kind:'wave', fx:2, hits:6, dmg:50},
  },
- {id:'mirko', quote:'Sole alto, niente scuse.', winq:'Abbronzatura perfetta, vittoria perfetta.', name:'MIRKO', style:'Sole e sabbia · tuttofare', h:330, hp:1230, dmg:1.05, walkF:5.94, walkB:4.55, dash:13, jumpX:4.6,
+ {id:'mirko', quote:'Sole alto, niente scuse.', winq:'Abbronzatura perfetta, vittoria perfetta.', name:'MIRKO', style:'Sole e sabbia · tuttofare', h:330, hp:1295, dmg:1.075, walkF:5.94, walkB:4.55, dash:13, jumpX:4.6,
   color:'#ffe45b', accent:'#ff8a00', music:'court-ignition',
   specials:{
    fireball:{name:'BATTUTA SOLARE', fx:0, speed:[8,11], dmg:80, size:115},
@@ -123,7 +123,7 @@ const CHARS=[
   },
   super:{name:'SOLE A PICCO', kind:'beam', fx:0, hits:6, dmg:54},
  },
- {id:'principe', quote:'Eleganza prima di tutto. Poi il dolore.', winq:'Classe. Non si compra, si dimostra.', name:'IL PRINCIPE', style:'Tecnica · contrattacchi', h:330, hp:1180, dmg:1.0, walkF:6.08, walkB:4.81, dash:14, jumpX:4.8,
+ {id:'principe', quote:'Eleganza prima di tutto. Poi il dolore.', winq:'Classe. Non si compra, si dimostra.', name:'IL PRINCIPE', style:'Tecnica · contrattacchi', h:330, hp:1300, dmg:1.043, walkF:6.08, walkB:4.81, dash:14, jumpX:4.8,
   color:'#d48cff', accent:'#7a1fd6', music:'asphalt-fury',
   specials:{
    rush:{name:'COLPO DI CLASSE', pose:POSE.kickHigh, speed:[9.5,12.5], hits:[1,2], dmg:60},
@@ -132,7 +132,7 @@ const CHARS=[
   },
   super:{name:'ELEGANZA FATALE', kind:'rush', hits:10, dmg:33},
  },
- {id:'bagheer', quote:'Ti seguo da tre isolati.', winq:'La giungla non perdona.', name:'IL BAGHEER', style:'Predatore · prese e agguati', h:334, hp:1250, dmg:1.06, walkF:5.67, walkB:4.42, dash:14, jumpX:4.6,
+ {id:'bagheer', quote:'Ti seguo da tre isolati.', winq:'La giungla non perdona.', name:'IL BAGHEER', style:'Predatore · prese e agguati', h:334, hp:1180, dmg:1.006, walkF:5.67, walkB:4.42, dash:14, jumpX:4.6,
   color:'#bdff55', accent:'#3f8f00', music:'asphalt-fury',
   specials:{
    rush:{name:'ARTIGLIO VERDE', pose:POSE.push, speed:[9,12], hits:[2,2], dmg:48},
@@ -141,7 +141,7 @@ const CHARS=[
   },
   super:{name:'CACCIA NOTTURNA', kind:'rush', hits:9, dmg:37},
  },
- {id:'coach', quote:"Fischio d'inizio. Corri.", winq:'Allenamento finito. Domani si ricomincia, per te.', name:'IL COACH', style:'Potenza assoluta · armatura', h:336, hp:1220, dmg:1.0, walkF:5.00, walkB:3.90, dash:12, jumpX:4.2,
+ {id:'coach', quote:"Fischio d'inizio. Corri.", winq:'Allenamento finito. Domani si ricomincia, per te.', name:'IL COACH', style:'Potenza assoluta · armatura', h:336, hp:1195, dmg:1.048, walkF:5.00, walkB:3.90, dash:12, jumpX:4.2,
   color:'#ffbc43', accent:'#d6281f', music:'last-throne',
   specials:{
    rush:{name:'SCHIANTO DEL COACH', pose:POSE.push, speed:[8,10.5], hits:[1,1], dmg:100, armor:true},
@@ -150,7 +150,7 @@ const CHARS=[
   },
   super:{name:'TIME OUT', kind:'wave', fx:2, hits:6, dmg:50},
  },
- {id:'blueace', quote:'Servizio, punto, partita. Sempre.', winq:'Oro. Come sempre.', name:'BLUE ACE', style:'Campione azzurro · tutto al massimo', h:332, hp:1340, dmg:1.13, walkF:7.2, walkB:5.5, dash:14, jumpX:4.9,
+ {id:'blueace', quote:'Servizio, punto, partita. Sempre.', winq:'Oro. Come sempre.', name:'BLUE ACE', style:'Campione azzurro · tutto al massimo', h:332, hp:1250, dmg:1.088, walkF:7.2, walkB:5.5, dash:14, jumpX:4.9,
   color:'#ffd23a', accent:'#1e6bff', music:'court-ignition',
   specials:{
    fireball:{name:'ACE DORATO', fx:0, speed:[9,12.5], dmg:88, size:120},
@@ -159,7 +159,7 @@ const CHARS=[
   },
   super:{name:'MEDAGLIA D\'ORO', kind:'beam', fx:0, hits:7, dmg:56},
  },
- {id:'stallion', quote:'Sabbia, sole e un pugno che arriva da lontano.', winq:'Ti è andata male: oggi la rete non c\'era.', name:'ITALIAN STALLION', style:'Beach volley · salti e potenza', h:332, hp:1260, dmg:1.04, walkF:6.4, walkB:4.9, dash:13.5, jumpX:4.8,
+ {id:'stallion', quote:'Sabbia, sole e un pugno che arriva da lontano.', winq:'Ti è andata male: oggi la rete non c\'era.', name:'ITALIAN STALLION', style:'Beach volley · salti e potenza', h:332, hp:1170, dmg:1.012, walkF:6.4, walkB:4.9, dash:13.5, jumpX:4.8,
   color:'#ffd400', accent:'#1b2f7a', music:'court-ignition',
   specials:{
    fireball:{name:'BATTUTA BOMBA', fx:0, speed:[8,11], dmg:84, size:125},
@@ -168,7 +168,7 @@ const CHARS=[
   },
   super:{name:'GALOPPO TRICOLORE', kind:'rush', hits:8, dmg:30},
  },
- {id:'marco', quote:'Graffi e sabbia: la caccia è aperta.', winq:'Ti ho fiutato da lontano.', name:'MARCO', style:'Furia felina · balzi e calci', h:330, hp:1180, dmg:1.03, walkF:6.8, walkB:5.2, dash:14, jumpX:5.0,
+ {id:'marco', quote:'Graffi e sabbia: la caccia è aperta.', winq:'Ti ho fiutato da lontano.', name:'MARCO', style:'Furia felina · balzi e calci', h:330, hp:1205, dmg:1.011, walkF:6.8, walkB:5.2, dash:14, jumpX:5.0,
   color:'#7dff3a', accent:'#1d6b1a', music:'court-ignition',
   specials:{
    fireball:{name:'RUGGITO VERDE', fx:3, speed:[7.5,10.5], dmg:80, size:120},
@@ -184,6 +184,9 @@ const CHAR_STATS={fonzie:{v:5,p:8,r:2},pask:{v:8,p:8,r:6},presidente:{v:1,p:7,r:
 for(const c of CHARS){const S=CHAR_STATS[c.id];if(!S)continue;c.stats=S;
   c.walkF=+(4.5+(S.v-1)*.3).toFixed(2);c.walkB=+(c.walkF*.76).toFixed(2);c.dash=+(10.5+(S.v-1)*.35).toFixed(2);c.jumpX=+(3.9+(S.v-1)*.11).toFixed(2);
   c.dmg=+(.86+(S.p-1)*.03).toFixed(3);c.hp=Math.round(1100+(S.r-1)*26)}
+// bilanciamento (da migliaia di incontri automatici CPU contro CPU): vita e danno finali
+const BALANCE={fonzie:[1165,1.093],pask:[1280,1.093],presidente:[1320,1.033],mamba:[1230,1.004],ironhand:[1230,1.067],showbird:[1320,1.063],titanico:[1225,1.101],cris:[1155,.984],re:[1325,1.058],mirko:[1295,1.075],principe:[1300,1.043],bagheer:[1180,1.006],coach:[1195,1.048],blueace:[1250,1.088],stallion:[1170,1.012],marco:[1205,1.011]};
+for(const c of CHARS){const B=BALANCE[c.id];if(B){c.hp=B[0];c.dmg=B[1]}}
 
 
 

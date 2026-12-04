@@ -180,6 +180,8 @@ const TUTORIAL=[
  {t:'Para in basso: tieni GIÙ-INDIETRO contro il calcio basso',dummy:'attackLow',ok:(a,d,T)=>(a.state==='blockstun'&&a.t===1&&a.crouching&&++T.cnt>=2),prog:T=>T.cnt+'/2'},
  {t:'Combo: avvicinati e colpisci 3 volte di fila (es. GIÙ+CL, GIÙ+PL, PF)',ok:(a,d,T)=>T.combo>=3},
  {t:'Mossa speciale: ↓ → + pugno, oppure il tasto SP',ok:a=>a.state==='attack'&&a.move&&a.move.special&&!a.move.super},
+ {t:'Tecnica: AVANTI + CF (sul telefono tasto TECNICA)',ok:a=>a.state==='attack'&&a.move&&a.move.tech||a.state==='throwing'&&a.throwMove&&a.throwMove.grabPath},
+ {t:'Para in aria: salta e tieni INDIETRO quando il manichino attacca',dummy:'attack',ok:(a,d,T)=>(a.state==='blockstun'&&a.y<FLOOR-20)||(a.state==='blockstun'&&a.t===1&&++T.cnt>=3),prog:T=>T.cnt+'/3'},
  {t:'Presa: da vicino premi PL + CL insieme',ok:a=>a.state==='throwing'},
  {t:'SUPER: premi il tasto SUPER (o ↓→↓→ + pugno)',ok:a=>a.state==='superRush'||(a.state==='attack'&&a.move&&a.move.super)},
 ];

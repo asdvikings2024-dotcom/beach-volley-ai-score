@@ -32,6 +32,12 @@ function aiThink(f,o){
   const once=(key,fn)=>{ if(ai.seen[key])return; ai.seen[key]=true; fn() };
   const after=(key,frames)=>{ if(ai.react[key]===undefined)ai.react[key]=ai.t; return ai.t-ai.react[key]>=frames };
   if(ai.fbCool>0)ai.fbCool--;
+  // ---- impara le abitudini dell'avversario (salti e prese ripetute) e si adatta
+  ai.habit=ai.habit||{jump:0,grab:0,seenAtk:-1};
+  if(o.state==='prejump'&&o.t===1)ai.habit.jump=Math.min(6,ai.habit.jump+1);
+  if(o.state==='attack'&&o.move&&o.move.level==='throw'&&o.atkId!==ai.habit.seenAtk){ai.habit.seenAtk=o.atkId;ai.habit.grab=Math.min(6,ai.habit.grab+1)}
+  if(ai.t%240===0){ai.habit.jump=Math.max(0,ai.habit.jump-1);ai.habit.grab=Math.max(0,ai.habit.grab-1)}
+  D.aa=Math.min(.95,D.aa+.08*ai.habit.jump);
 
   // ---- Drive: risponde a un Drive Impact col proprio (come in SF6) e a volte lo usa per sfondare
   if(f.drive!=null&&!f.burnout&&f.drive>=100&&!airborne(f)&&['idle','walk','crouch'].includes(f.state)){
@@ -82,6 +88,8 @@ function aiThink(f,o){
     if(after(key,D.react)){
       once(key,()=>{ai.aaPlan=roll(D.aa)?'hit':roll(D.block)?'block':'none'});
       if(ai.aaPlan==='hit'&&o.vy>-2&&o.y>FLOOR-330*o.sz){
+        const T=TECH[f.c.id],aa=T&&(T.A.antiAir?'A':T.B.antiAir?'B':null);
+        if(aa&&dd<220&&roll(.5)){c.action='tech'+aa;return}
         if(s.rising&&dd<230){c.action='risingH';return}
         if(dd<190){c.action='cHP';return}
       }
@@ -108,6 +116,9 @@ function aiThink(f,o){
     if(ai.guardPlan)return;
   }
 
+  // ---- contro chi abusa delle prese: da vicino scappa con uno scatto o un salto, oppure colpisce per primo
+  if(ai.habit.grab>=2&&dd<170&&!oAir&&['idle','walk','crouch'].includes(f.state)&&!(o.state==='attack')&&roll(.06*ai.habit.grab*(D.block+.2))){
+    const r=Math.random();c.action=r<.4?'dashB':r<.7?'jump7':'LP';return}
   // ---- gioco a distanza (neutral)
   ai.tick--;
   if(ai.tick<=0){
@@ -116,7 +127,7 @@ function aiThink(f,o){
     const want=lo+(hi-lo)*(1-D.aggro);
     if(dd>want+60) ai.dir=(dd>650&&roll(.25))?'dash':6;
     else if(dd<want-80) ai.dir=roll(.75)?4:6;
-    else ai.dir=roll(.5)?5:(roll(.5)?6:4);
+    else ai.dir=roll(.35)?5:roll(.3)?4:roll(.4)?3:6;   // fermo, indietro in guardia, avanzata bassa o passo avanti
     if(ai.dir==='dash'){c.action='dashF';ai.dir=6}
     // colpo a distanza
     if(s.fireball&&dd>380&&ai.fbCool===0&&roll(D.fireball)){c.action=roll(.5)?'fireballH':'fireballL';ai.fbCool=60+Math.random()*60}
