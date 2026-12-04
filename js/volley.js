@@ -11,21 +11,21 @@ function vbNetTop(){return FLOOR-345} // rete maschile 2,43 m: in proporzione a 
 const vbW=x=>x+G.cam.x;
 // statistiche da pallavolo (1-5): potenza della schiacciata, salto, difesa, muro
 const VB_ST={fonzie:[4,3,4,3],pask:[3,3,3,4],presidente:[5,2,2,5],mamba:[3,5,4,2],ironhand:[4,3,4,3],showbird:[3,5,3,3],titanico:[5,2,2,5],
-  cris:[3,4,5,2],re:[4,3,3,4],mirko:[4,4,3,3],principe:[3,4,4,3],bagheer:[4,4,3,3],coach:[4,3,3,4],blueace:[5,5,5,5],stallion:[4,4,4,4]};
+  cris:[3,4,5,2],re:[4,3,3,4],mirko:[4,4,3,3],principe:[3,4,4,3],bagheer:[4,4,3,3],coach:[4,3,3,4],blueace:[5,5,5,5],stallion:[4,4,4,4],marco:[4,3,4,4]};
 // schiacciata firmata di ogni personaggio: nome, colori e stile dell'effetto
 const VB_SIG={fonzie:['ONDA DEL LEVIATANO','#3ad0ff','#e8fbff','water'],pask:['DROP DEL BASSO','#b15cff','#ffe14d','sound'],
   presidente:['DECRETO FINALE','#ff3a2a','#2a0a06','heavy'],mamba:['MORSO DEL COBRA','#3dff6e','#0a3d17','cobra'],
   ironhand:['PUGNO DI FERRO','#cfd8e3','#ffffff','iron'],showbird:['ROVESCIATA NEON','#ff3df0','#3dfcff','neon'],
   titanico:['TERREMOTO','#ff8a1e','#4a2a10','quake'],cris:['LAMPO','#fff04a','#7ae6ff','bolt'],re:['COLPO REALE','#ffcf2e','#fff6c0','gold'],
   mirko:['SOLE A PICCO','#ff7a1a','#ffe35a','sun'],principe:["TAGLIO D'AURORA",'#7dffcf','#c47dff','aurora'],
-  bagheer:['ARTIGLIO DELLA PANTERA','#a8ff3a','#1a1a1a','claw'],coach:['FISCHIO FINALE','#ff5a5a','#ffffff','whistle'],blueace:['ACE DORATO','#ffd23a','#ffffff','sun'],stallion:['GALOPPO TRICOLORE','#ffd400','#2a8cff','bolt']};
+  bagheer:['ARTIGLIO DELLA PANTERA','#a8ff3a','#1a1a1a','claw'],coach:['FISCHIO FINALE','#ff5a5a','#ffffff','whistle'],blueace:['ACE DORATO','#ffd23a','#ffffff','sun'],stallion:['GALOPPO TRICOLORE','#ffd400','#2a8cff','bolt'],marco:['ARTIGLIO SMERALDO','#7dff3a','#d8ff9a','claw']};
 // colpi speciali (tavole vbX): nome e tipo di scia
 const VB_SPC={blueace:['SCHIACCIATA D\'ORO','beam'],fonzie:['SILURO DEL LEVIATANO','torp'],mirko:['MARTELLO DI ZEUS','zeus'],cris:['FRUSTATA LAMPO','zig'],coach:['COLPO DEL MAESTRO','beam'],
   principe:['DIAGONALE ELEGANTE','beam'],mamba:['MORSO DEL SERPENTE','zig'],bagheer:['ARTIGLIO DELLA PANTERA','claw'],ironhand:['MANO DI FERRO','beam'],
-  showbird:['COLPO DEL PAVONE','beam'],titanico:['SCHIACCIATA DEL TITANO','quake'],pask:['BATTUTA SINCOPATA','zig'],presidente:['MAZZATA PRESIDENZIALE','quake'],re:['PALLONETTO REALE','beam'],stallion:['ZAMPATA DELLO STALLONE','zig']};
+  showbird:['COLPO DEL PAVONE','beam'],titanico:['SCHIACCIATA DEL TITANO','quake'],pask:['BATTUTA SINCOPATA','zig'],presidente:['MAZZATA PRESIDENZIALE','quake'],re:['PALLONETTO REALE','beam'],stallion:['ZAMPATA DELLO STALLONE','zig'],marco:['TUFFO DELLA TIGRE','claw']};
 const VB_SPC_T=86;
 // scia della palla schiacciata per personaggio (indice nella tavola assets/fx/vb/balltrails.webp)
-const VB_BALLTRAIL={fonzie:8,titanico:7,mirko:2,showbird:11,re:6,ironhand:1,mamba:10,principe:9,presidente:1,coach:3,pask:5,bagheer:4,cris:4,blueace:6,stallion:2};
+const VB_BALLTRAIL={fonzie:8,titanico:7,mirko:2,showbird:11,re:6,ironhand:1,mamba:10,principe:9,presidente:1,coach:3,pask:5,bagheer:4,cris:4,blueace:6,stallion:2,marco:4};
 function vbSpcPos(t){const ph=Math.max(0,t-14)/21;const m=((ph%2)+2)%2;return m<1?m:2-m}
 function vbSpcZone(x){const d=Math.abs(x-.5);return d<.075?'perf':d<.23?'ok':'miss'}
 function vbSpecialStart(p){

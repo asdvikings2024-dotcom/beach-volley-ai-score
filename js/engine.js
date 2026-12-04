@@ -653,8 +653,10 @@ const TECH={
           B:{name:'ARTIGLI E GINOCCHIA',grab:'knees',dmg:160,su:6,ac:3,rc:36,box:{x:0,y:-300,w:130,h:260}}},
  coach:{A:{name:'CARICA DEL COACH',su:12,ac:18,rc:22,dmg:120,box:{x:20,y:-320,w:160,h:250},move:12,act:3,armor:2,knockdown:true},
         B:{name:'MARTELLO DOPPIO',su:16,ac:5,rc:26,dmg:135,box:{x:20,y:-420,w:180,h:420},level:'high',act:3,knockdown:true,quake:true}},
- stallion:{A:{name:'GINOCCHIATA AL VOLO',su:9,ac:8,rc:20,dmg:105,box:{x:10,y:-360,w:160,h:200},act:2,hop:true,step:30,knockdown:true},
-          B:{name:'SPINTA DA RETE',su:10,ac:5,rc:20,dmg:90,box:{x:20,y:-320,w:180,h:170},act:2,step:30,knockdown:true}},
+ stallion:{A:{name:'RAFFICA TRICOLORE',su:8,ac:22,rc:18,dmg:34,box:{x:20,y:-330,w:190,h:150},multi:4,rehit:5,acts:[1,2,3,4],step:26,lastKD:true},
+          B:{name:'CALCIO DEL COLOSSO',su:9,ac:16,rc:20,dmg:52,box:{x:20,y:-330,w:200,h:300},multi:2,rehit:8,acts:[2,3,4],step:20,lastKD:true}},
+ marco:{A:{name:'BALZO FELINO',su:10,ac:10,rc:22,dmg:110,box:{x:20,y:-330,w:190,h:220},act:3,move:12,hop:true,level:'high',knockdown:true},
+        B:{name:'ARTIGLIO ROTANTE',su:10,ac:6,rc:20,dmg:105,box:{x:10,y:-380,w:210,h:200},act:3,hop:true,step:28,knockdown:true}},
  blueace:{A:{name:'MONTANTE FULMINANTE',su:10,ac:5,rc:24,dmg:125,box:{x:0,y:-460,w:150,h:360},act:3,launch:true,invulnTo:9,antiAir:true,bolt:true},
           B:{name:'MULINELLO AZZURRO',su:11,ac:5,rc:20,dmg:110,box:{x:10,y:-390,w:210,h:180},level:'high',act:3,knockdown:true,step:26}},
 };

@@ -1,5 +1,6 @@
-"""Crea The Italian Stallion dalle sue tavole (zip Lotta 1, Lotta 2, Beach Volley estratti in /home/claude/stallion).
-Uso: python3 tools/importa_stallion.py"""
+"""Crea un atleta dalle sue tavole standard (zip Lotta 1, Lotta 2, Beach Volley estratti in una cartella).
+Uso: python3 tools/importa_atleta.py <id> <cartella> [tavola tecniche 6+6] [ritratto.png x0 y0 lato]
+Es.: python3 tools/importa_atleta.py stallion /home/claude/stallion /mnt/.../fc86d1f9-image.png"""
 import sys, os, json, glob
 import numpy as np
 from PIL import Image, ImageFilter
@@ -7,9 +8,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from importa_personaggio import figures, SUP, ROOT
 from importa_extra import split_widest, anchor
 from importa_lotta import cutout
-S = '/home/claude/stallion/'; CID = 'stallion'
+CID = sys.argv[1]; S = sys.argv[2].rstrip('/') + '/'; TECHB = sys.argv[3] if len(sys.argv) > 3 else None
+def holes(im):
+    """Bianco di sfondo rimasto chiuso tra braccia e gambe: chiazze bianche piatte e grandi diventano trasparenti."""
+    from scipy import ndimage
+    a = np.array(im).astype(np.int16); rgb = a[:, :, :3]; mx, mn = rgb.max(2), rgb.min(2)
+    flat = (a[:, :, 3] > 0) & (rgb.mean(2) > 244) & ((mx - mn) < 10)
+    lab, n = ndimage.label(flat)
+    if n:
+        sz = ndimage.sum(flat, lab, range(1, n + 1)); big = np.isin(lab, [i + 1 for i in range(n) if sz[i] > 300])
+        a[ndimage.binary_dilation(big, iterations=1), 3] = 0
+    return Image.fromarray(a.astype(np.uint8))
 def rows_of(path, ns):
-    im = cutout(path); w, h = im.size; out = []; nr = len(ns)
+    im = holes(cutout(path)); w, h = im.size; out = []; nr = len(ns)
     for r, n in enumerate(ns):
         tmp = f'/tmp/_st_{os.getpid()}.png'; im.crop((0, r * h // nr, w, (r + 1) * h // nr)).save(tmp); fr = figures(tmp)
         while len(fr) < n: fr = split_widest(fr)
@@ -48,6 +59,9 @@ SETS = {'idle': rowall('idlewalk', 0), 'walk': rowall('idlewalk', 1), 'walkB': r
  'vbA': rowall('ric', 0), 'vbB': rowall('bat', 0), 'vbC': rowall('esu', 0), 'vbD': rowall('att', 0), 'vbE': rowall('rin', 0), 'vbF': rowall('vol', 0),
  'vbS': rowall('sch', 0), 'vbX': rowall('spc', 0), 'vbG': rowall('vbG', 0) + rowall('vbG', 1), 'vbM': rowall('vbM', 0) + rowall('vbM', 1),
  'vbP': rowall('vbP', 0) + rowall('vbP', 1), 'tA': rowall('air', 0), 'tB': rowall('part', 0)}
+if TECHB:
+    R['tech'] = rows_of(TECHB, [6, 6]); K['tech'] = TARGET / R['tech'][0][5]['h']; K['tech2'] = TARGET / R['tech'][1][5]['h']
+    SETS['tA'] = rowall('tech', 0); SETS['tB'] = rowall('tech', 1)
 ACT = {'LP': 1, 'HP': 2, 'LK': 1, 'HK': 2, 'upper': 2, 'fireball': 2, 'special': 2, 'drive': 2}
 cdir = f'{ROOT}/assets/chars/{CID}'; out = f'{cdir}/anim'; os.makedirs(out, exist_ok=True)
 for g in glob.glob(out + '/*'): os.remove(g)
@@ -55,7 +69,7 @@ anim = {}; k0 = round(1 / SUP, 4)
 for s, lst in SETS.items():
     anim[s] = []
     for j, (k, r, i) in enumerate(lst):
-        im = R[k][r][i]['img']; sc = K[k]
+        im = R[k][r][i]['img']; sc = K['tech2'] if k == 'tech' and r == 1 else K[k]
         im2 = im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS)
         a = im2.getchannel('A'); rgb = im2.convert('RGB').filter(ImageFilter.UnsharpMask(1.4, 75, 2)); im2 = rgb.convert('RGBA'); im2.putalpha(a)
         im2.save(f'{out}/{s}_{j}.webp', lossless=True)
@@ -65,8 +79,11 @@ for s, lst in SETS.items():
 g0 = Image.open(f'{out}/idle_0.webp'); base = g0.resize((g0.width // SUP, g0.height // SUP), Image.LANCZOS)
 for i in range(24): base.save(f'{cdir}/{i}.webp', quality=86)
 # ritratto: testa e spalle della guardia su fondo giallo-blu
-big = R['esu'][0][0]['img']; pw = big.width; top = big.crop((0, 0, pw, int(pw * 1.0))).convert('RGBA')
-bg = Image.new('RGBA', top.size, (24, 40, 110, 255)); bg.alpha_composite(top); bg.convert('RGB').resize((400, 400), Image.LANCZOS).save(f'{cdir}/portrait.webp', quality=88)
+if len(sys.argv) > 7:
+    x0, y0, L = map(int, sys.argv[5:8]); Image.open(sys.argv[4]).convert('RGB').crop((x0, y0, x0 + L, y0 + L)).resize((400, 400), Image.LANCZOS).save(f'{cdir}/portrait.webp', quality=88)
+else:
+    big = R['esu'][0][0]['img']; pw = big.width; top = big.crop((0, 0, pw, int(pw * 1.0))).convert('RGBA')
+    bg = Image.new('RGBA', top.size, (24, 40, 110, 255)); bg.alpha_composite(top); bg.convert('RGB').resize((400, 400), Image.LANCZOS).save(f'{cdir}/portrait.webp', quality=88)
 p = f'{ROOT}/js/data.js'; src = open(p, encoding='utf8').read()
 st = src.index('const ANIM=') + len('const ANIM='); en = src.index('};', st) + 1
 cur = json.loads(src[st:en]); cur[CID] = anim

@@ -74,7 +74,7 @@ function fighterLook(f){
 // ------------------------------------------------------------
 //  Animazione "da cartone": elasticità, reazioni, stordimento, ingressi, vittorie
 // ------------------------------------------------------------
-const ENTRANCE={stallion:'spin',blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
+const ENTRANCE={marco:'pounce',stallion:'spin',blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
 function introOffset(f){
   if(G.phase!=='intro'||G.round!==1||G.rumble||G.tag||G.training||f.state!=='idle')return null;
   const e=G.phaseT,type=ENTRANCE[f.c.id]||'walk',back=-f.face;
@@ -450,6 +450,24 @@ function drawArenaBanners(ox,oy,s){
   ctx.restore();
 }
 // fotogramma d'impatto (stile SF6): lampo di raggi dal punto colpito e onda d'urto a terra
+// prese delle tecniche: sfera di energia sulle mani di chi afferra (copre l'aggancio con l'avversario)
+function drawGrabAura(){
+  for(const f of G.fighters){
+    const m=f.state==='throwing'?f.throwMove:f.state==='attack'?f.move:null;if(!m||!m.grabPath)continue;
+    const o=G.fighters.find(g=>g!==f&&!g.out),h=f.c.h*(f.sz||1);let x,y;
+    if(f.state==='throwing'&&o&&o.state!=='thrown')continue;
+    if(f.state==='throwing'&&o){x=(f.x+f.face*h*.28+o.x)/2;y=Math.min(f.y-h*.5,o.y-o.c.h*.5)}
+    else{x=f.x+f.face*h*.36;y=f.y-h*.56}
+    const X=sx(x),pulse=.85+.15*Math.sin(G.frame*.5),r=h*.2*pulse,col=f.c.color;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(X,y,0,X,y,r*1.9);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,col);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(X,y,r*1.9,0,7);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.globalAlpha=.9;
+    for(let i=0;i<5;i++){const a=G.frame*.3+i*1.26;let px=X,py=y;ctx.beginPath();ctx.moveTo(px,py);
+      for(let j=0;j<4;j++){px+=Math.cos(a+j*.7*(i%2?1:-1))*r*.45;py+=Math.sin(a+j*.7)*r*.45;ctx.lineTo(px+(Math.random()-.5)*8,py+(Math.random()-.5)*8)}ctx.stroke()}
+    ctx.restore();
+  }
+}
 function drawImpactFrame(){
   const I=G.impact;if(I){I.t++;if(I.t>14){G.impact=null}else{const k=I.t/14,x=sx(I.x),y=I.y,n=I.big?18:12;
     ctx.save();ctx.globalCompositeOperation='lighter';
@@ -653,7 +671,7 @@ function renderInner(){
   drawSigFx();
   for(const s of G.sparks)zs(s,()=>drawSpark(s));
   drawVfxFront();afxDrawFront();
-  drawImpactFrame();
+  drawGrabAura();drawImpactFrame();
   drawAmbientFront();drawWeatherFront();drawSummonFront();
   drawTexts();
   ctx.restore();
