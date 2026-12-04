@@ -236,7 +236,7 @@ function vbImpact(kind,b,p){
   else if(kind==='dig'){addSpark(x,y,'heavy');vfxDrops(x,y,-p.face,5,0);VB.hs=4}
   else {addSpark(x,y,'light');VB.hs=Math.max(VB.hs,1)}
   b.sq=7;b.sqA=Math.atan2(b.vy,b.vx);
-  if((kind==='spike'||kind==='super')&&IMG.mvb&&IMG.mvb[p.c.id]){p.monHold=44;VB.monBurst={id:p.c.id,face:p.face,x:b.x,y:b.y,t:0,col:p.c.color,big:kind==='super'||p.spc};VB.hs=Math.max(VB.hs,kind==='super'?12:9);G.flash=Math.max(G.flash,4);vfxKick(x,y,kind==='super'?14:11,0)}
+  if((kind==='spike'||kind==='super')&&IMG.mvb&&IMG.mvb[p.c.id]){p.monHold=44;vbGrains(p.x,6,1.2);VB.monBurst={id:p.c.id,face:p.face,x:b.x,y:b.y,t:0,col:p.c.color,big:kind==='super'||p.spc};VB.hs=Math.max(VB.hs,kind==='super'?12:9);G.flash=Math.max(G.flash,4);vfxKick(x,y,kind==='super'?14:11,0)}
   if(kind==='spike'||kind==='super'){b.str=kind==='super'?30:22;VB.cone={x:b.x,y:b.y,a:Math.atan2(b.vy,b.vx),t:0,big:kind==='super'}}
 }
 
@@ -418,7 +418,14 @@ function vbBlockCheck(){
 const VBFX=[];
 function addVbFx(x,y,col,n){for(let i=0;i<n;i++)VBFX.push({x,y,vx:(Math.random()-.5)*12,vy:(Math.random()-.8)*10,t:0,life:20+Math.random()*14,col})}
 // granelli di sabbia: volano, ricadono e si posano
-function vbSand(x,y,n,pow,dir){
+// granelli vicini alla telecamera: partono dai tuffi, dagli atterraggi e dai colpi forti
+function vbGrains(x,n,pow){if(fxLite())return;const G2=VB.grains||(VB.grains=[]);for(let i=0;i<n;i++)G2.push({x:x+(Math.random()-.5)*160,y:H+10,vx:(Math.random()-.5)*6*pow,vy:-(6+Math.random()*9)*pow,r:5+Math.random()*12,t:0,life:50+Math.random()*30})}
+function vbFrontGrains(){const G2=VB.grains;if(!G2||!G2.length)return;ctx.save();
+  for(const q of G2){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=.45;const a=Math.max(0,1-q.t/q.life);
+    const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r);g.addColorStop(0,`rgba(245,222,170,${.85*a})`);g.addColorStop(.6,`rgba(225,195,135,${.45*a})`);g.addColorStop(1,'rgba(225,195,135,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}
+  VB.grains=G2.filter(q=>q.t<q.life&&q.y<H+60);ctx.restore()}
+function vbSand(x,y,n,pow,dir){if(pow>=1)vbGrains(x,Math.round(n/4),pow);
   const lite=typeof fxLite==='function'&&fxLite(),S=VB.sand||(VB.sand=[]);if(lite)n=Math.ceil(n*.4);
   for(let i=0;i<n;i++){const a=dir?(dir>0?-.35:-2.8)+(Math.random()-.5)*1.1:-Math.PI/2+(Math.random()-.5)*2.4,v=(2+Math.random()*7)*pow;
     S.push({x:x+(Math.random()-.5)*30,y:y-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-Math.random()*2*pow,t:0,life:40+Math.random()*40,sz:2+Math.random()*(pow>1.5?5:3),c:Math.random()<.5?'#e9d3a0':Math.random()<.6?'#cfae72':'#fff3d6',rest:0})}
@@ -1118,15 +1125,22 @@ function drawVolleyInner(){
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
+  // finto 3D: la telecamera si inclina verso chi attacca e "respira" leggermente
+  const att=VB.cam&&VB.cam.att||(VB.spc&&VB.freeze>0?VB.spc.p:null),tilt=att&&VB.phase==='play'?-att.face*.055:0;
+  VB.tilt=(VB.tilt||0)+(tilt-(VB.tilt||0))*.12;
   ctx.save();VB.camT={k:1,fx:W/2,fy:H/2};
+  if(Math.abs(VB.tilt)>.002){const ox=W/2,oy=H*.62,s=1+Math.abs(VB.tilt)*1.6;ctx.translate(ox,oy);ctx.rotate(VB.tilt);ctx.scale(s,s);ctx.translate(-ox,-oy)}
   if(Math.abs(ZOOM.k-1)>.002){const fx=clamp(ZOOM.x,W/(2*ZOOM.k),W-W/(2*ZOOM.k)),fy=clamp(ZOOM.y,H/(2*ZOOM.k),H-H/(2*ZOOM.k));VB.camT={k:ZOOM.k,fx,fy};
     ctx.translate(W/2,H/2);ctx.scale(ZOOM.k,ZOOM.k);ctx.translate(-fx,-fy)}
   if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake*1.6,(Math.random()-.5)*G.shake);
+  const dof=!fxLite()&&ZOOM.k>1.04?Math.min(3.2,(ZOOM.k-1)*9):0;
+  if(dof)ctx.filter=`blur(${dof.toFixed(1)}px)`;
   drawStage();
   try{afxDrawBack();drawCrowd()}catch(e){}
   if(typeof drawCrumble==='function')drawCrumble();
   vbSkyTime();
   try{drawAmbientBack();drawWeatherBack()}catch(e){}
+  ctx.filter='none';
   // campo di sabbia vero (disegnato una volta sola e poi riusato)
   vbDrawCourt();
   if(VB.flashes)for(const f of VB.flashes){if(f.t<0)continue;const k=f.t/10;ctx.save();ctx.globalAlpha=1-k;ctx.fillStyle='#fff';ctx.translate(f.x,f.y);ctx.rotate(.785);const r=10*(1-k)+4;ctx.fillRect(-r,-1.5,r*2,3);ctx.fillRect(-1.5,-r,3,r*2);ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();ctx.restore()}
@@ -1149,7 +1163,7 @@ function drawVolleyInner(){
   const nt=vbNetTop();vbDrawNet();vbFloodlights();
   // ombra della palla (fondamentale per capire dove cade)
   const b=VB.ball;
-  if(b){const hgt=FLOOR-b.y,s=Math.max(.25,1-hgt/520);ctx.fillStyle=`rgba(0,0,0,${.45*s})`;ctx.beginPath();ctx.ellipse(b.x,FLOOR+5,VB_BR*1.6*s,VB_BR*.5*s,0,0,7);ctx.fill()}
+  if(b){const hgt=FLOOR-b.y,s=Math.max(.25,1-hgt/520),R=VB_BR*(1.6+(1-s)*1.4);const g=ctx.createRadialGradient(b.x,FLOOR+5,0,b.x,FLOOR+5,R);g.addColorStop(0,`rgba(20,10,0,${.6*s})`);g.addColorStop(.55,`rgba(20,10,0,${.3*s})`);g.addColorStop(1,'rgba(20,10,0,0)');ctx.save();ctx.fillStyle=g;ctx.translate(b.x,FLOOR+5);ctx.scale(1,.32);ctx.translate(-b.x,-(FLOOR+5));ctx.beginPath();ctx.arc(b.x,FLOOR+5,R,0,7);ctx.fill();ctx.restore()}
   const order=[...VB.P].sort((a,b)=>(a.y<FLOOR-5?1:0)-(b.y<FLOOR-5?1:0));
   for(const p of order){const L=vbLook(p);
     // scia come negli scatti del picchiaduro
@@ -1214,6 +1228,7 @@ function drawVolleyInner(){
   if(typeof drawVfxFront==='function')drawVfxFront();
   for(const s of VBFX){ctx.globalAlpha=1-s.t/s.life;ctx.fillStyle=s.col;ctx.fillRect(s.x,s.y,4,4)}ctx.globalAlpha=1;
   try{afxDrawFront();drawAmbientFront();drawWeatherFront()}catch(e){}
+  vbFrontGrains();
   if(typeof drawSummonFront==='function')drawSummonFront();
   for(const o of VB.pops){const k=o.t/60,s=o.t<6?1.5-o.t/12:1;ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*2);ctx.translate(o.x,o.y-k*40);ctx.scale(s,s);txt(o.txt,0,0,o.size,o.col,'center',6,'#000',FTAG);ctx.restore()}
   ctx.restore();
@@ -1246,6 +1261,11 @@ function vbBuildCourt(){
   const sh=g.createLinearGradient(0,top,0,H);sh.addColorStop(0,'rgba(255,240,200,.55)');sh.addColorStop(.25,'rgba(255,230,180,.0)');sh.addColorStop(.75,'rgba(120,85,40,.12)');sh.addColorStop(1,'rgba(80,55,25,.35)');
   g.fillStyle=sh;g.fillRect(0,top,W,H-top);
   g.globalCompositeOperation='destination-out';const fade=g.createLinearGradient(0,top,0,top+30);fade.addColorStop(0,'rgba(0,0,0,1)');fade.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fade;g.fillRect(0,top,W,30);g.restore();
+  // solchi e impronte che vanno in profondità (danno il senso del 3D)
+  g.save();g.globalAlpha=.16;g.strokeStyle='#7a5a2c';g.lineWidth=2;
+  for(let i=0;i<=18;i++){const t=i/18,x0=(VB_L+46)+(VB_R-VB_L-92)*t,x1=(VB_L-160)+(VB_R-VB_L+320)*t;g.beginPath();g.moveTo(x0,VBC.far+4);g.quadraticCurveTo((x0+x1)/2+Math.sin(i)*14,(VBC.far+VBC.near)/2,x1,H);g.stroke()}
+  g.globalAlpha=.1;for(let i=0;i<6;i++){const y=VBC.far+(H-VBC.far)*Math.pow(i/6,1.6);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.restore();
   // linee del campo: nastri blu in prospettiva
   const fl=VB_L+46,fr=VB_R-46,nl=VB_L-34,nr=VB_R+34;
   g.save();g.lineJoin='round';
