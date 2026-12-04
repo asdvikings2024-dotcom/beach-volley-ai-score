@@ -420,6 +420,24 @@ function addVbFx(x,y,col,n){for(let i=0;i<n;i++)VBFX.push({x,y,vx:(Math.random()
 // granelli di sabbia: volano, ricadono e si posano
 // granelli vicini alla telecamera: partono dai tuffi, dagli atterraggi e dai colpi forti
 function vbGrains(x,n,pow){if(fxLite())return;const G2=VB.grains||(VB.grains=[]);for(let i=0;i<n;i++)G2.push({x:x+(Math.random()-.5)*160,y:H+10,vx:(Math.random()-.5)*6*pow,vy:-(6+Math.random()*9)*pow,r:5+Math.random()*12,t:0,life:50+Math.random()*30})}
+function vbGrade(){
+  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);
+  if(!fxLite()){
+    // bagliore del sole in alto a sinistra con riflessi
+    const sx=W*.12+Math.sin(G.frame*.004)*20,sy=40,pulse=.85+.15*Math.sin(G.frame*.03);
+    ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(sx,sy,0,sx,sy,420);g.addColorStop(0,`rgba(255,240,190,${.38*pulse})`);g.addColorStop(.35,'rgba(255,200,120,.12)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.8);
+    for(const [k,r,a] of [[.35,26,.18],[.6,14,.22],[.85,40,.1]]){const fx=sx+(W*.6-sx)*k,fy=sy+(H*.55-sy)*k;ctx.fillStyle=`rgba(255,220,160,${a*pulse})`;ctx.beginPath();ctx.arc(fx,fy,r,0,7);ctx.fill()}
+    // raggi lenti
+    ctx.globalAlpha=.07;ctx.fillStyle='#fff6d8';for(let i=0;i<6;i++){const a=.35+i*.17+Math.sin(G.frame*.006+i)*.03;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*1400,sy+Math.sin(a)*1400);ctx.lineTo(sx+Math.cos(a+.05)*1400,sy+Math.sin(a+.05)*1400);ctx.closePath();ctx.fill()}
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  // tono caldo e vignetta da cinema
+  const v=ctx.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,H*1.05);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(20,5,0,.45)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  // coriandoli del punto
+  const C=VB.conf;if(C&&C.length){for(const q of C){q.x+=q.vx+Math.sin(q.y*.03)*1.2;q.y+=q.vy;q.r+=q.vr;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.scale(1,Math.cos(q.r*2));ctx.fillStyle=q.c;ctx.fillRect(-q.w/2,-3,q.w,6);ctx.restore()}VB.conf=C.filter(q=>q.y<H+20)}
+  ctx.restore();
+}
 function vbFrontGrains(){const G2=VB.grains;if(!G2||!G2.length)return;ctx.save();
   for(const q of G2){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=.45;const a=Math.max(0,1-q.t/q.life);
     const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r);g.addColorStop(0,`rgba(245,222,170,${.85*a})`);g.addColorStop(.6,`rgba(225,195,135,${.45*a})`);g.addColorStop(1,'rgba(225,195,135,0)');
@@ -965,7 +983,9 @@ function vbAfterMatch(){if(VB.net){vbNetEnd(true);return}{const sb=document.quer
   vbStop();G.phase='menu';stopMusic();show('vb-menu');vbMenuProg();
 }
 function vbPointCore(team,why){
-  VB.phase='point';VB.pt=0;VB.ptTeam=team;vbTrackPoint(team,why);
+  VB.phase='point';VB.pt=0;VB.ptTeam=team;
+  {const cols=team===0?['#3dff7a','#ffd23a','#ffffff','#2a8cff']:['#ff4d5e','#ffd23a','#ffffff','#ff9a1a'],C=VB.conf=[];const n=fxLite()?60:160;
+   for(let i=0;i<n;i++)C.push({x:W*(team===0?.25:.75)+(Math.random()-.5)*300,y:-20-Math.random()*200,vx:(Math.random()-.5)*5,vy:2+Math.random()*4,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,w:6+Math.random()*8,c:cols[i%cols.length]})}vbTrackPoint(team,why);
   if(VB.kotc)return vbKotcPoint(team,why);VB.score[team]++;const sc=VB.score;
   const P=VB.P;VB.tm[team]=Math.min(200,VB.tm[team]+10);VB.tm[1-team]=Math.min(200,VB.tm[1-team]+6);
   if(VB.serveTeam!==team&&!VB.solo){VB.serveSlot[team]=1-VB.serveSlot[team]}VB.serveTeam=team;
@@ -1033,7 +1053,17 @@ function vbLook(p){
   return L;
 }
 // palla 3D: base sferica, spicchi gialli e blu che ruotano, luce fissa, schiacciamento al contatto
-function vbDrawBall(b){
+function vbBallHeat(b){
+  const T=VB.btr||(VB.btr=[]);if(VB.phase!=='play'||b.held){T.length=0;return}
+  T.push({x:b.x,y:b.y});while(T.length>14)T.shift();
+  const h=Math.min(1,Math.max(0,(VB.rally-2)/8));if(h<=0||T.length<3)return;
+  const col=h<.5?[255,170,40]:h<.9?[255,70,20]:[90,200,255];
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let i=1;i<T.length;i++){const k=i/T.length;ctx.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${.55*k*h+.1})`;ctx.lineWidth=VB_BR*2*k*(.6+h*.8);ctx.beginPath();ctx.moveTo(T[i-1].x,T[i-1].y);ctx.lineTo(T[i].x,T[i].y);ctx.stroke()}
+  const g=ctx.createRadialGradient(b.x,b.y,VB_BR*.5,b.x,b.y,VB_BR*(2+h*1.5));g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${.6*h})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,VB_BR*(2+h*1.5),0,7);ctx.fill();
+  ctx.restore();
+}
+function vbDrawBall(b){vbBallHeat(b);
   const r=VB_BR,sp=Math.hypot(b.vx,b.vy),ang=Math.atan2(b.vy,b.vx);
   ctx.save();ctx.translate(b.x,b.y);
   if(b.sq>0){const k=b.sq/8*.28;ctx.rotate(b.sqA);ctx.scale(1-k,1+k*.7);ctx.rotate(-b.sqA)}
@@ -1123,7 +1153,8 @@ function drawVolleyInner(){
   else if(VB.phase==='point'&&VB.fin&&VB.pt<108){const f=VB.fin,fp=f.type==='out'&&f.loser?f.loser:f.p;if(VB.pt<34||!fp){tk=f.type==='block'?1.25:1.32;tx=f.type==='block'?VB_NET:f.x;ty=FLOOR-(f.type==='block'?220:150)}else{tk=1.55;tx=fp.x;ty=fp.y-fp.c.h*.55}}
   else if(VB.phase==='point'&&VB.pt<40&&VB.ball&&VB.slowUsed){tk=1.22;tx=VB.ball.x;ty=FLOOR-140}
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
-  else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
+  else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}
+    else if((VB.phase==='play'||VB.phase==='serve')&&!VB.vs4){const bx=VB.ball?VB.ball.x:W/2;tk=1.12;tx=W/2+(bx-W/2)*.35;ty=FLOOR-215}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
   // finto 3D: la telecamera si inclina verso chi attacca e "respira" leggermente
   const att=VB.cam&&VB.cam.att||(VB.spc&&VB.freeze>0?VB.spc.p:null),tilt=att&&VB.phase==='play'?-att.face*.055:0;
@@ -1229,6 +1260,7 @@ function drawVolleyInner(){
   for(const s of VBFX){ctx.globalAlpha=1-s.t/s.life;ctx.fillStyle=s.col;ctx.fillRect(s.x,s.y,4,4)}ctx.globalAlpha=1;
   try{afxDrawFront();drawAmbientFront();drawWeatherFront()}catch(e){}
   vbFrontGrains();
+  vbGrade();
   if(typeof drawSummonFront==='function')drawSummonFront();
   for(const o of VB.pops){const k=o.t/60,s=o.t<6?1.5-o.t/12:1;ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*2);ctx.translate(o.x,o.y-k*40);ctx.scale(s,s);txt(o.txt,0,0,o.size,o.col,'center',6,'#000',FTAG);ctx.restore()}
   ctx.restore();
