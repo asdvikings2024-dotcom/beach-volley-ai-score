@@ -482,14 +482,17 @@ function activeBox(f){
 //  Colpi
 // ------------------------------------------------------------
 // guardia facile: su telefono e in Facile/Normale tenere indietro para sia alti che bassi
-function easyGuard(d){return d.control==='human'&&((typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))||['easy','normal'].includes(typeof APP!=='undefined'?APP.diff:G.difficulty))}
+function easyGuard(d){return d.control==='human'&&((typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))||(typeof APP!=='undefined'?APP.diff:G.difficulty)!=='expert')}
 function canBlock(d,level){
-  const okState=['idle','walk','crouch','blockstun','land'].includes(d.state)||(d.state==='dash'&&d.dashDir<0&&d.t>8)||(d.state==='wakeup'&&d.t>=10)||(d.state==='prejump'&&d.t<2);
+  // guardia in aria (come in Alpha/Marvel): tenendo indietro durante il salto si para tutto tranne le prese
+  const airOk=d.control==='human'&&airborne(d)&&(d.state==='air'||d.state==='blockstun')&&level!=='throw';
+  const okState=airOk||['idle','walk','crouch','blockstun','land','taunt'].includes(d.state)||(d.state==='dash'&&d.dashDir<0)||(d.state==='wakeup'&&d.t>=8)||(d.state==='prejump'&&d.t<3);
   if(!okState)return false;
-  if(airborne(d))return false;
+  if(airborne(d)&&!airOk)return false;
   let dir=d.cmd.dir;
-  // tolleranza: indietro premuto negli ultimi 5 fotogrammi vale ancora
-  if(!DIRS_BACK.includes(dir)&&d.control==='human'&&G.frame-(d.backT??-99)<=5)dir=d.backDir||4;
+  // tolleranza: indietro premuto negli ultimi 9 fotogrammi vale ancora
+  if(!DIRS_BACK.includes(dir)&&d.control==='human'&&G.frame-(d.backT??-99)<=9)dir=d.backDir||4;
+  if(airOk)return DIRS_BACK.includes(dir)||[7].includes(dir);
   if(!DIRS_BACK.includes(dir))return false;
   if(level==='throw')return false;
   if(easyGuard(d))return true;

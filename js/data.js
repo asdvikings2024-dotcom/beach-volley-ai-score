@@ -22,10 +22,10 @@ const BASE_MOVES={
   cLK:{name:'Calcio basso',   su:5, ac:3, rc:9,  dmg:30, hs:14, bs:10, box:{x:35,y:-70, w:150,h:60}, level:'low', pose:POSE.sweep, wind:POSE.crouch, lunge:6, rank:1, chainSelf:true, stop:7, push:5, sfx:'body', crouch:true},
   cHP:{name:'LAUNCHER',       su:7, ac:5, rc:22, dmg:75, hs:0,  bs:15, box:{x:0, y:-420,w:105,h:260}, level:'mid', pose:POSE.upper, wind:POSE.crouch, lunge:14, rank:2, stop:12, push:4, sfx:'heavy', heavy:true, crouch:true, launch:true, antiAir:true},
   cHK:{name:'Spazzata',       su:8, ac:4, rc:24, dmg:85, hs:0,  bs:14, box:{x:45,y:-65, w:185,h:55}, level:'low', pose:POSE.sweep, wind:POSE.crouch, lunge:30, rank:2, stop:10, push:12, step:10, sfx:'heavy', heavy:true, crouch:true, knockdown:true},
-  jLP:{name:'Pugno in salto', su:4, ac:7, rc:4,  dmg:35, hs:15, bs:10, box:{x:15,y:-250,w:115,h:70}, level:'high',pose:POSE.jab,   lunge:0, rank:1, stop:7, push:5, sfx:'glove', air:true, chainSelf:true},
-  jLK:{name:'Ginocchiata',    su:4, ac:8, rc:4,  dmg:40, hs:16, bs:10, box:{x:10,y:-200,w:95, h:90}, level:'high',pose:POSE.knee,  lunge:0, rank:1, stop:7, push:5, sfx:'body',  air:true},
-  jHP:{name:'Pugno aereo',    su:6, ac:6, rc:6,  dmg:75, hs:20, bs:14, box:{x:20,y:-260,w:130,h:80}, level:'high',pose:POSE.strong,lunge:0, rank:2, stop:10, push:8, sfx:'heavy', air:true, heavy:true},
-  jHK:{name:'Calcio aereo',   su:7, ac:6, rc:8,  dmg:85, hs:20, bs:14, box:{x:35,y:-190,w:150,h:75}, level:'high',pose:POSE.kickMid,lunge:0, rank:2, stop:11, push:9, sfx:'heavy', air:true, heavy:true, airFinisher:true},
+  jLP:{name:'Pugno in salto', su:4, ac:10, rc:4,  dmg:38, hs:15, bs:10, box:{x:10,y:-260,w:130,h:120}, level:'high',pose:POSE.jab,   lunge:0, rank:1, stop:7, push:5, sfx:'glove', air:true, chainSelf:true},
+  jLK:{name:'Ginocchiata',    su:4, ac:12, rc:4,  dmg:44, hs:16, bs:10, box:{x:5,y:-220,w:140, h:170}, level:'high',pose:POSE.knee,  lunge:0, rank:1, stop:7, push:5, sfx:'body',  air:true},
+  jHP:{name:'Pugno aereo',    su:6, ac:10, rc:6,  dmg:78, hs:20, bs:14, box:{x:15,y:-270,w:150,h:140}, level:'high',pose:POSE.strong,lunge:0, rank:2, stop:10, push:8, sfx:'heavy', air:true, heavy:true},
+  jHK:{name:'Calcio aereo',   su:6, ac:12, rc:8,  dmg:90, hs:20, bs:14, box:{x:20,y:-230,w:190,h:190}, level:'high',pose:POSE.kickMid,lunge:0, rank:2, stop:11, push:9, sfx:'heavy', air:true, heavy:true, airFinisher:true},
   throw:{name:'Presa',        su:4, ac:2, rc:26, dmg:120,hs:0, bs:0, box:{x:0, y:-260,w:95, h:200}, level:'throw', pose:POSE.push, wind:POSE.wind, lunge:10, rank:9, stop:14, push:0, sfx:'heavy', heavy:true, knockdown:true},
 };
 

@@ -152,6 +152,8 @@ function animLook(f,L){
           if(m.hop||m.hopGrab)L.lift=(L.lift||0)+Math.sin((t-m.su)/m.ac*Math.PI)*(m.hopGrab?70:45)}
         else{const r=(t-m.su-m.ac)/Math.max(1,m.rc);use(S,m.grabPath?(r<.6?1:n-1):Math.min(n-1,last+1+Math.floor(r*(n-1-last))))}
         break}
+      if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=mk>=0?mk:Math.min(n-1,2);
+        use(S,t<m.su?Math.max(0,act-1):t<m.su+m.ac?act:Math.min(n-1,act+1));L.rot=(m.key==='jHK'?-.18:-.08)*(t<m.su+m.ac?1:.5);break}}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
       if(m.key==='throw'&&seq('throw',0,0,0))break;
