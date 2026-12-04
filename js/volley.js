@@ -72,6 +72,7 @@ function startVolleyNow(teamA,teamB){
   G.arena=APP.arena||'beach';G.cam.x=(STAGE_W-W)/2;G.shake=0;G.flash=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.bannerT=0;
   if(typeof fatalReset==='function')fatalReset();if(typeof vfxReset==='function')vfxReset();
   const P=teamA.map((ci,i)=>vbPlayer(ci,0,i,'team')).concat(teamB.map((ci,i)=>vbPlayer(ci,1,i,'cpu')));
+  IMG.mvb=IMG.mvb||{};for(const p of P){const id=p.c.id;if(IMG.mvb[id]===undefined){IMG.mvb[id]=null;loadImg(`assets/spirits/${id}_vb.webp?v=1`).then(v=>{if(v)IMG.mvb[id]=v})}}
   const tour=APP.vbTour,kotc=!!APP.vbK;
   Object.assign(VB,{on:true,P,ball:null,boost:APP.diff==='expert'?1:0,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
     wind:Math.random()<.4?(Math.random()<.5?-1:1)*(.012+Math.random()*.02):0,todK:0,night:0,cine:0,lastRec:null,rec:[],replays:0,rpBack:null,video:null,recording:false,manual:null,coop:APP.vbPlayers==='coop'&&teamA.length===2&&!window.DIAG,vs:APP.vbPlayers==='vs'&&!APP.vbTour&&!APP.vbK&&!window.DIAG,active1:null,netDmg:0,dirt:0,debris:[],stats:{spk:0,blk:0,blkAll:0,save:0,sup:0,ace:0,pts:0,conc:0},ended:0,result:null,streak:[-1,0],onFire:-1,cam:null,bt:0,btRid:-1,kotc,solo:teamA.length===1,win:(teamA.length===1||tour)?11:15,boost:tour?tour.round:0,call:null,rings:[],trail:[],superBall:false,winner:null,rally:0,hs:0,tm:[0,0],armed:[false,false],hitT:0,active:null,actKey:'',freeze:0,slow:0,cut:null,pcut:null,marks:[],pops:[],summon:null,blocked:0,endFx:0});
@@ -235,7 +236,46 @@ function vbImpact(kind,b,p){
   else if(kind==='dig'){addSpark(x,y,'heavy');vfxDrops(x,y,-p.face,5,0);VB.hs=4}
   else {addSpark(x,y,'light');VB.hs=Math.max(VB.hs,1)}
   b.sq=7;b.sqA=Math.atan2(b.vy,b.vx);
+  if((kind==='spike'||kind==='super')&&IMG.mvb&&IMG.mvb[p.c.id]){p.monHold=44;VB.monBurst={id:p.c.id,face:p.face,x:b.x,y:b.y,t:0,col:p.c.color,big:kind==='super'||p.spc};VB.hs=Math.max(VB.hs,kind==='super'?12:9);G.flash=Math.max(G.flash,4);vfxKick(x,y,kind==='super'?14:11,0)}
   if(kind==='spike'||kind==='super'){b.str=kind==='super'?30:22;VB.cone={x:b.x,y:b.y,a:Math.atan2(b.vy,b.vx),t:0,big:kind==='super'}}
+}
+
+// ---- MOSTRO IN SCHIACCIATA: appare alle spalle di chi attacca e fa la sua schiacciata insieme a lui
+function vbMonPose(p){
+  if(p.monHold>0)p.monHold--;
+  const air=p.y<FLOOR-5,atk=p.spikeQ||p.state==='spike'||(p.state==='serveToss'||p.state==='serveHit')&&p.jumpServe;
+  if(p.state==='spike')return p.t<4?4:p.t<12?5:6;
+  if(air&&atk)return p.vy<-9?3:p.vy<-2&&p.t<6?2:4;
+  if(air&&p.monHold>0)return 6;
+  if(p.state==='land'&&p.monHold>0)return 7;
+  return -1;
+}
+function vbDrawSpikeMonsters(){
+  for(const p of VB.P){const I=IMG.mvb&&IMG.mvb[p.c.id];if(!I)continue;
+    const pose=vbMonPose(p);p.monA=Math.max(0,Math.min(1,(p.monA||0)+(pose>=0?.2:-.08)));if(pose>=0)p.monP=pose;
+    if(p.monA<=0||p.monP==null)continue;
+    const cw=I.width/8,h=p.c.h*2.15,w=cw*h/I.height,x=p.x-p.face*p.c.h*.42,y=p.y+p.c.h*.12,pul=1+.03*Math.sin(G.frame*.5);
+    ctx.save();ctx.translate(x,y);ctx.scale(p.face*pul,pul);
+    ctx.globalAlpha=p.monA*.82;ctx.drawImage(I,cw*p.monP,0,cw,I.height,-w*.5,-h,w,h);
+    if(!fxLite()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=p.monA*(.18+.12*Math.sin(G.frame*.4));ctx.drawImage(I,cw*p.monP,0,cw,I.height,-w*.53,-h*1.03,w*1.06,h*1.06)}
+    ctx.restore();
+    // scia del mostro nel colpo
+    if(p.monP===5&&p.monA>.5&&!fxLite()){ctx.save();ctx.globalCompositeOperation='lighter';for(let k=1;k<=3;k++){ctx.globalAlpha=.16/k;ctx.translate(-p.face*18,-8);
+      ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);ctx.drawImage(I,cw*5,0,cw,I.height,-w*.5,-h,w,h);ctx.restore()}ctx.restore()}
+  }
+  const M=VB.monBurst;if(!M)return;if(++M.t>34){VB.monBurst=null;return}
+  const k=M.t/34,I=IMG.mvb[M.id];
+  // linee di velocità da tutto lo schermo verso il punto d'impatto
+  ctx.save();ctx.globalCompositeOperation='lighter';const n=M.big?40:28;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+((i*53)%7)*.05,r0=120+k*80+((i*37)%5)*20,r1=900;
+    ctx.globalAlpha=(1-k)*(i%3?.35:.6);ctx.strokeStyle=i%3?'#fff':M.col;ctx.lineWidth=(i%4?2:5)*(1-k*.6);
+    ctx.beginPath();ctx.moveTo(M.x+Math.cos(a)*r0,M.y+Math.sin(a)*r0);ctx.lineTo(M.x+Math.cos(a)*r1,M.y+Math.sin(a)*r1);ctx.stroke()}
+  // anelli d'urto colorati
+  for(let j=0;j<3;j++){const kk=Math.max(0,k-j*.12);if(kk<=0)continue;ctx.globalAlpha=(1-kk)*.8;ctx.strokeStyle=j===1?'#fff':M.col;ctx.lineWidth=8*(1-kk)+1;ctx.beginPath();ctx.arc(M.x,M.y,30+kk*(M.big?420:300),0,7);ctx.stroke()}
+  ctx.restore();
+  // il mostro gigante che "colpisce" sul punto d'impatto e svanisce
+  if(I){const cw=I.width/8,h=H*(M.big?1.05:.85)*(1+k*.25),w=cw*h/I.height;ctx.save();ctx.globalAlpha=(1-k)*(1-k)*.75;ctx.globalCompositeOperation='lighter';
+    ctx.translate(M.x-M.face*h*.18,M.y+h*.55);ctx.scale(M.face,1);ctx.drawImage(I,cw*5,0,cw,I.height,-w*.5,-h,w,h);ctx.restore()}
 }
 function vbHit(p,kind,sup,auto){
   const b=VB.ball,P=VB.P,mate=P.find(q=>q.team===p.team&&q!==p),dir=p.team===0?1:-1;
@@ -1102,6 +1142,7 @@ function drawVolleyInner(){
   if(VB.summon)vbDrawMonster();
   if(VB.summon2){const s2=VB.summon2;if(++s2.t>150)VB.summon2=null;else{ctx.save();ctx.globalAlpha=Math.min(1,s2.t/6)*Math.min(1,(150-s2.t)/25)*.9;drawMonster(s2.p.c.id,Math.floor(s2.t/7)%4,s2.p.x+s2.p.face*120,FLOOR+40,H*.9,-s2.p.face);ctx.restore()}}
   if(typeof drawVfxBehind==='function')drawVfxBehind();
+  vbDrawSpikeMonsters();
   // giocatori (ombre poi corpi)
   for(const p of VB.P){const hgt=FLOOR-p.y,s=Math.max(.35,1-hgt/400),wide=p.state==='dive'?1.7:1;ctx.fillStyle=`rgba(0,0,0,${.35*s})`;ctx.beginPath();ctx.ellipse(p.x+(p.state==='dive'?p.face*p.c.h*.3:0),FLOOR+4,60*p.sz*s*wide,10*s,0,0,7);ctx.fill()}
   // rete
