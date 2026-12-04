@@ -159,7 +159,7 @@ const CHARS=[
   },
   super:{name:'MEDAGLIA D\'ORO', kind:'beam', fx:0, hits:7, dmg:56},
  },
- {id:'stallion', quote:'Sabbia, sole e un pugno che arriva da lontano.', winq:'Ti è andata male: oggi la rete non c\'era.', name:'ITALIAN STALLION', style:'Beach volley · salti e potenza', h:332, hp:1230, dmg:1.04, walkF:6.4, walkB:4.9, dash:13.5, jumpX:4.8,
+ {id:'stallion', quote:'Sabbia, sole e un pugno che arriva da lontano.', winq:'Ti è andata male: oggi la rete non c\'era.', name:'ITALIAN STALLION', style:'Beach volley · salti e potenza', h:332, hp:1260, dmg:1.04, walkF:6.4, walkB:4.9, dash:13.5, jumpX:4.8,
   color:'#ffd400', accent:'#1b2f7a', music:'court-ignition',
   specials:{
    fireball:{name:'BATTUTA BOMBA', fx:0, speed:[8,11], dmg:84, size:125},

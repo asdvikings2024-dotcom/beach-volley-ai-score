@@ -234,6 +234,9 @@ function warmPalette(f){
   const A=IMG.anim[id];if(A){const fr=Object.values(A).flat().find(x=>x);if(fr)palImg(fr.atlas,f.pal)}
 }
 // con l'AURA il lottatore si gonfia: più alto e più grosso (cresce durante la carica, si sgonfia alla fine)
+// corporatura: [larghezza, altezza] (gli ultimi arrivati più massicci, lo Stallion più alto di tutti)
+const BODY={blueace:[1.16,1.02],marco:[1.16,1.02],stallion:[1.2,1.1]};
+function bodyScale(ctx,f){const b=BODY[f.c.id];if(b)ctx.scale(b[0],b[1])}
 function auraGrow(f){
   if(!f||f.state==='x')return 0;
   if(f.state==='powerup'){const k=G.freeze>0&&G.freezeAura?1-G.freeze/36:1;const e=Math.min(1,k*1.15);return e<1?e+Math.sin(e*Math.PI*5)*.08*(1-e):1}
@@ -263,7 +266,7 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
     ctx.translate(0,-h*.45);ctx.rotate(L.rot);ctx.translate(0,h*.45);
   }
   if(L.spin){ctx.translate(0,-h*.5);ctx.scale(Math.cos(G.frame*.5)>0?1:-1,1);ctx.translate(0,h*.5)}
-  {const g=auraGrow(f);if(g)ctx.scale(1+.17*g,1+.13*g)}
+  bodyScale(ctx,f);{const g=auraGrow(f);if(g)ctx.scale(1+.17*g,1+.13*g)}
   ctx.scale(L.sxk||1,L.sy||1);
   if(r)ctx.drawImage(src,r[0],r[1],r[2],r[3],-anc*w+(L.dx||0)*f.sz,-h,w,h);
   else ctx.drawImage(src,-anc*w+(L.dx||0)*f.sz,-h,w,h);
@@ -363,7 +366,7 @@ function auraSilhouette(f,L,x,col,a){
   g.clearRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';g.drawImage(src,r[0],r[1],r[2],r[3],20,20,w,h);
   g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
   ctx.save();
-  ctx.translate(x,f.y+(L.oy||0));ctx.scale(f.face,1);{const gg=auraGrow(f);if(gg)ctx.scale(1+.17*gg,1+.13*gg)}ctx.scale(L.sxk||1,L.sy||1);
+  ctx.translate(x,f.y+(L.oy||0));ctx.scale(f.face,1);bodyScale(ctx,f);{const gg=auraGrow(f);if(gg)ctx.scale(1+.17*gg,1+.13*gg)}ctx.scale(L.sxk||1,L.sy||1);
   const ox=-anc*w+(L.dx||0)*f.sz-20,oy=-h-20,sp=(5+2*Math.sin(G.frame*.3))*f.sz;
   for(const [dx,dy,al] of [[-sp,0,.7],[sp,0,.7],[0,-sp*1.3,.75],[-sp*.7,-sp*.7,.6],[sp*.7,-sp*.7,.6]]){ctx.globalAlpha=a*al;ctx.drawImage(c,0,0,w+40,h+40,ox+dx,oy+dy,w+40,h+40)}
   ctx.restore();
