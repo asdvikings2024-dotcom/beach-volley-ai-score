@@ -83,7 +83,7 @@ function startVolleyNow(teamA,teamB){
   sfx('gong',1,.55);setTimeout(()=>sfx('whoosh',.8,.7),250);setTimeout(()=>{sfx('explode',.6,.5);sfx('crowd',1,.6)},700);
 }
 function vbHome(p){const side=p.team===0?-1:1;return VB_NET+side*(VB.solo?300:p.slot===0?440:250)}
-function vbButtons(on){const L={LP:['BAGHER','PL'],HP:['ALZATA','PF'],LK:['SCHIACCIA','CL'],SU:['SUPER','SUPER']};
+function vbButtons(on){const L={LP:['BAGHER','PL'],HP:['ALZATA','PF'],LK:['SCHIACCIA','CL'],HK:['MURO','CF'],SU:['SUPER','SUPER']};
   for(const k in L){const e=document.querySelector('#t-btns [data-btn='+k+']');if(e)e.textContent=L[k][on?0:1]}}
 function vbTapInit(){
   if(vbTapInit.done)return;vbTapInit.done=1;const cv=document.querySelector('#game');if(!cv)return;
@@ -428,8 +428,8 @@ function vbHuman(p,ci){
   const r=vbRaw(ci),bag=r.LP,alz=r.HP||r.SP,spk=r.LK,sup=r.SU;
   // SU + BAGHER = bagher classico: la levetta in alto salta solo se tenuta un attimo senza bagher
   if(r.u&&!bag)p.upT=(p.upT||0)+1;else p.upT=0;if(bag)p.upBag=6;else if(p.upBag>0)p.upBag--;
-  const jump=r.JU||r.HK||(p.upT>=4&&!(p.upBag>0));
-  VB.prevIn=VB.prevIn||[{},{}];const prev=VB.prevIn[ci]||{};VB.prevIn[ci]={bag,alz,spk,sup,jump};
+  const jump=r.JU||(p.upT>=4&&!(p.upBag>0)),muro=r.HK;   // MURO: tasto dedicato (CF / K)
+  VB.prevIn=VB.prevIn||[{},{}];const prev=VB.prevIn[ci]||{};VB.prevIn[ci]={bag,alz,spk,sup,jump,muro};
   if(sup&&!prev.sup){if(VB.tm[team]>=100&&!VB.armed[team])vbArm(team);else if(VB.armed[team]===1&&VB.tm[team]>=200&&!VB.solo)vbArm(team);else if(!VB.armed[team])vbPop(p.x,p.y-p.c.h*1.3,'SUPER NON CARICA','#fff',22)}
   const press=bag&&!prev.bag?'bump':alz&&!prev.alz?'set':spk&&!prev.spk?'spike':null;
   if(press){p.act=press;p.hitBuf=14;p.lastQ=undefined;p.bagUp=press==='bump'&&r.u?1:0}
@@ -458,12 +458,21 @@ function vbHuman(p,ci){
     if(attacker){doJump();p.spikeQ=true;if(second&&VB.touches===1)vbPop(p.x,p.y-p.c.h*1.4,'DI SECONDA!','#ffd23a',26)}
     else if(oppBall){p.blockQ=true;vbPop(p.x,p.y-p.c.h*1.3,'PRONTO A MURO','#7fd8ff',22)}
   }
+  // tasto MURO: corre a rete e salta da solo al momento giusto; se l'attaccante è già in volo e sei a rete, salta subito
+  const ballThere=live&&!mine(b.x);
+  if(muro&&!prev.muro&&ground&&!['bump','set'].includes(p.state)){
+    const spNow=VB.P.find(q=>q.team===oth&&q.y<FLOOR-20&&Math.abs(q.x-VB_NET)<360);
+    if(live&&spNow&&Math.abs(p.x-VB_NET)<200&&(oppBall||ballThere)){doJump();p.blockQ=false;vbPop(p.x,p.y-p.c.h*1.3,'MURO!','#7fd8ff',26)}
+    else if(live&&(oppBall||ballThere)){p.blockQ=true;p.muroKey=true;vbPop(p.x,p.y-p.c.h*1.3,'A RETE PER IL MURO','#7fd8ff',22)}
+    else if(attacker){doJump();p.spikeQ=true}
+    else vbPop(p.x,p.y-p.c.h*1.3,'MURO: QUANDO ATTACCANO LORO','#cfe8ff',18);
+  }
   if(p.blockQ&&ground){
-    if(!oppBall)p.blockQ=false;
+    if(!oppBall&&!(p.muroKey&&ballThere)){p.blockQ=false;p.muroKey=false}
     else{const tx=VB_NET-dir*62;if(!mv&&Math.abs(p.x-tx)>10)p.tvx=Math.sign(tx-p.x)*p.speed;
       const sp=VB.P.find(q=>q.team===oth&&q.y<FLOOR-20&&Math.abs(q.x-VB_NET)<340);
       const now=sp&&Math.hypot(b.x-sp.x,b.y-(sp.y-sp.c.h))<210;
-      if(now&&Math.abs(p.x-VB_NET)<210){doJump();p.blockQ=false}}}
+      if(now&&Math.abs(p.x-VB_NET)<210){doJump();p.blockQ=false;p.muroKey=false}}}
   if(ground&&p.hitBuf>0&&p.act==='spike'&&live){
     if(attacker&&b.y<p.y-p.c.h*.95&&Math.abs(p.x-VB_NET)<330){doJump();p.spikeQ=true;p.hitBuf=0}
     else if(VB.lastTeam===oth&&Math.abs(p.x-VB_NET)<190&&!vbCanHit(p)){doJump();p.hitBuf=0;vbPop(p.x,p.y-p.c.h*1.3,'MURO','#7fd8ff',24)}
@@ -1437,8 +1446,8 @@ function vbLegend(){
   if((VB.cine||0)>.3)return;
   const touch=document.body.classList.contains('touch');
   const pads=typeof padCount==='function'?padCount():0;
-  const t=(VB.coop||VB.vs)&&pads?'PAD: A schiaccia · B salta (muro/attacco) · X bagher · Y alzata · RT super · levetta: mira (avanti lungolinea, indietro cut, giù a picco)':touch?'LEVETTA muovi · SU salta · BAGHER · ALZATA · SCHIACCIA (levetta: avanti lungolinea, indietro CUT, giù A PICCO) · SUPER'
-                :pads?'PAD: A schiaccia · B salta · X bagher · Y alzata · RT super · levetta in volo: avanti lungolinea, indietro CUT, giù A PICCO':'A D muovi · W salta · U bagher · I alzata · J schiaccia (in volo: D lungolinea, A cut, S a picco) · L super';
+  const t=(VB.coop||VB.vs)&&pads?'PAD: A schiaccia · B salta (muro/attacco) · X bagher · Y alzata · RT super · levetta: mira (avanti lungolinea, indietro cut, giù a picco)':touch?'LEVETTA muovi · SU salta · MURO (va a rete e salta da solo) · BAGHER · ALZATA · SCHIACCIA (levetta: avanti lungolinea, indietro CUT, giù A PICCO) · SUPER'
+                :pads?'PAD: A schiaccia · B salta · LB/CF muro · X bagher · Y alzata · RT super · levetta in volo: avanti lungolinea, indietro CUT, giù A PICCO':'A D muovi · W salta · K muro · U bagher · I alzata · J schiaccia (in volo: D lungolinea, A cut, S a picco) · L super';
   ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0a0a0c';roughPath(W/2-470,H-34,940,30,0,7,3);ctx.fill();ctx.restore();
   txt(t,W/2,H-12,17,'#fff','center',3,'#000',FTAG);
 }
