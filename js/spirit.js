@@ -8,7 +8,7 @@ const SPIRIT={
   mamba:{name:'COLOSSO SMERALDO'},        ironhand:{name:'COLOSSO DI FERRO'}, showbird:{name:'FENICE NEON'},
   titanico:{name:'ATLANTE SISMICO'},   cris:{name:'CICLONE SMERALDO'},   re:{name:'LEONE IMPERIALE'},
   mirko:{name:'ZEUS DELLA BIRRA'},     principe:{name:'DRAGO DELL’AURORA'},bagheer:{name:'PANTERA DELL’ABISSO'},
-  coach:{name:'MINOTAURO STRATEGA'}, blueace:{name:'SOVRANO DEGLI ABISSI'},
+  coach:{name:'MINOTAURO STRATEGA'}, blueace:{name:'SOVRANO DEGLI ABISSI'}, stallion:{name:'STALLONE DEL SOLE'},
 };
 // immagini dei mostri disponibili (assets/spirits/<id>.webp); chi non ce l'ha usa la propria sagoma gigante
 const SPIRIT_IMG=['pask','mamba','fonzie','presidente','ironhand','showbird','titanico','cris','re','mirko','principe','bagheer','coach','blueace'];

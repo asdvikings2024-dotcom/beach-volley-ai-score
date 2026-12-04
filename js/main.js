@@ -457,6 +457,8 @@ function moveListHTML(ci){
   if(s.grab)h+=row(s.grab.name,'← ↓ → + PUGNO','presa di comando, non si para');
   if(s.dive)h+=row(s.dive.name,'in salto ↓ → + CALCIO','picchiata, va parata in piedi');
   if(s.counter)h+=row(s.counter.name,'↓ ← + PUGNO','para e risponde se ti colpiscono');
+  const T=TECH[c.id];if(T){const ds=t=>t.grab?'presa, non si para':t.counter?'para e contrattacca':t.level==='low'?'bassa':t.level==='high'?'va parata in piedi':t.launch?'lancia in aria':t.armor?'con armatura':'';
+    h+=row('<span style="color:#ffcf2e">'+T.A.name+'</span>','→ + CALCIO FORTE',ds(T.A));h+=row('<span style="color:#ffcf2e">'+T.B.name+'</span>','← + CALCIO FORTE',ds(T.B))}
   h+=row('SUPER · '+c.super.name,'↓ → ↓ → + PUGNO','oppure tasto SUPER · costa 1 barra');
   h+=row('LAUNCHER','↓ + PUGNO FORTE','poi ↑ per il super salto e combo aerea');
   h+=row('SPAZZATA','↓ + CALCIO FORTE','atterra, va parata bassa');

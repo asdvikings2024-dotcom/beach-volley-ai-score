@@ -74,7 +74,7 @@ function fighterLook(f){
 // ------------------------------------------------------------
 //  Animazione "da cartone": elasticità, reazioni, stordimento, ingressi, vittorie
 // ------------------------------------------------------------
-const ENTRANCE={blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
+const ENTRANCE={stallion:'spin',blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
 function introOffset(f){
   if(G.phase!=='intro'||G.round!==1||G.rumble||G.tag||G.training||f.state!=='idle')return null;
   const e=G.phaseT,type=ENTRANCE[f.c.id]||'walk',back=-f.face;
@@ -134,7 +134,8 @@ function animLook(f,L){
       if(f.state==='crouch'){if(A.crouch)use('crouch',f.t<3?0:1);break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor(G.frame/9)%A.idle.length); break;
     case 'blockstun': if(A.block)use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0); break;
-    case 'throwing': if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
+    case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
+      if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super)use('super',f.rushHits?(f.rushHits%2?2:1):1); break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
@@ -145,6 +146,12 @@ function animLook(f,L){
     case 'air': use('jump',f.vy<-7?1:f.vy<5?2:3); break;
     case 'attack':{
       if(!m)break;
+      if(m.techSet&&A[m.techSet]){const S=m.techSet,n=A[S].length,acts=m.acts||[m.act??3],first=acts[0],last=acts[acts.length-1];
+        if(t<m.su)use(S,Math.floor(t/Math.max(1,m.su)*first));
+        else if(t<m.su+m.ac){use(S,acts[Math.min(acts.length-1,Math.floor((t-m.su)/Math.max(1,m.ac)*acts.length))]);
+          if(m.hop||m.hopGrab)L.lift=(L.lift||0)+Math.sin((t-m.su)/m.ac*Math.PI)*(m.hopGrab?70:45)}
+        else{const r=(t-m.su-m.ac)/Math.max(1,m.rc);use(S,m.grabPath?(r<.6?1:n-1):Math.min(n-1,last+1+Math.floor(r*(n-1-last))))}
+        break}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
       if(m.key==='throw'&&seq('throw',0,0,0))break;

@@ -10,7 +10,7 @@ const PERSONA={
   fonzie:{aggro:.9,fireball:1.3}, pask:{aggro:1.1,punish:.05}, presidente:{aggro:.65,punish:.15,block:.08},
   mamba:{aggro:1.45,block:-.08}, ironhand:{aggro:1,punish:.12}, showbird:{aggro:1.1,fireball:1.2},
   titanico:{aggro:.8,block:.05}, cris:{aggro:1.4,block:-.06}, re:{aggro:.8,fireball:1.3,punish:.08},
-  mirko:{aggro:1,fireball:1.2}, principe:{aggro:.9,punish:.12,block:.05}, bagheer:{aggro:1.25}, blueace:{aggro:1.1,fireball:1.1,punish:.1}, coach:{aggro:.85,punish:.1,block:.06},
+  mirko:{aggro:1,fireball:1.2}, principe:{aggro:.9,punish:.12,block:.05}, bagheer:{aggro:1.25}, blueace:{aggro:1.1,fireball:1.1,punish:.1}, stallion:{aggro:1.05,fireball:1}, coach:{aggro:.85,punish:.1,block:.06},
 };
 function aiParams(f){
   const D={...DIFFICULTY[G.difficulty]},p=PERSONA[f.c.id]||{};
@@ -20,7 +20,7 @@ function aiParams(f){
     D.react=Math.max(5,D.react-3*G.bossLevel);D.combo=Math.min(5,D.combo+G.bossLevel)}
   return D;
 }
-const STYLE_RANGE={fonzie:[360,520],pask:[340,500],presidente:[260,420],mamba:[150,260],ironhand:[170,280],showbird:[330,480],titanico:[200,320],cris:[150,260],re:[320,480],mirko:[300,460],principe:[170,280],bagheer:[160,270],coach:[200,320],blueace:[220,380]};
+const STYLE_RANGE={fonzie:[360,520],pask:[340,500],presidente:[260,420],mamba:[150,260],ironhand:[170,280],showbird:[330,480],titanico:[200,320],cris:[150,260],re:[320,480],mirko:[300,460],principe:[170,280],bagheer:[160,270],coach:[200,320],blueace:[220,380],stallion:[240,400]};
 
 function aiThink(f,o){
   const D=aiParams(f);
@@ -125,7 +125,8 @@ function aiThink(f,o){
     // pressione da vicino
     else if(dd<235*f.sz&&roll(D.aggro)){
       const r=Math.random();
-      if(s.grab&&dd<150&&!oAir&&r<.22){c.action='grabH'}
+      if(TECH[f.c.id]&&!oAir&&r<.16){const T=TECH[f.c.id],w=roll(.5)?'A':'B';c.action=(!T[w].grab||dd<150)?'tech'+w:'LP';ai.queue=[]}
+      else if(s.grab&&dd<150&&!oAir&&r<.22){c.action='grabH'}
       else if(dd<130&&!oAir&&r<.32){c.action='throw'}
       else { c.action=r<.35?'cLK':r<.7?'LP':'LK'; ai.queue=comboRoute(f,D,c.action,o) }
     }

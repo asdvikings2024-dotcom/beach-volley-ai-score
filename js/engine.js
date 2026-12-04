@@ -224,6 +224,7 @@ function tryAction(f,o,a){
     driveUse(f,DRIVE_RUSH);f.state='dash';f.t=0;f.dashDir=1;f.rush=true;f.rushT=70;f.vx=f.face*f.c.dash*1.45;f.move=null;
     addText('DRIVE RUSH!',f.x,f.y-f.c.h-40,'#5dff9e');emit('sfx',{name:'dash',rate:.8,vol:.9});emit('drive',{who:f.side,kind:'rush'});return true;
   }
+  else if(a==='techA'||a==='techB'){ mv=techMove(f,a.slice(4)); if(!mv||airborne(f))return false; }
   else if(a==='throw'){ mv=normalMove(f,'throw'); }
   else if(a==='superjump'){
     if(f.state==='attack'&&f.move.launch&&f.hasHit&&f.t-f.lastHitT<22){doJump(f,9,true);return true}
@@ -315,6 +316,8 @@ function readHuman(f,o){
   if(both('LP','LK')&&(neutral(f)||f.state==='attack'&&f.t<4&&!f.contact)){ if(throwable){f.state='idle';want.push('throw')} }
   // presa normale: avanti/indietro + pugno forte da vicino
   if(p.HP&&(d===6||d===4)&&!airborne(f)&&dist(f,o)<(95+40)*f.sz&&!airborne(o)&&!['hitstun','blockstun','knockdown','wakeup','thrown'].includes(o.state)&&neutral(f))want.push('throw');
+  // tecniche: avanti + calcio forte / indietro + calcio forte (a terra)
+  if(p.HK&&!airborne(f)&&TECH[f.c.id]){const fw=d===6,bk=d===4;if(fw)want.push('techA');else if(bk)want.push('techB')}
   // super salto dopo il launcher
   if(isUp(d)&&f.state==='attack'&&f.move.launch&&f.hasHit)want.push('superjump');
   // normali
@@ -451,6 +454,11 @@ function updateAttack(f,o){
   if(m.rise&&t===m.su){f.vy=m.rise;f.vx=f.face*m.riseVx;f.y=FLOOR-1}
   if(m.dive&&t===m.su){f.vy=11.5;f.vx=f.face*8.5}
   if(m.spawn&&t===m.spawn)spawnProjectile(f,m);
+  if(m.tech&&t===m.su){
+    if(m.quake){G.shake=Math.max(G.shake,14);addDust(f.x+f.face*130*f.sz,FLOOR,2.4);G.shock={x:f.x+f.face*130*f.sz,t:0,col:f.c.color}}
+    if(m.bolt){G.flash=Math.max(G.flash,3);emit('sfx',{name:'super',rate:1.5,vol:.5})}
+    emit('sfx',{name:'whoosh',rate:.7,vol:.8});
+  }
   if(m.wave&&t===m.su){G.shake=14;emit('sfx',{name:'super',rate:.7})}
   const total=m.su+m.ac+m.rc;
   if(m.rise&&airborne(f))return; // atterra prima di finire
@@ -526,10 +534,10 @@ function resolveHit(a,d,m,box,hb,fromProj){
   }
   if(d.state==='attack'&&d.move&&d.move.counter&&d.t>=d.move.su&&d.t<d.move.su+d.move.ac&&!fromProj&&!m.super&&m.level!=='throw'){
     a.hasHit=true;
-    const sp=d.c.specials.counter;
+    const sp=d.move.tech?{name:d.move.name,dmg:d.move.dmg}:d.c.specials.counter,tA=d.move.tech?{techSet:d.move.techSet,act:3}:{};
     G.hitstop=12;G.flash=6;addSpark(pt.x,pt.y,'armor');addText('CONTRO!',d.x,d.y-d.c.h-30,d.c.color);emit('sfx',{name:'block',rate:.6,vol:1});
     startMove(d,{key:'counterHit',kind:'special',special:true,name:sp.name,su:1,ac:4,rc:22,pose:POSE.strong,wind:POSE.block,lunge:30,dmg:sp.dmg,
-      hs:0,bs:18,box:{x:0,y:-320,w:190,h:220},level:'mid',heavy:true,knockdown:true,stop:16,push:16,sfx:'heavy'});
+      hs:0,bs:18,box:{x:0,y:-320,w:190,h:220},level:'mid',heavy:true,knockdown:true,stop:16,push:16,sfx:'heavy',...tA});
     d.invuln=8;return;
   }
   if(tryParry(a,d,m,pt,fromProj))return;
@@ -615,6 +623,86 @@ function koHit(a,d,pt,m){
 }
 
 // ------------------------------------------------------------
+//  Tecniche (2 per personaggio, ispirate ai picchiaduro 3D): → + CF e ← + CF
+//  f: fotogrammi del set (6 pose): act = posa del colpo, acts = pose in sequenza nei colpi multipli
+// ------------------------------------------------------------
+const TECH={
+ fonzie:{A:{name:'MEZZALUNA DI SABBIA',su:12,ac:4,rc:20,dmg:105,box:{x:10,y:-380,w:190,h:150},level:'high',knockdown:true,act:3,step:30},
+         B:{name:'RAFFICA DEL GABBIANO',su:8,ac:18,rc:18,dmg:42,box:{x:10,y:-260,w:180,h:230},multi:3,rehit:6,acts:[1,2,3],step:20,lastKD:true}},
+ pask:{A:{name:'GIRANDOLA DEL DJ',grab:'spin',dmg:150,su:7,ac:3,rc:36,box:{x:0,y:-300,w:130,h:260}},
+       B:{name:'SUPLEX DA CONSOLLE',grab:'suplex',dmg:175,su:9,ac:3,rc:40,box:{x:0,y:-300,w:120,h:260}}},
+ presidente:{A:{name:'PUGNO PRESIDENZIALE',su:22,ac:4,rc:24,dmg:150,box:{x:20,y:-300,w:190,h:130},level:'mid',knockdown:true,act:3,step:34,armor:1,wall:true},
+             B:{name:'SPALLATA DI STATO',su:12,ac:16,rc:22,dmg:115,box:{x:20,y:-300,w:150,h:240},move:10,act:3,armor:1,knockdown:true}},
+ mamba:{A:{name:'SCIVOLATA VELENOSA',su:9,ac:14,rc:20,dmg:85,box:{x:30,y:-110,w:190,h:110},level:'low',move:11,act:3,knockdown:true},
+        B:{name:'CODA DI SERPENTE',su:14,ac:5,rc:24,dmg:110,box:{x:0,y:-420,w:200,h:260},level:'high',act:3,knockdown:true,step:24}},
+ ironhand:{A:{name:'MONTANTE DI FERRO',su:9,ac:5,rc:26,dmg:110,box:{x:0,y:-440,w:140,h:330},act:3,launch:true,invulnTo:8,antiAir:true},
+           B:{name:'GANCIO A VALANGA',su:11,ac:4,rc:20,dmg:95,box:{x:20,y:-330,w:180,h:140},act:3,step:46,knockdown:true}},
+ showbird:{A:{name:'CAPRIOLA DEL FENICOTTERO',su:6,ac:10,rc:22,dmg:105,box:{x:-10,y:-470,w:170,h:330},act:3,rise:-15,riseVx:1.5,antiAir:true,invulnTo:7,knockdown:true},
+           B:{name:'VITE VOLANTE',su:9,ac:14,rc:20,dmg:100,box:{x:20,y:-330,w:190,h:180},act:3,move:13,hop:true,knockdown:true}},
+ titanico:{A:{name:'SOLLEVAMENTO TITANICO',grab:'lift',dmg:170,su:8,ac:3,rc:42,box:{x:0,y:-300,w:130,h:260}},
+           B:{name:'TERREMOTO',grab:'slam',dmg:185,su:10,ac:3,rc:44,box:{x:0,y:-300,w:120,h:260}}},
+ cris:{A:{name:'DOPPIO LAMPO',su:7,ac:14,rc:18,dmg:55,box:{x:20,y:-320,w:170,h:150},multi:2,rehit:7,acts:[2,3],move:12,lastKD:true},
+       B:{name:'SPAZZATA RAPIDA',su:7,ac:5,rc:22,dmg:70,box:{x:30,y:-90,w:220,h:90},level:'low',act:3,knockdown:true}},
+ re:{A:{name:'LEVA DEL SOVRANO',grab:'arm',dmg:150,su:6,ac:3,rc:36,box:{x:0,y:-300,w:140,h:260}},
+     B:{name:'PRESA DELLA CORONA',grab:'choke',dmg:165,su:8,ac:3,rc:38,box:{x:0,y:-330,w:140,h:290}}},
+ mirko:{A:{name:'VENTAGLIO DEL SOLE',su:12,ac:4,rc:20,dmg:100,box:{x:10,y:-390,w:200,h:170},level:'high',act:3,knockdown:true},
+        B:{name:'GOMITO DI SABBIA',su:9,ac:4,rc:18,dmg:85,box:{x:20,y:-330,w:150,h:140},act:3,step:44}},
+ principe:{A:{name:'PARATA DEL PRINCIPE',counter:true,su:3,ac:24,rc:16,dmg:130,act:1},
+           B:{name:'RUOTA REALE',su:12,ac:6,rc:22,dmg:105,box:{x:0,y:-440,w:210,h:300},level:'high',act:3,step:40,knockdown:true}},
+ bagheer:{A:{name:'BALZO DELLA PANTERA',grab:'takedown',dmg:155,su:8,ac:12,rc:34,box:{x:0,y:-320,w:140,h:300},move:13,hopGrab:true},
+          B:{name:'ARTIGLI E GINOCCHIA',grab:'knees',dmg:160,su:6,ac:3,rc:36,box:{x:0,y:-300,w:130,h:260}}},
+ coach:{A:{name:'CARICA DEL COACH',su:12,ac:18,rc:22,dmg:120,box:{x:20,y:-320,w:160,h:250},move:12,act:3,armor:2,knockdown:true},
+        B:{name:'MARTELLO DOPPIO',su:16,ac:5,rc:26,dmg:135,box:{x:20,y:-420,w:180,h:420},level:'high',act:3,knockdown:true,quake:true}},
+ stallion:{A:{name:'GINOCCHIATA AL VOLO',su:9,ac:8,rc:20,dmg:105,box:{x:10,y:-360,w:160,h:200},act:2,hop:true,step:30,knockdown:true},
+          B:{name:'SPINTA DA RETE',su:10,ac:5,rc:20,dmg:90,box:{x:20,y:-320,w:180,h:170},act:2,step:30,knockdown:true}},
+ blueace:{A:{name:'MONTANTE FULMINANTE',su:10,ac:5,rc:24,dmg:125,box:{x:0,y:-460,w:150,h:360},act:3,launch:true,invulnTo:9,antiAir:true,bolt:true},
+          B:{name:'MULINELLO AZZURRO',su:11,ac:5,rc:20,dmg:110,box:{x:10,y:-390,w:210,h:180},level:'high',act:3,knockdown:true,step:26}},
+};
+function techMove(f,which){
+  const T=TECH[f.c.id]&&TECH[f.c.id][which]; if(!T)return null;
+  const set='t'+which; if(typeof ANIM!=='undefined'&&ANIM[f.c.id]&&!ANIM[f.c.id][set])return null;
+  const m={key:set,kind:'special',special:true,tech:which,techSet:set,type:'tech',lvl:1,name:T.name,rank:5,level:T.level||'mid',sfx:'heavy',heavy:true,stop:13,
+    su:T.su,ac:T.ac,rc:T.rc,dmg:T.dmg,hs:20,bs:14,box:T.box,lunge:T.step||0,pose:POSE.strong,wind:POSE.wind,push:12};
+  for(const k of ['multi','rehit','move','armor','invulnTo','launch','knockdown','antiAir','counter','rise','riseVx','act','acts','quake','bolt','hop','wall'])if(T[k]!==undefined)m[k]=T[k];
+  if(T.lastKD)m.knockdownLast=true;
+  if(T.grab){m.level='throw';m.command=true;m.grabPath=T.grab;m.act=1;m.hs=0;m.bs=0;m.stop=16;if(T.hopGrab)m.hopGrab=true}
+  if(T.counter){m.box=null;m.noLimb=true}
+  if(m.rise){m.multi=1}
+  return m;
+}
+// Prese delle tecniche: dove sta l'avversario (avanti dx, su dy, rotazione) mentre si avanza da 0 a 1
+const GRAB_T={spin:58,suplex:56,lift:60,slam:60,takedown:40,knees:54,arm:46,choke:52};
+function techThrow(a,d,m){
+  const T=GRAB_T[m.grabPath]||50,k=Math.min(1,a.t/T),s=a.sz,h=a.c.h,face=a.face,path=m.grabPath;
+  let dx=95,dy=0,rot=0,hitAt=[.72],end=null;
+  if(path==='spin'){const an=Math.min(1,k/.75)*Math.PI*3;dx=95*Math.cos(an);dy=40+30*Math.sin(an*.5);rot=-face*.5;d.drawBehind=Math.sin(an)<0;
+    hitAt=[.78];end={vx:13,vy:-9,x:110}}
+  else if(path==='suplex'){const th=Math.min(1,k/.72)*Math.PI;dx=100*Math.cos(th);dy=Math.sin(th)*h*.55;rot=-face*th;hitAt=[.72];end={vx:-2,vy:-4,x:-115,ground:true}}
+  else if(path==='lift'){const up=Math.min(1,k/.55);dx=70-40*up;dy=up*h*.72;rot=-face*Math.PI/2*up;hitAt=[.8];end={vx:12,vy:-7,x:90}}
+  else if(path==='slam'){const up=Math.min(1,k/.45),dn=Math.max(0,(k-.55)/.2);dx=60+70*Math.min(1,dn);dy=up*h*.75*(1-Math.min(1,dn));rot=-face*Math.PI/2*up;hitAt=[.75];end={vx:2,vy:-4,x:130,ground:true}}
+  else if(path==='takedown'){dx=105+20*k;dy=0;rot=-face*Math.min(1,k/.5)*Math.PI/2;hitAt=[.5];end={vx:2,vy:-3,x:125,ground:true}}
+  else if(path==='knees'){dx=88;dy=0;rot=face*.35;hitAt=[.3,.5,.72];end={vx:9,vy:-6,x:100}}
+  else if(path==='arm'){dx=100;dy=0;rot=face*(.2+.35*Math.min(1,k/.5));hitAt=[.55];end={vx:7,vy:-5,x:105}}
+  else if(path==='choke'){const up=Math.min(1,k/.6);dx=100;dy=up*h*.35;rot=-face*.15;hitAt=[.75];end={vx:9,vy:-6,x:110}}
+  if(a.t<=T){d.x=a.x+face*dx*s;d.y=FLOOR-dy;d.rot=rot}
+  const n=hitAt.length;
+  for(let i=0;i<n;i++)if(a.t===Math.round(hitAt[i]*T)){
+    const last=i===n-1,dmg=Math.round(m.dmg*a.c.dmg*(n>1?(last?.5:.25):1));d.hp-=dmg;d.redDelay=40;d.flash=5;
+    G.hitstop=last?14:6;G.shake=last?16:5;if(last)G.flash=3;
+    addSpark(d.x,d.y-d.c.h*.5,last?'super':'heavy');emit('sfx',{name:last?'heavy':'body',rate:last?.6:.9,vol:1});
+    G.impact={x:d.x,y:d.y-d.c.h*.5,t:0,big:last,col:a.c.color};
+    if(last){
+      a.meter=Math.min(3000,a.meter+100);
+      d.x=a.x+face*end.x*s;d.rot=0;d.drawBehind=false;d.state='launched';d.t=0;d.vx=face*end.vx;d.vy=end.vy;d.y=Math.min(FLOOR-2,d.y);d.combo=1;d.hardKD=true;
+      if(end.ground){d.y=FLOOR-2;addDust(d.x,FLOOR,2.2);emit('slam',{x:d.x,col:a.c.color,big:true,z:d.z||0});G.shock={x:d.x,t:0,col:a.c.color}}
+      addText(m.name,a.x,a.y-a.c.h-50,a.c.color);
+      if(d.hp<=0)koHit(a,d,{x:d.x,y:d.y-80},m);
+    }
+  }
+  if(a.t>=T+16){a.state='idle';a.vx=0}
+}
+
+// ------------------------------------------------------------
 //  Prese
 // ------------------------------------------------------------
 function startThrow(a,d,m){
@@ -624,6 +712,7 @@ function startThrow(a,d,m){
 }
 function updateThrow(a,d){
   const m=a.throwMove,t=a.t,cmd=m.command;
+  if(m.grabPath)return techThrow(a,d,m);
   if(!cmd){
     const tech=d.control==='cpu'?(t===5&&Math.random()<DIFFICULTY[G.difficulty].block*.45):(t<9&&d.cmd.press.LP&&d.cmd.press.LK);
     if(t<9&&tech){
