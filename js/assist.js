@@ -78,13 +78,15 @@ function drawAssistBar(f) {
 // ------------------------------------------------------------
 //  ARENE VIVE: pallone da beach volley da calciare e onde che arrivano
 // ------------------------------------------------------------
-const BALL_ARENAS = ['marconi', 'cascella', 'beach', 'silvi', 'moon', 'cerrano', 'shore'];
+const BALL_ARENAS = []; // pallone tolto: poco realistico
+const SAND_ARENAS = ['marconi', 'cascella', 'beach', 'silvi', 'moon', 'cerrano', 'shore'];
 const WAVE_ARENAS = ['beach', 'moon', 'shore', 'cascella'];
-const LIVE = { ball: null, wave: null, wet: 0 };
+const LIVE = { ball: null, wave: null, wet: 0, prints: [], grains: [], drops: [], kick: [] };
 function liveOn() { return !G.rumble && !G.ring && G.fighters.length === 2 && !(typeof VB !== 'undefined' && VB.on) && !G.replay }
 function liveReset() {
   LIVE.ball = liveOn() && BALL_ARENAS.includes(G.arena) ? { x: STAGE_W / 2 + ((G.round || 1) % 2 ? 140 : -140), y: FLOOR - 28, vx: 0, vy: 0, r: 26, rot: 0, by: null, cool: 0, sp: 0 } : null;
-  LIVE.wave = null; LIVE.wet = 0; LIVE.next = 900;
+  LIVE.wave = null; LIVE.wet = 0; LIVE.next = 900; LIVE.prints = []; LIVE.drops = []; LIVE.kick = [];
+  for (const f of G.fighters) { f._lpx = f.x; f._lhp = f.hp; f._lair = false }
 }
 function liveStep() {
   if (!liveOn()) return;
@@ -117,6 +119,7 @@ function liveStep() {
     }
     b.sp = Math.hypot(b.vx, b.vy); if (b.sp < 2) b.by = null;
   }
+  if (SAND_ARENAS.includes(G.arena)) sandStep();
   // onde: ogni tanto l'acqua arriva fino ai piedi e lascia la sabbia bagnata
   if (WAVE_ARENAS.includes(G.arena) && G.phase === 'fight') {
     if (!LIVE.wave && --LIVE.next <= 0) { LIVE.wave = { t: 0, life: 170 }; LIVE.next = 1100 + (G.frame % 7) * 90; emit('sfx', { name: 'whoosh', rate: .5, vol: .35 }) }
@@ -159,4 +162,72 @@ function drawLiveBall() {
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(-r * .35, -r * .4, r * .25, 0, 7); ctx.fill();
   ctx.restore();
   if (b.sp > 9) { ctx.save(); ctx.globalAlpha = .35; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x - b.vx * i * 1.6, y - b.vy * i * 1.6 - 8 + i * 5); ctx.lineTo(x - b.vx * (i + 1) * 1.6, y - b.vy * (i + 1) * 1.6 - 8 + i * 5); ctx.stroke() } ctx.restore() }
+}
+
+// ---------- realismo sulla sabbia: impronte, sabbia sollevata, sabbia nel vento, sudore ----------
+function sandStep() {
+  const P = LIVE.prints, rnd = Math.random;
+  for (const f of G.fighters) {
+    if (f.out) continue;
+    const onG = f.y >= FLOOR - 1, ft = f.c.w ? f.c.w * .18 : 16;
+    if (f._lpx === undefined) { f._lpx = f.x; f._lhp = f.hp; f._lair = !onG }
+    // impronte: un passo ogni ~34 px percorsi a terra
+    if (onG && Math.abs(f.x - f._lpx) > 34) {
+      const dir = Math.sign(f.x - f._lpx); f._lstep = !f._lstep;
+      P.push({ x: f.x + (f._lstep ? -ft : ft) * .6, a: 1, d: dir, big: 0, wet: LIVE.wet > .2 || !!LIVE.wave });
+      f._lpx = f.x;
+      if (Math.abs(f.vx || 0) > 5 || f.state === 'dash') for (let i = 0; i < 4; i++) LIVE.kick.push({ x: f.x - dir * 20, y: FLOOR - 4, vx: -dir * (1 + rnd() * 3), vy: -1.5 - rnd() * 3, l: 30 + rnd() * 20, t: 0, s: 1 + rnd() * 2 });
+    } else if (!onG) f._lpx = f.x;
+    // atterraggio: due impronte affiancate e sbuffo di sabbia
+    if (onG && f._lair) { P.push({ x: f.x - ft * .7, a: 1, d: f.face, big: 1 }); P.push({ x: f.x + ft * .7, a: 1, d: f.face, big: 1 });
+      for (let i = 0; i < 10; i++) LIVE.kick.push({ x: f.x + (rnd() - .5) * 60, y: FLOOR - 2, vx: (rnd() - .5) * 6, vy: -1 - rnd() * 3.5, l: 35 + rnd() * 25, t: 0, s: 1 + rnd() * 2.5 }) }
+    f._lair = !onG;
+    // sudore: gocce che schizzano dalla testa sui colpi forti
+    if (f.hp < f._lhp - 25) {
+      const n = Math.min(16, 5 + Math.round((f._lhp - f.hp) / 12)), hy = f.y - f.c.h * .86;
+      for (let i = 0; i < n; i++) LIVE.drops.push({ x: f.x + (rnd() - .5) * 26, y: hy + (rnd() - .5) * 24, vx: -f.face * (2 + rnd() * 6) + (rnd() - .5) * 3, vy: -2 - rnd() * 5, t: 0, l: 40 + rnd() * 25 });
+    }
+    f._lhp = f.hp;
+  }
+  for (const p of P) p.a -= p.wet ? .0011 : .0016;   // svaniscono piano (~10 s)
+  if (P.length > 90) P.splice(0, P.length - 90);
+  LIVE.prints = P.filter(p => p.a > 0);
+  for (const k of LIVE.kick) { k.t++; k.x += k.vx; k.y += k.vy; k.vy += .22; k.vx *= .96; if (k.y > FLOOR) { k.y = FLOOR; k.vy = 0 } }
+  LIVE.kick = LIVE.kick.filter(k => k.t < k.l).slice(-160);
+  for (const d of LIVE.drops) { d.t++; d.x += d.vx; d.y += d.vy; d.vy += .32; if (d.y > FLOOR + 4) d.t = d.l }
+  LIVE.drops = LIVE.drops.filter(d => d.t < d.l).slice(-120);
+  // granelli trasportati dal vento, rasoterra (coordinate schermo)
+  const G2 = LIVE.grains; while (G2.length < 70) G2.push({ x: rnd() * W, y: FLOOR - rnd() * 40 + 30, v: 1.5 + rnd() * 3, o: rnd() * 7, a: .15 + rnd() * .35 });
+  LIVE.gust = (LIVE.gust || 0) > 0 ? LIVE.gust - 1 : (rnd() < .002 ? 160 : 0);
+  const gm = 1 + (LIVE.gust > 0 ? Math.sin(LIVE.gust / 160 * Math.PI) * 3.5 : 0);
+  for (const g of G2) { g.x += g.v * gm; g.y += Math.sin((G.frame + g.o * 40) / 23) * .25; if (g.x > W + 10) { g.x = -10; g.y = FLOOR - rnd() * 40 + 30 } }
+}
+function drawSandBack() {
+  if (!liveOn() || !SAND_ARENAS.includes(G.arena)) return;
+  ctx.save();
+  for (const p of LIVE.prints) {
+    const x = sx(p.x), y = FLOOR + 8, w = p.big ? 17 : 14, h = p.big ? 6 : 5;
+    if (x < -30 || x > W + 30) continue;
+    ctx.globalAlpha = Math.min(1, p.a * 1.4) * (p.wet ? .7 : .55);
+    ctx.fillStyle = p.wet ? '#2e1c0c' : '#4a2f14'; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha *= .7; ctx.fillStyle = '#fff1d0'; ctx.beginPath(); ctx.ellipse(x + p.d * 4, y - 2.5, w * .8, 2, 0, 0, 7); ctx.fill(); // bordino di sabbia spostata
+  }
+  ctx.restore();
+}
+function drawSandFront() {
+  if (!liveOn() || !SAND_ARENAS.includes(G.arena)) return;
+  ctx.save();
+  ctx.fillStyle = '#e8cfa0';
+  for (const k of LIVE.kick) { ctx.globalAlpha = .7 * (1 - k.t / k.l); ctx.fillRect(sx(k.x), k.y, k.s, k.s) }
+  ctx.fillStyle = '#f4e2bd';
+  for (const g of LIVE.grains) { ctx.globalAlpha = g.a * (LIVE.gust > 0 ? 1.6 : 1); ctx.fillRect(g.x, g.y, LIVE.gust > 0 ? 4 : 2, 1.2) }
+  if (LIVE.gust > 0) { // velo di sabbia nella raffica
+    const k = Math.sin(LIVE.gust / 160 * Math.PI), gr = ctx.createLinearGradient(0, FLOOR - 70, 0, H);
+    gr.addColorStop(0, 'rgba(235,205,150,0)'); gr.addColorStop(1, `rgba(235,205,150,${.22 * k})`); ctx.globalAlpha = 1; ctx.fillStyle = gr; ctx.fillRect(0, FLOOR - 70, W, H) }
+  for (const d of LIVE.drops) {
+    const a = 1 - d.t / d.l, x = sx(d.x); ctx.globalAlpha = .85 * a;
+    ctx.fillStyle = 'rgba(210,235,255,.95)'; ctx.beginPath(); ctx.ellipse(x, d.y, 3, 4.4, Math.atan2(d.vy, d.vx) + Math.PI / 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - .6, d.y - 1.6, 1.2, 1.2);
+  }
+  ctx.restore();
 }

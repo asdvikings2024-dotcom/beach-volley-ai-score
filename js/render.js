@@ -719,9 +719,9 @@ function renderInner(){
   for(const f of fs)zs(f,()=>drawShadow(f));
   // i mostri stanno dietro a TUTTI e due i lottatori: non coprono mai chi viene colpito
   for(const f of fs)zs(f,()=>drawSpirit(f,{oy:f.vis.io?f.vis.io.oy:0}));
-  if(typeof drawLiveBack==='function')drawLiveBack();
+  if(typeof drawLiveBack==='function'){drawLiveBack();drawSandBack()}
   for(const f of fs)zs(f,()=>drawFighter(f,true));
-  if(typeof drawLiveBall==='function')drawLiveBall();
+  if(typeof drawLiveBall==='function'){drawLiveBall();drawSandFront()}
   if(typeof drawAssists==='function')drawAssists();
   drawTagWorld();
   if(G.ring){drawRingFront();drawRumbleTags()}
