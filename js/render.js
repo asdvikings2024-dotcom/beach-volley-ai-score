@@ -74,7 +74,7 @@ function fighterLook(f){
 // ------------------------------------------------------------
 //  Animazione "da cartone": elasticità, reazioni, stordimento, ingressi, vittorie
 // ------------------------------------------------------------
-const ENTRANCE={marco:'pounce',stallion:'spin',blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
+const ENTRANCE={matteo:'pounce',dante:'pose',marco:'pounce',stallion:'spin',blueace:'drop',fonzie:'drop',pask:'pose',presidente:'walk',mamba:'slide',ironhand:'drop',showbird:'spin',titanico:'drop',cris:'walk',re:'pose',mirko:'pose',principe:'walk',bagheer:'pounce',coach:'walk'};
 function introOffset(f){
   if(G.phase!=='intro'||G.round!==1||G.rumble||G.tag||G.training||f.state!=='idle')return null;
   const e=G.phaseT,type=ENTRANCE[f.c.id]||'walk',back=-f.face;

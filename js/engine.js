@@ -662,6 +662,10 @@ const TECH={
           B:{name:'CALCIO DEL COLOSSO',su:9,ac:16,rc:20,dmg:52,box:{x:20,y:-330,w:200,h:300},multi:2,rehit:8,acts:[2,3,4],step:20,lastKD:true}},
  marco:{A:{name:'BALZO FELINO',su:10,ac:10,rc:22,dmg:110,box:{x:20,y:-330,w:190,h:220},act:3,move:12,hop:true,level:'high',knockdown:true},
         B:{name:'ARTIGLIO ROTANTE',su:10,ac:6,rc:20,dmg:105,box:{x:10,y:-380,w:210,h:200},act:3,hop:true,step:28,knockdown:true}},
+ matteo:{A:{name:'PRESA DEL BAIOKKO',grab:'takedown',dmg:155,su:7,ac:10,rc:34,box:{x:0,y:-320,w:140,h:300},move:10},
+        B:{name:'LEVA DELLA TIGRE',grab:'arm',dmg:165,su:6,ac:3,rc:36,box:{x:0,y:-300,w:130,h:260}}},
+ dante:{A:{name:'GOMITATA SOLARE',su:7,ac:6,rc:18,dmg:100,box:{x:10,y:-360,w:170,h:200},act:2,step:30,level:'high',knockdown:true},
+        B:{name:'PALMI DI DIO',su:12,ac:8,rc:22,dmg:125,box:{x:20,y:-360,w:210,h:280},act:3,step:34,knockdown:true,armor:1}},
  blueace:{A:{name:'MONTANTE FULMINANTE',su:10,ac:5,rc:24,dmg:125,box:{x:0,y:-460,w:150,h:360},act:3,launch:true,invulnTo:9,antiAir:true,bolt:true},
           B:{name:'MULINELLO AZZURRO',su:11,ac:5,rc:20,dmg:110,box:{x:10,y:-390,w:210,h:180},level:'high',act:3,knockdown:true,step:26}},
 };
