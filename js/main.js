@@ -332,7 +332,7 @@ function buildSelect(){
   const grid=$('#roster');grid.innerHTML='';
   CHARS.forEach((c,i)=>{
     const el=document.createElement('button');el.className='card';el.dataset.i=i;el.style.setProperty('--c',c.color);
-    el.innerHTML=`<img src="assets/chars/${c.id}/portrait.webp" alt=""><b>${c.name}</b><span class="tag"></span>`;
+    el.innerHTML=`<img src="assets/chars/${c.id}/card.webp" alt="${c.name}"><b>${c.name}</b><span class="tag"></span>`;
     el.onclick=()=>{initAudio();
       if(APP.dual){const D=APP.dual,pl=D.ready[0]?1:0;if(D.ready[pl])return;if(D.cur[pl]===i)dualAct(pl,'ok');else{D.cur[pl]=i;APP.cursor=i;APP.dualLast=pl;highlight();sfx('menu_move',1,.5)}return}
       if(APP.cursor===i){pick()}else{APP.cursor=i;highlight();sfx('menu_move',1,.5)}};
