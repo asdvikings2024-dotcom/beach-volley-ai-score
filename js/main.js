@@ -268,7 +268,7 @@ function pollInput(f){
     raw.u=raw.JU;raw.d=raw.d&&(atk||f.crouching&&!raw.u);
   } else f.cmd.zdir=0;
   f.cmd.dir=relDir(f,raw);
-  for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA']){
+  for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','AS']){
     const was=f.cmd.held[b];f.cmd.held[b]=raw[b];
     // durante il fermo immagine dei colpi il tasto resta in memoria (input buffer)
     if(raw[b]&&!was)f.cmd.press[b]=6; else if(f.cmd.press[b]>0&&G.hitstop===0&&G.freeze===0)f.cmd.press[b]--;
@@ -313,6 +313,7 @@ function setupTouch(){
 }
 
 // tasto SUPER sul telefono: si riempie con la barra e pulsa quando il super e' pronto (basta premerlo, niente mezzelune)
+(function asBtnLoop(){const tick=()=>{const b=document.querySelector('[data-btn=AS]');if(b&&document.body.classList.contains('touch')){const f=G.fighters&&G.fighters.find(x=>x.side===0&&x.control==='human');const k=f&&f.assistBar!=null?f.assistBar/1000:0;b.style.setProperty('--afill',Math.round(k*100)+'%');b.classList.toggle('ready',k>=1)}setTimeout(tick,150)};tick()})();
 (function suBtnLoop(){const b=document.querySelector('[data-btn=SU]');let last='';const tag=()=>b.querySelector('i')||b.appendChild(document.createElement('i'));
   const tick=()=>{if(b&&document.body.classList.contains('touch')){const f=!(typeof VB!=='undefined'&&VB.on)&&G.fighters&&G.fighters.find(x=>x.side===0&&x.control==='human');
     if(!f){if(last!=='v'){last='v';b.style.removeProperty('--fill');b.classList.remove('ready','fs');tag().textContent=''}requestAnimationFrame(tick);return}
@@ -515,7 +516,7 @@ function startMatchNow(p1,p2){
   if(G.training)trainingStart(APP.trainKind);
   setTimeout(()=>G.fighters.forEach(warmPalette),60);
   // schermata VS
-  $('#vs-l').src=`assets/chars/${CHARS[p1].id}/portrait.webp`;$('#vs-r').src=`assets/chars/${CHARS[p2].id}/portrait.webp`;
+  $('#vs-l').src=`assets/chars/${CHARS[p1].id}/card.webp`;$('#vs-r').src=`assets/chars/${CHARS[p2].id}/card.webp`;$('#vs-lm').src=`assets/spirits/${CHARS[p1].id}.webp`;$('#vs-rm').src=`assets/spirits/${CHARS[p2].id}.webp`;{const v=$('#vs');v.querySelectorAll('.vs-card,.vs-mon,.name span').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''})}
   const [f1,f2]=G.fighters;
   $('#vs-ln').textContent=G.tag?tagTeamName(0):f1.c.name;$('#vs-rn').textContent=G.tag?tagTeamName(1):f2.c.name;
   $('#vs-lq').textContent='«'+CHARS[p1].quote+'»';$('#vs-rq').textContent=kind==='secret'?'«...»':'«'+CHARS[p2].quote+'»';
@@ -530,10 +531,10 @@ function startMatchNow(p1,p2){
   if(APP.mode==='versus'&&APP.vsKind==='survival')$('#vs-info').textContent=`SOPRAVVIVENZA · AVVERSARIO ${APP.surv+1}`;
   show('vs');sfx('super',.8,.7);
   G.round=1;playMusic(fightTrack());
-  setTimeout(()=>{show(null);startRound()},G.training?300:2600);
+  setTimeout(()=>{show(null);startRound()},G.training?300:3000);
 }
 function startRound(){
-  vfxReset();afxReset();replayReset();fatalReset();if(typeof weatherRound==='function')weatherRound();
+  vfxReset();afxReset();replayReset();fatalReset();if(typeof liveReset==='function'){G.assists=[];liveReset()}if(typeof weatherRound==='function')weatherRound();
   for(const f of G.fighters){
     const keep={wins:f.wins,meter:G.round===1?0:f.meter};
     Object.assign(f,makeFighter(f.side,f.ci,f.control),keep);
@@ -731,6 +732,7 @@ function fixedInner(){
     else if(f.control==='dummy')dummyThink(f,f.target);
   }
   simStep();
+  if(typeof assistStep==='function'){assistStep();liveStep()}
   if(G.tag)tagStep();
   if(G.phase==='fight'||G.phase==='ko')recFrame();
   if(G.rumble)rumbleStep();

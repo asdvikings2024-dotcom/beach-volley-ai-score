@@ -73,7 +73,7 @@ function onlineStats() {
   const best = Math.max(0, ...Object.values(SAVE.best || {})), bestCid = Object.keys(SAVE.best || {}).sort((a, b) => SAVE.best[b] - SAVE.best[a])[0] || '';
   return { arcade: best, arcadeCid: bestCid, surv: Math.max(0, ...Object.values(SAVE.surv || {})),
     rumble: Object.values(SAVE.rumble || {}).reduce((s, r) => s + (r.wins || 0), 0), medals: typeof medalCount === 'function' ? medalCount() : 0,
-    volley: Math.round((SAVE.vb && SAVE.vb.tot) || 0), volleyLvl: (SAVE.vb && SAVE.vb.lvl) || 1 };
+    volley: Math.round((SAVE.vb && SAVE.vb.tot) || 0), volleyLvl: (SAVE.vb && SAVE.vb.lvl) || 1, ...(typeof weekStats === 'function' ? weekStats() : {}) };
 }
 // salva nel cloud (al massimo una volta ogni 4 secondi)
 function onlinePush(now) {
@@ -154,8 +154,8 @@ async function adminOpen() {
 }
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ---------- classifiche ----------
-const LB = [['arcade', 'PUNTEGGIO ARCADE'], ['surv', 'SOPRAVVIVENZA'], ['rumble', 'RUMBLE VINTI'], ['medals', 'MEDAGLIE'], ['volley', 'BEACH VOLLEY']];
-async function leaderOpen(kind = 'arcade') {
+const LB = [['week', '👑 RE DELLA SETTIMANA'], ['arcade', 'PUNTEGGIO ARCADE'], ['surv', 'SOPRAVVIVENZA'], ['rumble', 'RUMBLE VINTI'], ['medals', 'MEDAGLIE'], ['volley', 'BEACH VOLLEY']];
+async function leaderOpen(kind = 'week') {
   show('leader');
   $('#lb-tabs').innerHTML = LB.map(([k, n]) => `<button data-lb="${k}" class="${k === kind ? 'sel' : ''}">${n}</button>`).join('');
   $('#lb-tabs').querySelectorAll('button').forEach(b => b.onclick = () => leaderOpen(b.dataset.lb));
@@ -165,12 +165,17 @@ async function leaderOpen(kind = 'arcade') {
   const note = kind === 'volley' && !ONLINE.user ? '<p class="net-p">Entra con 👤 ACCEDI dal menu principale per comparire in classifica.</p>' : '';
   body.innerHTML = '<p class="net-p">Carico…</p>';
   try {
-    const F = ONLINE.fb, q = F.query(F.collection(ONLINE.db, 'players'), F.orderBy(kind, 'desc'), F.limit(50));
-    const rows = (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.name && r[kind] > 0);
+    const wk = kind === 'week', base = wk ? weekIdx() * 1e6 : 0;
+    const F = ONLINE.fb, q = F.query(F.collection(ONLINE.db, 'players'), F.orderBy(wk ? 'wscore' : kind, 'desc'), F.limit(50));
+    let rows = (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+    if (wk) rows = rows.filter(r => r.wscore >= base && r.wscore < base + 1e6).map(r => ({ ...r, week: r.wscore - base }));
+    rows = rows.filter(r => r.name && r[kind] > 0);
+    if (wk) { const end = new Date((weekIdx() + 1) * 7 * 864e5 - 3 * 864e5), gg = Math.max(0, Math.ceil((end - Date.now()) / 864e5));
+      setTimeout(() => body.insertAdjacentHTML('afterbegin', `<p class="net-p">Vittoria = 3 punti, sconfitta = 1. Chi è primo a fine settimana diventa <b>👑 RE DEL COURT</b> e appare nel menu di tutti per 7 giorni. Mancano <b>${gg} giorni</b>.</p>` + (KING.name ? `<p class="net-p">Re in carica: <b>${escH(KING.name)}</b></p>` : '')), 0) }
     if (!rows.length) { body.innerHTML = note + '<p class="net-p">Ancora nessuno in classifica: sii il primo!</p>'; return }
     body.innerHTML = note + '<ol class="lb">' + rows.map((r, i) => {
       const c = CHARS.find(x => x.id === (kind === 'arcade' && r.arcadeCid ? r.arcadeCid : r.fav)) || CHARS[0], me = ONLINE.user && r.id === ONLINE.user.uid;
-      return `<li class="${me ? 'me' : ''}"><b>${i + 1}</b><img src="assets/chars/${c.id}/portrait.webp" alt=""><span>${escH(r.name)}${kind === 'volley' && r.volleyLvl ? ' <small>LV ' + Number(r.volleyLvl) + '</small>' : ''}</span><i>${Number(r[kind]).toLocaleString('it-IT')}${kind === 'volley' ? ' XP' : ''}</i></li>`;
+      return `<li class="${me ? 'me' : ''}"><b>${i + 1}</b><img src="assets/chars/${c.id}/portrait.webp" alt=""><span>${escH(r.name)}${kind === 'volley' && r.volleyLvl ? ' <small>LV ' + Number(r.volleyLvl) + '</small>' : ''}</span><i>${Number(r[kind]).toLocaleString('it-IT')}${kind === 'volley' ? ' XP' : kind === 'week' ? ' pt' : ''}</i></li>`;
     }).join('') + '</ol>';
   } catch (e) { console.warn(e); body.innerHTML = '<p class="net-p">Non riesco a caricare la classifica. Controlla la connessione.</p>' }
 }

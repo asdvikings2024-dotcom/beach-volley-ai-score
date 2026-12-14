@@ -117,6 +117,7 @@ body.net-guest #arenas{display:none}body.net #p-restart{display:none}
 #medal-pop.on{transform:translate(-50%,0)}#medal-pop .mi{font-size:38px}#medal-pop b{display:block;color:#ffcf2e;font-size:18px;letter-spacing:.05em}#medal-pop i{font:600 13px system-ui,sans-serif;font-style:normal;color:#dfe5f1}
 @media (min-height:501px){#f-daily{position:fixed;right:max(20px,3vw);top:max(16px,4vh);margin-top:0!important}}
 #f-daily{margin-top:10px;display:inline-block;padding:6px 14px;border:2px solid #ffcf2e;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:clamp(12px,1.6vw,16px);letter-spacing:.04em}#f-daily b{color:#ffcf2e}#f-daily.ok{border-color:#5dff9e}#f-daily:empty{display:none}
+#king-week{margin:6px auto 0;display:inline-block;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(120,60,0,.75),rgba(40,20,0,.75));border:2px solid #ffcf2e;color:#fff3c0;font-weight:800;font-size:clamp(11px,1.25vw,15px);letter-spacing:.06em;cursor:pointer;box-shadow:0 0 18px rgba(255,190,0,.45);pointer-events:auto}#king-week b{color:#ffcf2e}#king-week small{opacity:.8}#king-week .kw-c{display:inline-block;animation:kwc 1.6s ease-in-out infinite}#king-week.me{background:linear-gradient(90deg,#b8860b,#7a4a00)}@keyframes kwc{50%{transform:translateY(-3px) rotate(-10deg)}}
 #crown-tag{margin-top:6px;color:#ffcf2e;font-weight:900;letter-spacing:.15em;text-shadow:0 0 12px rgba(255,180,0,.8)}
 #pause{overflow:auto}#pause .panel{margin:auto}
 #account,#leader{overflow:auto;background:rgba(5,7,12,.96)}
@@ -191,9 +192,22 @@ table.rec td.n{color:#ffcf2e;text-align:right;font-family:'KOTC',Impact,sans-ser
 #vs .l{left:0;background:linear-gradient(110deg,rgba(29,124,255,.28) 0 60%,transparent 60%);animation:inL .45s ease-out}
 #vs .r{right:0;background:linear-gradient(110deg,transparent 40%,rgba(255,59,31,.28) 40%);animation:inR .45s ease-out}
 #vs{--s:min(60vh,40vw)}
-#vs img{position:absolute;top:8vh;width:var(--s);height:var(--s);object-fit:cover;object-position:50% 20%;border:4px solid #fff}
-#vs .l img{left:calc(50% - var(--s) / 2)}#vs .r img{right:calc(50% - var(--s) / 2);transform:scaleX(-1)}
-@media (max-aspect-ratio:1/1){#vs{--s:min(36vh,44vw)}#vs img{top:10vh}}
+#vs .vs-card{position:absolute;top:6vh;width:calc(var(--s) * .8);height:var(--s);perspective:900px;transform-style:preserve-3d;z-index:1;animation:vsflip .7s .25s cubic-bezier(.3,1.6,.5,1) both}
+#vs .l .vs-card{left:calc(50% - var(--s) * .4)}#vs .r .vs-card{right:calc(50% - var(--s) * .4);animation-delay:.45s}
+#vs .vs-card>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px}
+#vs .vs-card img{object-fit:cover;box-shadow:0 0 0 3px #ffcf2e,0 0 40px rgba(255,200,40,.7)}
+#vs .vs-back{background:repeating-linear-gradient(45deg,#7a0c1c 0 14px,#5a0814 14px 28px);border:5px solid #ffcf2e;transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:calc(var(--s) * .3)}
+#vs .vs-mon{position:absolute;top:-4vh;height:calc(var(--s) * 1.45);width:auto;opacity:0;z-index:0;filter:drop-shadow(0 0 24px rgba(255,80,20,.9)) brightness(.9);animation:vsmon 1.1s .9s ease-out both;pointer-events:none}
+#vs .l .vs-mon{left:calc(50% - var(--s) * .78)}#vs .r .vs-mon{right:calc(50% - var(--s) * .78);transform:scaleX(-1)}
+#vs .r .vs-mon{animation-name:vsmonr}
+#vs .name span{display:inline-block;animation:vsboom .55s 1.1s cubic-bezier(.2,1.8,.4,1) both;position:relative}
+#vs .name span::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;border:4px solid #ffcf2e;transform:translate(-50%,-50%) scale(0);animation:vsring .6s 1.15s ease-out both;pointer-events:none}
+@keyframes vsflip{0%{transform:rotateY(180deg) scale(.4) translateY(40vh);opacity:0}40%{opacity:1}100%{transform:rotateY(0) scale(1)}}
+@keyframes vsmon{0%{opacity:0;transform:translateY(12vh) scale(.7)}60%{opacity:.95}100%{opacity:.85;transform:none}}
+@keyframes vsmonr{0%{opacity:0;transform:scaleX(-1) translateY(12vh) scale(.7)}60%{opacity:.95}100%{opacity:.85;transform:scaleX(-1)}}
+@keyframes vsboom{0%{transform:scale(3.2);opacity:0;filter:blur(8px)}60%{opacity:1;filter:none}100%{transform:none}}
+@keyframes vsring{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(60);opacity:0}}
+@media (max-aspect-ratio:1/1){#vs{--s:min(36vh,44vw)}#vs .vs-card{top:10vh}}
 body.tag #vs .name{font-size:clamp(18px,2.8vw,36px)!important}
 #vs .name{font-size:clamp(28px,5vw,64px);text-shadow:4px 4px 0 #000;z-index:2;text-align:center;max-width:44vw}
 #vs q{display:block;quotes:none;font-family:system-ui,sans-serif;font-weight:800;font-style:italic;font-size:clamp(13px,1.6vw,20px);margin-top:6px;text-shadow:2px 2px 0 #000;animation:pop .4s .7s both}
@@ -250,6 +264,8 @@ body.training #t-dummy{display:block}#t-rec,#t-box{display:none;position:absolut
 #t-btns [data-btn=SU] i{position:absolute;top:8%;left:0;right:0;font-style:normal;font-size:.75em;color:#ffd23a}
 @keyframes suPulse{from{box-shadow:0 0 6px 2px rgba(255,190,0,.5);transform:scale(1)}to{box-shadow:0 0 22px 8px rgba(255,140,0,.9);transform:scale(1.08)}}
 #t-btns .t-tag{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);width:var(--b);height:calc(var(--b) * .8);border-color:#ffcf2e!important;font-size:12px}#t-btns .t-tag{bottom:calc(var(--b) * 1.05)}#t-btns .t-as{bottom:calc(var(--b) * 2)}body.tag #t-btns .t-tag{display:block}
+/* fuori dalle squadre il tasto AIUTO richiama il mostro */
+body:not(.tag):not(.volley) #t-btns .t-as{display:block;bottom:calc(var(--b) * 1.05);font-size:0;border-color:#b9a8ff!important;background:linear-gradient(0deg,rgba(122,92,255,.6) var(--afill,0%),rgba(20,24,36,.4) var(--afill,0%))!important}body:not(.tag):not(.volley) #t-btns .t-as::after{content:'MOSTRO';font-size:12px}body:not(.tag):not(.volley) #t-btns .t-as.ready{border-color:#ffe16b!important;animation:suPulse .7s ease-in-out infinite alternate}
 #t-jump{display:none;position:absolute;left:calc(-1 * var(--b) - 14px);bottom:0;width:var(--b);height:var(--b);border-color:#7dff9b!important}body.rumble #t-jump{display:block}
 #t-btns .t-ex{position:absolute;top:calc(var(--b) * -.62);height:calc(var(--b) * .5);width:calc(var(--b) * 1.45);border-radius:14px!important;font-size:clamp(11px,1.8vmin,15px);font-weight:900}#t-btns .t-au{right:0;border-color:#ffcf2e!important;background:linear-gradient(90deg,rgba(255,120,0,.55),rgba(255,207,46,.55))}#t-btns .t-ta{right:calc(var(--b) * 1.6);border-color:#9fe8ff!important}#t-btns .t-pv{right:calc(var(--b) * 3.2);border-color:#d68cff!important;background:rgba(110,40,160,.5)}
 #t-tech{position:absolute;left:calc(-1.25 * var(--b) - 14px);bottom:0;width:calc(var(--b) * 1.15);height:var(--b);border-color:#ffcf2e!important;background:rgba(255,160,0,.35)!important;font-size:clamp(11px,1.9vmin,15px);font-weight:900;line-height:1.05}#t-tech small{display:block;font-size:.62em;opacity:.8;font-weight:700}body.rumble #t-tech{display:none}
@@ -447,8 +463,8 @@ body.touch #t-confirm{display:none}
 </section>
 
 <section id="vs" class="screen">
-  <div class="side l"><img id="vs-l" alt=""><div class="name"><span id="vs-ln"></span><q id="vs-lq"></q></div></div>
-  <div class="side r"><img id="vs-r" alt=""><div class="name"><span id="vs-rn"></span><q id="vs-rq"></q></div></div>
+  <div class="side l"><img class="vs-mon" id="vs-lm" alt=""><div class="vs-card"><div class="vs-back"><span>👑</span></div><img id="vs-l" alt=""></div><div class="name"><span id="vs-ln"></span><q id="vs-lq"></q></div></div>
+  <div class="side r"><img class="vs-mon" id="vs-rm" alt=""><div class="vs-card"><div class="vs-back"><span>👑</span></div><img id="vs-r" alt=""></div><div class="name"><span id="vs-rn"></span><q id="vs-rq"></q></div></div>
   <div class="big">VS</div><div id="vs-info"></div>
 </section>
 
@@ -541,29 +557,31 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1270"></script>
-<script src="js/engine.js?v=1270"></script>
-<script src="js/ai.js?v=1270"></script>
-<script src="js/render.js?v=1270"></script>
-<script src="js/fx.js?v=1270"></script>
-<script src="js/vfx.js?v=1270"></script>
-<script src="js/spirit.js?v=1270"></script>
-<script src="js/streethud.js?v=1270"></script>
-<script src="js/fatality.js?v=1270"></script>
-<script src="js/volley.js?v=1270"></script>
-<script src="js/crowd.js?v=1270"></script>
-<script src="js/arenafx.js?v=1270"></script>
-<script src="js/replay.js?v=1270"></script>
-<script src="js/tag.js?v=1270"></script>
-<script src="js/tourney.js?v=1270"></script>
-<script src="js/rumble.js?v=1270"></script>
-<script src="js/story.js?v=1270"></script>
-<script src="js/modes.js?v=1270"></script>
-<script src="js/medals.js?v=1270"></script>
-<script src="js/firebase-config.js?v=1270"></script>
-<script src="js/online.js?v=1270"></script>
-<script src="js/pad.js?v=1270"></script>
-<script src="js/net.js?v=1270"></script>
-<script src="js/main.js?v=1270"></script>
+<script src="js/data.js?v=1271"></script>
+<script src="js/engine.js?v=1271"></script>
+<script src="js/ai.js?v=1271"></script>
+<script src="js/render.js?v=1271"></script>
+<script src="js/fx.js?v=1271"></script>
+<script src="js/vfx.js?v=1271"></script>
+<script src="js/spirit.js?v=1271"></script>
+<script src="js/streethud.js?v=1271"></script>
+<script src="js/fatality.js?v=1271"></script>
+<script src="js/king.js?v=1271"></script>
+<script src="js/assist.js?v=1271"></script>
+<script src="js/volley.js?v=1271"></script>
+<script src="js/crowd.js?v=1271"></script>
+<script src="js/arenafx.js?v=1271"></script>
+<script src="js/replay.js?v=1271"></script>
+<script src="js/tag.js?v=1271"></script>
+<script src="js/tourney.js?v=1271"></script>
+<script src="js/rumble.js?v=1271"></script>
+<script src="js/story.js?v=1271"></script>
+<script src="js/modes.js?v=1271"></script>
+<script src="js/medals.js?v=1271"></script>
+<script src="js/firebase-config.js?v=1271"></script>
+<script src="js/online.js?v=1271"></script>
+<script src="js/pad.js?v=1271"></script>
+<script src="js/net.js?v=1271"></script>
+<script src="js/main.js?v=1271"></script>
 </body>
 </html>

@@ -938,7 +938,7 @@ function vbMatchEnd(){
   const dc=VB_DAILY[D.i];let daily=false;
   if(!D.done){D.n+=dc[1]==='win'?(won?1:0):S[dc[1]]||0;if(D.n>=dc[2]){D.done=true;daily=true;xp+=150}}
   const car=APP.vbCar;let carUp=false;if(car&&won&&car.stage===(V.car||0)&&(V.car||0)<VB_CAR.length){V.car=(V.car||0)+1;carUp=true;xp+=100+car.stage*40}
-  V.tot=(V.tot||0)+xp;V.wins=(V.wins||0)+(won?1:0);
+  V.tot=(V.tot||0)+xp;if(typeof weekAdd==='function')weekAdd(won);V.wins=(V.wins||0)+(won?1:0);
   if(!VB.net)for(const p of VB.P)if(p.team===0&&typeof charXP==='function')charXP(p.c.id,Math.round(xp*.5));
   const lv0=V.lvl;V.xp+=xp;while(V.xp>=vbNeed(V.lvl)){V.xp-=vbNeed(V.lvl);V.lvl++}V.games++;
   if(!V.best||'SABC'.indexOf(grade)<'SABC'.indexOf(V.best))V.best=grade;

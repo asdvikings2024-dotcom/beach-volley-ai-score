@@ -87,7 +87,7 @@ function rumbleResult(won){
   const R=G.rumble;G.phase='over';
   const multi=R.humans>1,me=multi&&R.champ?R.champ:R.roster[0],cid=CHARS[me.ci].id;
   SAVE.rumble=SAVE.rumble||{};const rec=SAVE.rumble[cid]||{wins:0,best:9,elims:0};
-  if(!multi){if(won)rec.wins++;rec.best=Math.min(rec.best,me.place||8);rec.elims=Math.max(rec.elims,me.elims);SAVE.rumble[cid]=rec;saveGame()}
+  if(!multi){if(typeof weekAdd==='function')weekAdd(won);if(won)rec.wins++;rec.best=Math.min(rec.best,me.place||8);rec.elims=Math.max(rec.elims,me.elims);SAVE.rumble[cid]=rec;saveGame()}
   $('#res-title').textContent=multi?(won?`G${me.pl+1} VINCE IL RUMBLE!`:'HA VINTO LA CPU'):won?'HAI VINTO IL RUMBLE!':`${me.place}° POSTO`;
   $('#res-quote').textContent=won?'«'+CHARS[me.ci].winq+'»':(me.by?`Eliminato da ${me.by}.`:'');
   $('#res-img').src=`assets/chars/${cid}/portrait.webp`;

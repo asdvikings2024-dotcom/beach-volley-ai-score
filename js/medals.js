@@ -98,6 +98,8 @@ function medalEvent(e) {
 }
 function medalMatchEnd(w) {
   if (APP.demo || G.training || !w) return;
+  { const N = typeof NET !== 'undefined' && NET.on, hs = G.fighters.filter(f => f.control === 'human' && (!N || f.side === NET.side));
+    if (hs.length === 1 && typeof weekAdd === 'function') weekAdd(w === hs[0]) }
   const human = w.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || w.side === NET.side);
   if (human) {
     medalGive('win1'); fDailyAdd('win', 1, w.c.id); if (w.c.id === fDaily().c) fDailyAdd('winchar', 1, w.c.id);
@@ -115,6 +117,7 @@ const PAL_NAME = { false: 'COLORE 1', alt: 'COLORE 2', shadow: 'OMBRA' };
 function medalTitle() {
   const t = $('#crown-tag'); if (t) t.style.display = SAVE.crown ? '' : 'none';
   const fd = $('#f-daily'); if (fd && typeof CHARS !== 'undefined') { const D = fDaily(), t = F_DAILY[D.i]; fd.className = D.done ? 'ok' : ''; fd.innerHTML = '🔥 SFIDA DEL GIORNO: <b>' + fDailyName(D) + '</b> ' + (D.done ? '✔ FATTA' : '(' + Math.min(D.n, t[2]) + '/' + t[2] + ') · +150 XP') }
+  if (typeof kingLoad === 'function') kingLoad();
   const b = $('#b-medals'); if (b) b.textContent = '🏅 MEDAGLIE ' + medalCount() + '/' + MEDALS.length;
 }
 function showMedals() {

@@ -484,6 +484,28 @@ function drawImpactFrame(){
   const R=G.shock;if(R){R.t++;if(R.t>24){G.shock=null}else{const k=R.t/24;ctx.save();ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=R.col;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,40+k*240,10+k*30,0,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,30+k*180,7+k*22,0,0,7);ctx.stroke();ctx.restore()}}
 }
+// ora vera del giocatore sull'arena: alba, tramonto, notte con luci
+function todPhase(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;
+  if(APP.tod!==undefined)return APP.tod;
+  return h>=21||h<5.5?'night':h>=18.5?'dusk':h<8?'dawn':'day'}
+const TOD_LIGHTS=[.08,.19,.33,.47,.61,.74,.88];
+function drawTimeOfDay(off,bw){
+  const p=todPhase();if(p==='day'||G.arena==='moon')return;
+  const wt=typeof WX!=='undefined'?WX.type:'';
+  ctx.save();ctx.globalCompositeOperation='multiply';
+  ctx.fillStyle=p==='night'?(wt==='night'?'rgb(170,180,225)':'rgb(105,120,190)'):p==='dusk'?'rgb(255,190,150)':'rgb(255,215,225)';
+  ctx.fillRect(0,0,W,H);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  if(p==='dusk'||p==='dawn'){const g=ctx.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,p==='dusk'?'rgba(255,110,40,.22)':'rgba(255,170,190,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,FLOOR)}
+  if(p==='night'){ // lampioni e luci calde che respirano
+    const y=FLOOR-215;
+    for(let i=0;i<TOD_LIGHTS.length;i++){const x=off+TOD_LIGHTS[i]*bw;if(x<-80||x>W+80)continue;
+      const k=.75+.25*Math.sin((G.frame||0)/37+i*1.7),r=95*k,g=ctx.createRadialGradient(x,y,2,x,y,r);
+      g.addColorStop(0,'rgba(255,230,160,.9)');g.addColorStop(.12,'rgba(255,190,90,.45)');g.addColorStop(.4,'rgba(255,150,60,.15)');g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+    const s=ctx.createLinearGradient(0,FLOOR-60,0,H);s.addColorStop(0,'rgba(255,170,90,0)');s.addColorStop(1,'rgba(255,160,80,.10)');ctx.fillStyle=s;ctx.fillRect(0,FLOOR-60,W,H);
+  }
+  ctx.restore();
+}
 function drawStage(){
   if(G.arena==='ring')return drawRingBack();
   const im=IMG.arena[G.arena];
@@ -493,6 +515,7 @@ function drawStage(){
     const off=-(G.cam.x/(STAGE_W-W))*slack;
     ctx.drawImage(im,off,-58+(ARENA_Y[G.arena]||0),bw,bh);
     drawArenaBanners(off,-58+(ARENA_Y[G.arena]||0),bw/720);
+    drawTimeOfDay(off,bw);
   }
   const g=ctx.createLinearGradient(0,FLOOR-40,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(0,FLOOR-40,W,H);
   const v=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
@@ -567,6 +590,7 @@ function drawDrive(f){
     if(k>0){ctx.fillStyle=f.burnout?'#6b7280':k>=1?(f.drive>=600&&G.frame%40<20?'#b6ffcf':'#2fe07a'):'#1c8a4c';left?ctx.fillRect(sxx+1,dy,(seg-2)*k,dh):ctx.fillRect(sxx+1+(seg-2)*(1-k),dy,(seg-2)*k,dh)}}
   ctx.restore();
   txt(f.burnout?'BURNOUT':'DRIVE',left?dx+dw+8:dx-8,dy+5,15,f.burnout?(G.frame%20<10?'#ff5470':'#9aa3b5'):'#5dff9e',left?'left':'right',3);
+  if(typeof drawAssistBar==='function')drawAssistBar(f);
 }
 function drawMeter(f){
   const touch=document.body.classList.contains('touch');
@@ -695,7 +719,10 @@ function renderInner(){
   for(const f of fs)zs(f,()=>drawShadow(f));
   // i mostri stanno dietro a TUTTI e due i lottatori: non coprono mai chi viene colpito
   for(const f of fs)zs(f,()=>drawSpirit(f,{oy:f.vis.io?f.vis.io.oy:0}));
+  if(typeof drawLiveBack==='function')drawLiveBack();
   for(const f of fs)zs(f,()=>drawFighter(f,true));
+  if(typeof drawLiveBall==='function')drawLiveBall();
+  if(typeof drawAssists==='function')drawAssists();
   drawTagWorld();
   if(G.ring){drawRingFront();drawRumbleTags()}
   for(const p of G.proj)zs(p,()=>drawProjectile(p));

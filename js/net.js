@@ -7,7 +7,7 @@
 const NET={on:false,live:false,pc:null,dc:null,host:false,side:0,m:0,f:0,sent:0,delay:3,
   loc:new Map(),rem:new Map(),stallT:0,picks:[null,null],hash:new Map(),desync:false,prevSpeed:null,
   ping:0,pingT:0,remotePause:false,wantRematch:false};
-const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU','AU','TA'];
+const NET_BITS=['l','r','u','d','LP','HP','LK','HK','SP','SU','JU','AU','TA','AS'];
 const NET_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
   // ripiego gratuito quando i due telefoni non si vedono direttamente (reti mobili diverse)
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
