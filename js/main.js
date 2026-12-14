@@ -27,6 +27,7 @@ async function loadAll(){
   IMG.sig={};for(const c of CHARS){const o=IMG.sig[c.id]={};loadImg(`assets/fx/sig/${c.id}_t.webp`).then(v=>o.t=v);loadImg(`assets/fx/sig/${c.id}_i.webp`).then(v=>o.i=v)}
   add(loadImg('assets/fx/crowd.webp'),v=>IMG.fx.crowd=v);
   add(loadImg('assets/fx/boom.webp'),v=>IMG.fx.boom=v);
+  add(loadImg('assets/fx/impact.webp'),v=>IMG.fx.imp=v);
   add(loadImg('assets/arenas/ring.webp'),v=>{IMG.arena.ring=v;IMG.arena.palazzetto=v});
   for(const [n,u] of [['KOTC','Knewave'],['KOTCDRIP','RubikWetPaint'],['KOTCTAG','SedgwickAveDisplay'],['KOTCDIRT','RubikDirt']])try{const ff=new FontFace(n,`url(assets/ui/fonts/${u}.woff)`);add(ff.load().catch(()=>null),v=>{if(v)document.fonts.add(v)})}catch(e){}
   await Promise.all(jobs);

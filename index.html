@@ -114,6 +114,7 @@ body.net-guest #arenas{display:none}body.net #p-restart{display:none}
 .md .mi{grid-row:1/3;font-size:32px;align-self:center;text-align:center}.md b{font-size:15px}.md i{font:500 12px system-ui,sans-serif;font-style:normal;color:#aab4c8}
 #medal-pop{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);z-index:60;display:flex;gap:12px;align-items:center;padding:10px 18px;background:linear-gradient(135deg,#2a1d00,#0c1120);border:3px solid #ffcf2e;box-shadow:0 0 30px rgba(255,207,46,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 #medal-pop.on{transform:translate(-50%,0)}#medal-pop .mi{font-size:38px}#medal-pop b{display:block;color:#ffcf2e;font-size:18px;letter-spacing:.05em}#medal-pop i{font:600 13px system-ui,sans-serif;font-style:normal;color:#dfe5f1}
+#f-daily{margin-top:10px;display:inline-block;padding:6px 14px;border:2px solid #ffcf2e;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:clamp(12px,1.6vw,16px);letter-spacing:.04em}#f-daily b{color:#ffcf2e}#f-daily.ok{border-color:#5dff9e}#f-daily:empty{display:none}
 #crown-tag{margin-top:6px;color:#ffcf2e;font-weight:900;letter-spacing:.15em;text-shadow:0 0 12px rgba(255,180,0,.8)}
 #pause{overflow:auto}#pause .panel{margin:auto}
 #account,#leader{overflow:auto;background:rgba(5,7,12,.96)}
@@ -386,7 +387,7 @@ body.touch #t-confirm{display:none}
 
 <section id="title" class="screen">
   <canvas id="title-fig" aria-hidden="true"></canvas>
-  <div id="t-logo"><div class="t-crown">♛</div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line"><i></i>STREET EDITION<i></i></div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div></div>
+  <div id="t-logo"><div class="t-crown">♛</div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line"><i></i>STREET EDITION<i></i></div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div><div id="f-daily"></div></div>
   <div class="title-wrap">
     <div class="menu tmenu">
       <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
@@ -522,29 +523,29 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1261"></script>
-<script src="js/engine.js?v=1261"></script>
-<script src="js/ai.js?v=1261"></script>
-<script src="js/render.js?v=1261"></script>
-<script src="js/fx.js?v=1261"></script>
-<script src="js/vfx.js?v=1261"></script>
-<script src="js/spirit.js?v=1261"></script>
-<script src="js/streethud.js?v=1261"></script>
-<script src="js/fatality.js?v=1261"></script>
-<script src="js/volley.js?v=1261"></script>
-<script src="js/crowd.js?v=1261"></script>
-<script src="js/arenafx.js?v=1261"></script>
-<script src="js/replay.js?v=1261"></script>
-<script src="js/tag.js?v=1261"></script>
-<script src="js/tourney.js?v=1261"></script>
-<script src="js/rumble.js?v=1261"></script>
-<script src="js/story.js?v=1261"></script>
-<script src="js/modes.js?v=1261"></script>
-<script src="js/medals.js?v=1261"></script>
-<script src="js/firebase-config.js?v=1261"></script>
-<script src="js/online.js?v=1261"></script>
-<script src="js/pad.js?v=1261"></script>
-<script src="js/net.js?v=1261"></script>
-<script src="js/main.js?v=1261"></script>
+<script src="js/data.js?v=1262"></script>
+<script src="js/engine.js?v=1262"></script>
+<script src="js/ai.js?v=1262"></script>
+<script src="js/render.js?v=1262"></script>
+<script src="js/fx.js?v=1262"></script>
+<script src="js/vfx.js?v=1262"></script>
+<script src="js/spirit.js?v=1262"></script>
+<script src="js/streethud.js?v=1262"></script>
+<script src="js/fatality.js?v=1262"></script>
+<script src="js/volley.js?v=1262"></script>
+<script src="js/crowd.js?v=1262"></script>
+<script src="js/arenafx.js?v=1262"></script>
+<script src="js/replay.js?v=1262"></script>
+<script src="js/tag.js?v=1262"></script>
+<script src="js/tourney.js?v=1262"></script>
+<script src="js/rumble.js?v=1262"></script>
+<script src="js/story.js?v=1262"></script>
+<script src="js/modes.js?v=1262"></script>
+<script src="js/medals.js?v=1262"></script>
+<script src="js/firebase-config.js?v=1262"></script>
+<script src="js/online.js?v=1262"></script>
+<script src="js/pad.js?v=1262"></script>
+<script src="js/net.js?v=1262"></script>
+<script src="js/main.js?v=1262"></script>
 </body>
 </html>

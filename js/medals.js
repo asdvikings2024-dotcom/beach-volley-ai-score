@@ -62,11 +62,30 @@ function medalScan() {
   if ((SAVE.tourneyWins || 0) > 0) medalGive('tourney');
   if (CHARS.every(c => SAVE.played[c.id])) medalGive('all13');
 }
+// ---- sfida del giorno della lotta: cambia ogni giorno, +150 XP al lottatore usato ----
+const F_DAILY = [['Vinci 2 incontri', 'win', 2], ['Fai una combo da 5 colpi', 'combo5', 1], ['Chiudi un round con un SUPER', 'superko', 1],
+  ['Metti a segno 3 contro-colpi', 'counter', 3], ['Vinci un round senza farti toccare', 'perfect', 1], ['Metti a segno 3 TECNICHE', 'tech', 3], ['Vinci con il lottatore del giorno', 'winchar', 1]];
+function fDaily() {
+  const d = new Date().toISOString().slice(0, 10); let h = 7; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  if (!SAVE.fDaily || SAVE.fDaily.date !== d) SAVE.fDaily = { date: d, i: h % F_DAILY.length, c: CHARS[(h >> 3) % CHARS.length].id, n: 0, done: false };
+  return SAVE.fDaily;
+}
+function fDailyName(D) { const t = F_DAILY[D.i]; return t[1] === 'winchar' ? 'Vinci con ' + (CHARS.find(c => c.id === D.c) || { name: '?' }).name : t[0] }
+function fDailyAdd(kind, n, cid) {
+  if (APP.demo || G.training) return; const D = fDaily(), t = F_DAILY[D.i]; if (D.done || t[1] !== kind) return;
+  D.n += n || 1; if (D.n >= t[2]) { D.done = true; if (cid) charXP(cid, 150); setTimeout(() => { toast('✔ SFIDA DEL GIORNO COMPLETATA! +150 XP', 3000); sfx('super', 1.2, .6) }, 900) }
+  try { saveGame() } catch (e) {} medalTitle();
+}
 // eventi della partita (chiamata da handleEvents)
 function medalEvent(e) {
   if (APP.demo || G.training) return;
   const human = side => { const f = G.fighters.find(x => x.side === side); return f && f.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || side === NET.side) };
   if (e.type === 'combo' && e.n >= 10 && human(e.who)) medalGive('combo10');
+  const me = side => { const f = G.fighters.find(x => x.side === side); return f && f.c.id };
+  if (e.type === 'combo' && e.n === 5 && human(e.who)) fDailyAdd('combo5', 1, me(e.who));
+  if (e.type === 'hit' && human(e.who) && e.counter) fDailyAdd('counter', 1, me(e.who));
+  if (e.type === 'hit' && human(e.who) && /^t[AB]$/.test(e.key || '')) fDailyAdd('tech', 1, me(e.who));
+  if (e.type === 'ko' && e.winner && human(e.winner.side)) { if (e.super) fDailyAdd('superko', 1, e.winner.c.id); if (e.winner.hp >= e.winner.c.hp && !G.rumble) fDailyAdd('perfect', 1, e.winner.c.id) }
   if (e.type === 'hit' && human(e.who)) {
     if (e.counter) { SAVE.stats.counters = (SAVE.stats.counters || 0) + 1; if (SAVE.stats.counters >= 10) medalGive('counter10'); else saveGame() }
     if (e.assist) { SAVE.stats.assists = (SAVE.stats.assists || 0) + 1; if (SAVE.stats.assists >= 5) medalGive('assist5'); else saveGame() }
@@ -81,7 +100,7 @@ function medalMatchEnd(w) {
   if (APP.demo || G.training || !w) return;
   const human = w.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || w.side === NET.side);
   if (human) {
-    medalGive('win1');
+    medalGive('win1'); fDailyAdd('win', 1, w.c.id); if (w.c.id === fDaily().c) fDailyAdd('winchar', 1, w.c.id);
     if (w.lastStand) medalGive('laststand');
     if (G.tag) medalGive('tag');
     if (typeof NET !== 'undefined' && NET.on) medalGive('online');
@@ -95,6 +114,7 @@ const PAL_FILTER = { alt: 'hue-rotate(150deg)', shadow: 'brightness(.45) saturat
 const PAL_NAME = { false: 'COLORE 1', alt: 'COLORE 2', shadow: 'OMBRA' };
 function medalTitle() {
   const t = $('#crown-tag'); if (t) t.style.display = SAVE.crown ? '' : 'none';
+  const fd = $('#f-daily'); if (fd && typeof CHARS !== 'undefined') { const D = fDaily(), t = F_DAILY[D.i]; fd.className = D.done ? 'ok' : ''; fd.innerHTML = '🔥 SFIDA DEL GIORNO: <b>' + fDailyName(D) + '</b> ' + (D.done ? '✔ FATTA' : '(' + Math.min(D.n, t[2]) + '/' + t[2] + ') · +150 XP') }
   const b = $('#b-medals'); if (b) b.textContent = '🏅 MEDAGLIE ' + medalCount() + '/' + MEDALS.length;
 }
 function showMedals() {

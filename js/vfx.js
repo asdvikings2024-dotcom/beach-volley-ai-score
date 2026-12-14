@@ -14,7 +14,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function vfxImpact(x,y,col,z,frames=6){VFX.impact=VFX.impLife=frames;VFX.ix=x;VFX.iy=y;VFX.icol=col;VFX.iz=z||0;VFX.lines.push({x,y,col,z:z||0,t:0,life:16,seed:Math.random()*99})}
 function vfxDrops(x,y,dir,n,z){for(let i=0;i<n;i++)VFX.drops.push({x,y,z:z||0,vx:dir*rnd(2,9)+rnd(-1.5,1.5),vy:rnd(-9,-2),r:rnd(2,4.5),t:0,life:rnd(24,40)})}
 function vfxRing(x,col,big,z){VFX.rings.push({x,col,z:z||0,t:0,life:big?30:22,big:!!big})}
-function vfxBoom(x,y,kind,size,z){VFX.booms.push({x,y,kind,size,z:z||0,t:0,life:kind==='dust'?26:18,flip:Math.random()<.5})}
+const IMP_ROW={pow:0,kick:1,zap:2,sand:3,dust:3};   // tavola effetti 6x4 (assets/fx/impact.webp, celle 256)
+function vfxBoom(x,y,kind,size,z,face){VFX.booms.push({x,y,kind,size,z:z||0,t:0,life:kind==='dust'||kind==='sand'?26:kind==='fire'?18:15,flip:kind==='kick'?(face||1)<0:Math.random()<.5,rot:kind==='pow'||kind==='zap'?Math.random()*6.28:0})}
 function vfxKick(x,y,amt,z){VFX.kick=Math.max(VFX.kick,amt);VFX.kx=x;VFX.ky=y;VFX.kz=z||0}
 function vfxEvent(e){
   if(e.type==='hit'&&e.x!==undefined){
@@ -25,6 +26,9 @@ function vfxEvent(e){
     else if(e.super&&e.last)vfxBoom(e.x,e.y,'fire',280,e.z);
     else if(big)vfxBoom(e.x,e.y,'fire',190,e.z);
     if(e.key==='cHK')vfxBoom(e.x+e.face*30,FLOOR,'dust',150,e.z);
+    // ogni colpo: stella (pugni), mezzaluna di fuoco (calci), fulmine (speciali e tecniche)
+    {const k=e.key||'',kind=e.special||k.startsWith('t')&&k.length===2?'zap':/K/.test(k)?'kick':'pow',sz=(e.super?230:e.heavy||big?190:130)*(kind==='kick'?1.15:1);
+     if(k!=='proj')vfxBoom(e.x+(kind==='kick'?e.face*10:0),e.y,kind,sz,e.z,e.face)}
     if(e.super&&!e.last&&e.n%3===0)vfxDrops(e.x,e.y,e.face,3,e.z);
   }
   if(e.type==='ko'){const l=e.loser;vfxBoom(l.x,l.y-l.c.h*.55,'fire',320,l.z);vfxImpact(l.x,l.y-l.c.h*.55,e.winner.c.color,l.z,10);vfxDrops(l.x,l.y-l.c.h*.6,e.winner.face,18,l.z);vfxRing(l.x,e.winner.c.color,true,l.z)}
@@ -92,6 +96,11 @@ function drawVfxBehind(){
 }
 // sopra i lottatori: esplosioni, polvere, gocce e scintille
 function drawBoom(b){
+  if(IMP_ROW[b.kind]!==undefined&&IMG.fx.imp){const im=IMG.fx.imp,fi=Math.min(5,Math.floor(b.t/b.life*6)),row=IMP_ROW[b.kind],w=b.size,x=sx(b.x);
+    ctx.save();ctx.translate(x,b.y);if(b.flip)ctx.scale(-1,1);if(b.rot)ctx.rotate(b.rot);
+    if(row!==3)ctx.globalCompositeOperation='lighter';
+    if(row===3)ctx.drawImage(im,fi*256,row*256,256,256,-w/2,-w*.95,w,w);else ctx.drawImage(im,fi*256,row*256,256,256,-w/2,-w/2,w,w);
+    ctx.restore();return}
   const im=IMG.fx.boom;if(!im)return;const fi=Math.min(5,Math.floor(b.t/b.life*6)),r=BOOM_R[(b.kind==='dust'?6:0)+fi];
   const w=b.size,h=w*r[3]/r[2],x=sx(b.x);ctx.save();ctx.translate(x,b.y);if(b.flip)ctx.scale(-1,1);
   if(b.kind==='dust')ctx.drawImage(im,r[0],r[1],r[2],r[3],-w/2,-h*.86,w,h);  // la base della nuvola poggia a terra
