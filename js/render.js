@@ -185,8 +185,9 @@ function animLook(f,L){
       else use('fall',1);
       if(!f.bounced&&f.t>=6&&flat(1)<.95)L.rot=-clamp((f.t-6)*.02,0,.35);
       break}
-    case 'knockdown': case 'ko': case 'defeated': use('fall',A.rise?3:2); break;
-    case 'wakeup': if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
+    case 'dash': if(A.dash&&(f.dashDir>0||f.rush)){use('dash',f.t<2?1:f.t<(f.rush?16:9)?2:3);break} if(A.walkB&&f.dashDir<0){use('walkB',Math.min(A.walkB.length-1,f.t>>2));break} break;
+    case 'knockdown': case 'ko': case 'defeated': if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
+    case 'wakeup': if(f.rolled&&A.roll){use('roll',f.t<8?2:3);break} if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
     case 'win':{const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
   }
 }

@@ -389,7 +389,7 @@ function updateFighter(f,o){
         if(want){f.quickRise=true;addText('RIALZATA',f.x,f.y-150,'#cfd6e6')}
       }
       const lie=f.quickRise?18:f.hardKD?48:36;
-      if(f.t>=(f.hp<=0?9999:lie)){f.state='wakeup';f.t=0;f.invuln=16;f.quickRise=false;f.hardKD=false}
+      if(f.t>=(f.hp<=0?9999:lie)){f.state='wakeup';f.t=0;f.invuln=16;f.rolled=!!f.quickRise;f.quickRise=false;f.hardKD=false}
       break}
     case 'wakeup': if(f.t>=14){if(dizzyCheck(f))break;f.state='idle';f.combo=0;f.juggle=0} break;
     case 'powerup': f.vx=0; if(f.t>=22){f.state='idle';f.t=0} break;
