@@ -22,8 +22,13 @@ def holes(im):
     return Image.fromarray(a.astype(np.uint8))
 def rows_of(path, ns, dummy=False):
     im = cutout(path); im = im if dummy else holes(im); w, h = im.size; out = []; nr = len(ns)
+    # taglio tra le righe nella fascia piu' vuota (non a meta' esatta: le braccia alzate sforano)
+    al = np.array(im.getchannel('A')) > 40; prof = al.sum(1); cuts = [0]
+    for r in range(1, nr):
+        a, b = int(h * (r / nr - .16)), int(h * (r / nr + .16)); cuts.append(a + int(np.argmin(prof[a:b])))
+    cuts.append(h)
     for r, n in enumerate(ns):
-        part = im.crop((0, r * h // nr, w, (r + 1) * h // nr))
+        part = im.crop((0, cuts[r], w, cuts[r + 1]))
         if dummy: part = no_dummy(part)
         tmp = f'/tmp/_st_{os.getpid()}.png'; part.save(tmp); fr = figures(tmp)
         while len(fr) < n: fr = split_widest(fr)

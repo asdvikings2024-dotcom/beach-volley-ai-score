@@ -277,6 +277,7 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
 }
 
 function drawFighter(f,noSpirit){
+  if(typeof FATAL!=='undefined'&&FATAL&&FATAL.l===f&&FATAL.t>=36){drawFatalLoser(f);return}
   const L=fighterLook(f);
   if(f.vis.io){L.ox=f.vis.io.ox;L.oy=f.vis.io.oy}
   // scie (scatti, super)
@@ -384,7 +385,7 @@ function drawDizzy(f){
   }
   ctx.restore();
 }
-function drawShadow(f){
+function drawShadow(f){if(typeof FATAL!=='undefined'&&FATAL&&FATAL.l===f&&FATAL.gone)return;
   const hgt=FLOOR-f.y, s=Math.max(.35,1-hgt/420);
   ctx.save();ctx.fillStyle=`rgba(0,0,0,${.38*s})`;ctx.beginPath();
   const lying=f.state==='knockdown'||f.state==='ko';
@@ -795,9 +796,16 @@ function drawAmbientFront(){
 //  Meteo: un clima per ogni arena, più intenso nel round finale
 // ------------------------------------------------------------
 const WEATHER={marconi:'sun',cascella:'wind',beach:'sunset',silvi:'rain',moon:'night',cerrano:'fog',shore:'sand',vikings:'rain',juice:'dust',marcucci:'dust',cipollone:'dust',kore:'sparks',palazzetto:'dust'};
-const WX={type:'',p:[],t:0,bolt:0,boltX:0,next:300,star:null};
+const WX={type:'',p:[],t:0,bolt:0,boltX:0,next:300,star:null,force:null,storm:false,fade:1,msg:null};
+// il clima cambia durante l'incontro: dal secondo round puo' arrivare pioggia, temporale, tempesta di sabbia, nebbia o vento
+const WX_NEXT=[['rain',false,'🌧 ARRIVA LA PIOGGIA'],['rain',true,'⛈ SCOPPIA IL TEMPORALE'],['sand',false,'🌪 TEMPESTA DI SABBIA'],['fog',false,'🌫 SALE LA NEBBIA'],['wind',false,'🍃 SI ALZA IL VENTO'],['sunset',false,'🌅 ESCE IL SOLE']];
+function weatherRound(){
+  if(G.round<=1||G.training||APP.demo){WX.force=null;return}
+  if(Math.random()<.5){const cur=WX.type+(WX.storm?'!':''),opts=WX_NEXT.filter(o=>o[0]+(o[1]?'!':'')!==cur),o=opts[Math.floor(Math.random()*opts.length)];WX.force=[o[0],o[1]];WX.msg={t:o[2],at:0}}
+}
+const wxWant=()=>WX.force?WX.force[0]:(WEATHER[G.arena]||''),wxStorm=()=>WX.force?WX.force[1]:false;
 function weatherInit(){
-  WX.type=WEATHER[G.arena]||'';WX.p=[];WX.t=0;WX.bolt=0;WX.next=240+Math.random()*300;WX.star=null;
+  const was=WX.type;WX.type=wxWant();WX.storm=wxStorm();WX.fade=was&&was!==WX.type?0:1;WX.p=[];WX.t=0;WX.bolt=0;WX.next=240+Math.random()*300;WX.star=null;
   const lite=typeof fxLite==='function'&&fxLite(),n=Math.round(({rain:380,wind:48,sand:420,sunset:70,fog:10,sun:44,night:0,dust:70,sparks:60}[WX.type]||0)*(lite?.5:1));
   for(let i=0;i<n;i++)WX.p.push(weatherParticle(true));
 }
@@ -813,8 +821,8 @@ function weatherParticle(first){
   return {};
 }
 function weatherStep(){
-  if(WX.type!==(WEATHER[G.arena]||''))weatherInit();
-  WX.t++;const storm=G.round>=3;
+  if(WX.type!==wxWant()||WX.storm!==wxStorm())weatherInit();
+  WX.t++;WX.fade=Math.min(1,WX.fade+1/90);if(WX.msg)WX.msg.at++;const storm=G.round>=3||WX.storm;
   for(let i=0;i<WX.p.length;i++){const p=WX.p[i],t=WX.type;
     if(t==='rain'){p.y+=p.v;p.x-=p.v*(storm?.42:.22);if(p.y>FLOOR+30){if(Math.random()<.55)G.amb.debris.push({x:p.x+G.cam.x,y:FLOOR,vx:(Math.random()-.5)*2,vy:-1.5-Math.random()*2,t:0,life:14,r:0,vr:0,s:2,c:'#cfe3ff'});WX.p[i]=weatherParticle(false)}}
     else if(t==='wind'){p.x+=p.vx*(storm?1.6:1);p.ph+=.08;p.y+=p.vy+Math.sin(p.ph)*1.1;p.rot+=p.vr;if(p.x<-30)WX.p[i]=weatherParticle(false)}
@@ -824,14 +832,15 @@ function weatherStep(){
     else if(t==='dust'){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph)*.15;p.ph+=.03;if(p.y<60)WX.p[i]=weatherParticle(false)}
     else if(t==='sparks'){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.life++;if(p.y>FLOOR||p.life>70)WX.p[i]=weatherParticle(false)}
   }
-  if(WX.type==='rain'||(storm&&WX.type==='night')){if(--WX.next<=0){WX.bolt=14;WX.boltX=100+Math.random()*(W-200);WX.next=(storm?150:360)+Math.random()*300;
+  if(WX.type==='rain'&&(storm||!WX.force)||(storm&&WX.type==='night')){if(--WX.next<=0){WX.bolt=14;WX.boltX=100+Math.random()*(W-200);WX.next=(storm?150:360)+Math.random()*300;
     setTimeout(()=>typeof sfx==='function'&&sfx('thunder',.8+Math.random()*.3,storm?1:.7),300+Math.random()*500)}}
   if(WX.bolt>0)WX.bolt--;
   if(WX.type==='night'&&!WX.star&&Math.random()<.004)WX.star={x:200+Math.random()*900,y:40+Math.random()*120,t:0};
   if(WX.star&&++WX.star.t>40)WX.star=null;
 }
 function drawWeatherBack(){
-  const t=WX.type;ctx.save();
+  const t=WX.type;ctx.save();ctx.globalAlpha=WX.fade;
+  if(t==='rain'||t==='fog'){ctx.fillStyle=`rgba(15,22,40,${(WX.storm||G.round>=3?.32:.18)*WX.fade})`;ctx.fillRect(-80,-80,W+160,FLOOR+80)}
   if(t==='sun'){ // raggi di sole che si muovono piano
     ctx.globalCompositeOperation='lighter';
     for(let i=0;i<5;i++){const a=-.9+i*.18+Math.sin(WX.t/240+i)*.04;ctx.save();ctx.translate(W*.82,-40);ctx.rotate(a);
@@ -846,7 +855,7 @@ function drawWeatherBack(){
   ctx.restore();
 }
 function drawWeatherFront(){
-  const t=WX.type,storm=G.round>=3;ctx.save();
+  const t=WX.type,storm=G.round>=3||WX.storm;ctx.save();ctx.globalAlpha=WX.fade;
   if(t==='rain'){
     ctx.fillStyle=`rgba(20,30,50,${storm?.28:.16})`;ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(200,220,255,.6)';ctx.lineWidth=1.6;ctx.beginPath();
@@ -861,6 +870,8 @@ function drawWeatherFront(){
     if(WX.t%90<4){ctx.fillStyle='rgba(140,190,255,.10)';ctx.fillRect(0,0,W,H)}ctx.globalCompositeOperation='source-over'}
   if(t==='fog'){for(const p of WX.p){const g=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,p.w/2);g.addColorStop(0,`rgba(215,222,235,${p.a*(storm?1.6:1)})`);g.addColorStop(1,'rgba(215,222,235,0)');
     ctx.fillStyle=g;ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,p.h/p.w);ctx.translate(-p.x,-p.y);ctx.fillRect(p.x-p.w/2,p.y-p.w/2,p.w,p.w);ctx.restore()}}
+  if(WX.msg&&WX.msg.at<150&&G.phase!=='menu'){const e=WX.msg.at,k=Math.min(1,e/10)*Math.min(1,(150-e)/20);ctx.save();ctx.globalAlpha=k;ctx.globalCompositeOperation='source-over';
+    txt(WX.msg.t,W/2,H*.27,34,'#ffffff','center',7,'#0a1430',typeof FTAG!=='undefined'?FTAG:undefined);ctx.restore()}
   if(WX.bolt>0){const k=WX.bolt/14;ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(235,240,255,${(WX.bolt%4<2?.55:.25)*k})`;ctx.fillRect(0,0,W,H);
     if(WX.bolt>8){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3;ctx.beginPath();let x=WX.boltX,y=0;ctx.moveTo(x,y);
       for(let i=0;i<9;i++){x+=(Math.random()-.5)*60;y+=40+Math.random()*20;ctx.lineTo(x,y)}ctx.stroke()}}

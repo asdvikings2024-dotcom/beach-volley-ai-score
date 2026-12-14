@@ -533,7 +533,7 @@ function startMatchNow(p1,p2){
   setTimeout(()=>{show(null);startRound()},G.training?300:2600);
 }
 function startRound(){
-  vfxReset();afxReset();replayReset();fatalReset();
+  vfxReset();afxReset();replayReset();fatalReset();if(typeof weatherRound==='function')weatherRound();
   for(const f of G.fighters){
     const keep={wins:f.wins,meter:G.round===1?0:f.meter};
     Object.assign(f,makeFighter(f.side,f.ci,f.control),keep);
@@ -682,10 +682,18 @@ function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
   acc+=dt*(APP.speed||.76);let steps=0;
-  while(acc>=1/60&&steps<4){acc-=1/60;steps++;fixedStep()}
+  while(acc>=1/60&&steps<4){acc-=1/60;steps++;lerpSnap();fixedStep()}
   padPoll();
-  if(G.phase!=='menu')render();
+  if(G.phase!=='menu'){const a=Math.min(1,acc*60);lerpApply(a);try{render()}finally{lerpRestore()}}
 }
+// movimento fluido: il gioco avanza a passi fissi, lo schermo disegna le posizioni a meta' strada tra un passo e l'altro
+const LERP=[];
+function lerpSnap(){for(const f of G.fighters||[]){f._px=f.x;f._py=f.y}for(const p of G.proj||[]){p._px=p.x;p._py=p.y}if(G.cam)G.cam._pcxv=G.cam.x}
+function lerpApply(a){LERP.length=0;if(G.paused||G.hitstop>0||G.freeze>0)return;
+  const mix=(o,k,pk)=>{const v=o[k],p=o[pk];if(typeof p!=='number'||Math.abs(v-p)>160)return;LERP.push([o,k,v]);o[k]=p+(v-p)*a};
+  for(const f of G.fighters||[]){mix(f,'x','_px');mix(f,'y','_py')}for(const p of G.proj||[]){mix(p,'x','_px');mix(p,'y','_py')}
+  if(G.cam)mix(G.cam,'x','_pcxv')}
+function lerpRestore(){for(let i=LERP.length-1;i>=0;i--){const[o,k,v]=LERP[i];o[k]=v}LERP.length=0}
 function fixedStep(){
   if(netGate()){ // partita tra due telefoni: si avanza solo quando ci sono i tasti di entrambi
     const r=netAdvance();

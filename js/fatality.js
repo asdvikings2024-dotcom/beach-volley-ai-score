@@ -66,13 +66,49 @@ function fatalStep(){
   if(t===100){sfx('super',.45,1);sfx('crowd',.8,.8);sfx('explode',.35,1);G.shake=Math.max(G.shake,16);crumbleStart(w.x,.35,false)}
   if(t===132){ // il mostro si abbatte sullo sconfitto
     sfx('explode',.3,1);sfx('heavy',.3,1);sfx('ko',.7,.9);G.flash=Math.max(G.flash,12);G.shake=Math.max(G.shake,30);
-    l.state='launched';l.vy=-16;l.vx=w.face*7;l.y=Math.min(l.y,FLOOR-2);l.t=0;l.bounced=false;
+    F.sand=t; // da qui lo sconfitto diventa una statua di sabbia
     if(CRUMBLE)for(const tl of CRUMBLE.tiles){if(!tl.falls&&tl.cy<FLOOR-120&&Math.random()<.55){tl.falls=true;tl.delay=CRUMBLE.t+Math.floor(Math.random()*30)}}
     if(typeof vfxBoom==='function')vfxBoom(l.x,l.y-l.c.h*.5,'fire',420,l.z);if(typeof vfxRing==='function'){vfxRing(l.x,w.c.color,true,l.z);vfxRing(l.x,'#ffffff',true,l.z)}
   }
-  if(t===150){setBanner('FATALITY','',170,'#ff1a2e');sfx('gong',.6,1);if(typeof say==='function')say('Fatality!')}
+  // secondo e terzo colpo del mostro: la statua si crepa
+  if(t===150||t===166){sfx('heavy',.32,1);sfx('explode',.32,.9);G.flash=Math.max(G.flash,8);G.shake=Math.max(G.shake,22);F.crack=(F.crack||0)+1;
+    if(typeof vfxBoom==='function')vfxBoom(l.x+(t===150?-30:30),FLOOR-l.c.h*(t===150?.65:.35),'sand',300,l.z)}
+  // si sgretola dall'alto verso il basso
+  if(t>=176&&t<236){F.crum=(t-176)/60;if(t%5===0)sfx('fall',.5+Math.random()*.3,.4);
+    if(typeof VFX!=='undefined'&&VFX.drops.length<260){const top=FLOOR-l.c.h*1.05*(1-F.crum);for(let i=0;i<7;i++)VFX.drops.push({x:l.x+(Math.random()-.5)*l.c.h*.45,y:top+Math.random()*12,z:l.z||0,vx:(Math.random()-.5)*3+w.face*1.2,vy:-Math.random()*2,r:2+Math.random()*3.5,t:0,life:30+Math.random()*20,sand:1})}}
+  if(t===236){F.crum=1;F.gone=true;sfx('fall',.4,.8);if(typeof vfxBoom==='function')vfxBoom(l.x,FLOOR,'sand',360,l.z)}
+  if(t===214){setBanner('FATALITY','',170,'#ff1a2e');sfx('gong',.6,1);if(typeof say==='function')say('Fatality!')}
 }
 function fatalReset(){FATAL=null;CRUMBLE=null}
+// lo sconfitto durante la fatality: in piedi barcollante, poi statua di sabbia che si crepa e si sgretola
+let SAND_CV=null;
+function drawFatalLoser(f){
+  const F=FATAL,t=F.t,A=ANIM[f.c.id]||{};if(F.gone)return drawSandPile(f,1);
+  const set=A.hit?'hit':'idle',n=(A[set]||[0]).length,i=F.sand?Math.min(n-1,1):Math.floor(t/9)%Math.min(n,2);
+  const L={anim:{set,i},rot:F.sand?0:Math.sin(t*.12)*.05};
+  const sand=F.sand?Math.min(1,(t-F.sand)/14):0;
+  if(!sand){drawFighterImage(f,L,1,f.x,FLOOR,f.face);return}
+  // disegno fuori schermo, poi tinta sabbia, crepe e parte gia' sgretolata
+  const q=RS||1,cw=Math.round(W*q),ch=Math.round(H*q);
+  if(!SAND_CV||SAND_CV.width!==cw||SAND_CV.height!==ch){SAND_CV=document.createElement('canvas');SAND_CV.width=cw;SAND_CV.height=ch}
+  const sc=SAND_CV.getContext('2d'),main=ctx;sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,cw,ch);sc.setTransform(q,0,0,q,0,0);
+  ctx=sc;try{drawFighterImage(f,L,1,f.x,FLOOR,f.face)}finally{ctx=main}
+  sc.globalCompositeOperation='source-atop';
+  const x=sx(f.x),top=FLOOR-f.c.h*1.1,g=sc.createLinearGradient(0,top,0,FLOOR);g.addColorStop(0,'#e9cf98');g.addColorStop(1,'#b48a4e');
+  sc.globalAlpha=.88*sand;sc.fillStyle=g;sc.fillRect(x-f.c.h,top-40,f.c.h*2,f.c.h*1.3);
+  // grana della sabbia
+  sc.globalAlpha=.35*sand;for(let k=0;k<260;k++){const r=Math.sin(k*91.7)*43758.5,u=r-Math.floor(r),v=Math.sin(k*13.1)*9e3%1;sc.fillStyle=k%2?'#7a5a2c':'#fff0c8';sc.fillRect(x+(u-.5)*f.c.h*.8,top+Math.abs(v)*f.c.h*1.1,2,2)}
+  // crepe scure
+  if(F.crack){sc.globalAlpha=.85;sc.strokeStyle='#4a3216';sc.lineWidth=2.5;for(let c=0;c<F.crack*5;c++){let cx=x+Math.sin(c*7.7)*f.c.h*.18,cy=top+f.c.h*(.2+((c*.37)%1)*.8);sc.beginPath();sc.moveTo(cx,cy);for(let s2=0;s2<5;s2++){cx+=Math.sin(c*3+s2*5)*14;cy+=10+Math.cos(c+s2)*6;sc.lineTo(cx,cy)}sc.stroke()}}
+  // parte gia' crollata: si cancella dall'alto con un bordo frastagliato
+  if(F.crum>0){sc.globalCompositeOperation='destination-out';sc.globalAlpha=1;const edge=top-20+(f.c.h*1.1+30)*F.crum;sc.beginPath();sc.moveTo(x-f.c.h,top-60);
+    for(let k=0;k<=24;k++){const xx=x-f.c.h+k*f.c.h/12;sc.lineTo(xx,edge+Math.sin(k*2.3+t*.3)*9)}sc.lineTo(x+f.c.h,top-60);sc.closePath();sc.fill()}
+  sc.globalCompositeOperation='source-over';sc.globalAlpha=1;
+  ctx.drawImage(SAND_CV,0,0,cw,ch,0,0,W,H);
+  if(F.crum>0)drawSandPile(f,F.crum);
+}
+function drawSandPile(f,k){const x=sx(f.x),w=f.c.h*.38*k;ctx.save();const g=ctx.createRadialGradient(x,FLOOR,2,x,FLOOR,w);g.addColorStop(0,'#d9b57a');g.addColorStop(1,'#a37c44');ctx.fillStyle=g;
+  ctx.beginPath();ctx.ellipse(x,FLOOR+2,w,w*.32,0,Math.PI,0);ctx.fill();ctx.restore()}
 function drawFatalBack(){
   const F=FATAL;if(!F||F.t<40)return;const t=F.t,w=F.w,l=F.l;
   const dark=Math.min(1,(t-40)/25);
