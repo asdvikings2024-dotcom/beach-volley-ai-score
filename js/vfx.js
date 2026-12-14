@@ -8,7 +8,8 @@
 // ------------------------------------------------------------
 const BOOM_R=[[0, 0, 256, 274], [258, 0, 256, 274], [516, 0, 256, 274], [774, 0, 256, 274], [1032, 0, 256, 274], [1290, 0, 256, 274], [1548, 0, 256, 206], [1806, 0, 256, 206], [2064, 0, 256, 206], [2322, 0, 256, 206], [2580, 0, 256, 206], [2838, 0, 256, 206]];
 const VFX={booms:[],impact:0,impLife:6,ix:0,iy:0,icol:'#fff',iz:0,lines:[],rings:[],drops:[],embers:[],kick:0,kx:0,ky:0,kz:0};
-function vfxReset(){VFX.booms.length=0;VFX.impact=0;VFX.lines.length=0;VFX.rings.length=0;VFX.drops.length=0;VFX.embers.length=0;VFX.kick=0}
+const CRATERS=[];   // segni nella sabbia dove un lottatore e' caduto: restano qualche secondo
+function vfxReset(){CRATERS.length=0;VFX.booms.length=0;VFX.impact=0;VFX.lines.length=0;VFX.rings.length=0;VFX.drops.length=0;VFX.embers.length=0;VFX.kick=0}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function vfxImpact(x,y,col,z,frames=6){VFX.impact=VFX.impLife=frames;VFX.ix=x;VFX.iy=y;VFX.icol=col;VFX.iz=z||0;VFX.lines.push({x,y,col,z:z||0,t:0,life:16,seed:Math.random()*99})}
 function vfxDrops(x,y,dir,n,z){for(let i=0;i<n;i++)VFX.drops.push({x,y,z:z||0,vx:dir*rnd(2,9)+rnd(-1.5,1.5),vy:rnd(-9,-2),r:rnd(2,4.5),t:0,life:rnd(24,40)})}
@@ -40,6 +41,12 @@ function vfxStep(){
     // aura della super: scintille che salgono
     const charging=(f.state==='attack'&&f.move&&f.move.super&&f.t<f.move.su)||f.state==='superRush';
     if(charging&&VFX.embers.length<120)for(let i=0;i<3;i++)VFX.embers.push({x:f.x+rnd(-70,70)*f.sz,y:FLOOR-rnd(0,30),z:f.z||0,vx:rnd(-.6,.6),vy:rnd(-7,-3),g:-.05,r:rnd(2,5),col:f.c.color,t:0,life:rnd(20,36)});
+    // caduta a terra: buca nella sabbia, sabbia che schizza, polvere
+    if(f.state==='knockdown'&&f.t===1&&!f.out){if(CRATERS.length>8)CRATERS.shift();CRATERS.push({x:f.x,z:f.z||0,w:f.c.h*.62*f.sz,t:0,life:360});
+      if(VFX.drops.length<160)for(let i=0;i<14;i++)VFX.drops.push({x:f.x+rnd(-80,80)*f.sz,y:FLOOR-4,z:f.z||0,vx:rnd(-6,6),vy:rnd(-11,-4),r:rnd(2,4.5),t:0,life:rnd(22,34),sand:1});
+      vfxBoom(f.x,FLOOR,'dust',f.c.h*1.1*f.sz,f.z)}
+    // colpi speciali e tecniche: scariche elettriche del colore del lottatore sul pugno/piede
+    if(f.state==='attack'&&f.move&&(f.move.special||f.move.tech)&&!f.move.super&&f.t>=f.move.su-4&&f.t<f.move.su+f.move.ac+3&&!(typeof fxLite==='function'&&fxLite()))f.arc=G.frame;
     // poca vita: suda
     if(f.hp>0&&f.hp<f.c.hp*.25&&['idle','walk','crouch'].includes(f.state)&&G.frame%38===f.side*11%38)
       VFX.drops.push({x:f.x+f.face*rnd(-10,25)*f.sz,y:f.y-f.c.h*(f.state==='crouch'?.62:.9),z:f.z||0,vx:rnd(-1.2,1.2),vy:rnd(-3,-1),r:rnd(2,3.5),t:0,life:30});
@@ -50,6 +57,10 @@ const vz=(o,fn)=>{if(G.ring&&typeof zT==='function'){ctx.save();zT(o.z||0);fn();
 function vfxZoom(){return VFX.kick>0?{k:1+.045*VFX.kick/10,x:sx(VFX.kx),y:VFX.ky}:null}
 // sotto i lottatori: sfondo scurito, linee da manga, onde a terra, aura
 function drawVfxBehind(){
+  for(const c of CRATERS){c.t++;const k=c.t/c.life;if(k>=1)continue;vz(c,()=>{const x=sx(c.x);ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*1.6)*.55;
+    ctx.fillStyle='rgba(60,40,20,.8)';ctx.beginPath();ctx.ellipse(x,FLOOR+4,c.w,c.w*.1,0,0,7);ctx.fill();
+    ctx.globalAlpha*=.8;ctx.strokeStyle='rgba(255,236,190,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,FLOOR+1,c.w*1.05,c.w*.12,0,Math.PI,2*Math.PI);ctx.stroke();ctx.restore()})}
+  for(let i=CRATERS.length-1;i>=0;i--)if(CRATERS[i].t>=CRATERS[i].life)CRATERS.splice(i,1);
   if(VFX.impact>0){
     const k=VFX.impact/VFX.impLife,a=Math.min(.72,k*1.1);
     ctx.save();ctx.fillStyle=`rgba(4,4,12,${a})`;ctx.fillRect(-400,-400,W+800,H+800);ctx.restore();
@@ -90,9 +101,17 @@ function drawBoom(b){
 function drawVfxFront(){
   for(const b of VFX.booms)vz(b,()=>drawBoom(b));
   for(const d of VFX.drops)vz(d,()=>{const k=d.t/d.life;ctx.save();ctx.globalAlpha=(1-k)*.9;
-    ctx.fillStyle='#e8f6ff';ctx.strokeStyle='rgba(60,120,170,.7)';ctx.lineWidth=1;
+    ctx.fillStyle=d.sand?'#e9c98a':'#e8f6ff';ctx.strokeStyle=d.sand?'rgba(140,100,50,.7)':'rgba(60,120,170,.7)';ctx.lineWidth=1;
     const x=sx(d.x),ang=Math.atan2(d.vy,d.vx);ctx.translate(x,d.y);ctx.rotate(ang);
     ctx.beginPath();ctx.ellipse(0,0,d.r*1.8,d.r,0,0,7);ctx.fill();ctx.stroke();ctx.restore()});
+  // scariche elettriche sugli speciali
+  for(const f of G.fighters){if(!f.arc||G.frame-f.arc>1)continue;vz(f,()=>{
+    const hx=sx(f.x)+f.face*f.c.h*.42*f.sz,hy=f.y-f.c.h*(f.move&&f.move.level==='low'?.2:.62);
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(let b=0;b<4;b++){let x=hx+rnd(-20,20),y=hy+rnd(-30,30);ctx.strokeStyle=b%2?'#ffffff':f.c.color;ctx.lineWidth=b%2?1.5:3.5;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(x,y);
+      const ang=rnd(0,Math.PI*2);for(let s=0;s<6;s++){x+=Math.cos(ang)*14+rnd(-12,12);y+=Math.sin(ang)*14+rnd(-12,12);ctx.lineTo(x,y)}ctx.stroke()}
+    const g=ctx.createRadialGradient(hx,hy,0,hx,hy,70);g.addColorStop(0,f.c.color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.fillRect(hx-70,hy-70,140,140);
+    ctx.restore()})}
   if(VFX.embers.length){ctx.save();ctx.globalCompositeOperation='lighter';
     for(const m of VFX.embers)vz(m,()=>{const k=m.t/m.life;ctx.globalAlpha=(1-k)*.85;ctx.fillStyle=m.col;ctx.beginPath();ctx.arc(sx(m.x),m.y,m.r*(1-k*.5),0,7);ctx.fill()});
     ctx.restore()}

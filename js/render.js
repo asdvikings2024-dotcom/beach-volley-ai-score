@@ -276,12 +276,12 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   ctx.restore();
 }
 
-function drawFighter(f){
+function drawFighter(f,noSpirit){
   const L=fighterLook(f);
   if(f.vis.io){L.ox=f.vis.io.ox;L.oy=f.vis.io.oy}
   // scie (scatti, super)
   if(f.vis.turn>0){L.sxk=1-.12*f.vis.turn/6}
-  drawSpirit(f,L);
+  if(!noSpirit)drawSpirit(f,L);
   if(!fxLite())vfxTrail(f,L);
   if(f.aura>0||f.state==='powerup'||f.c.id==='blueace')drawAura(f,L,false);
   // Drive: alone verde (rush e impact), grigio (burnout), anello blu (parata)
@@ -692,7 +692,9 @@ function renderInner(){
   drawAmbientBack();drawWeatherBack();drawSummonBack();drawFatalBack();
   drawVfxBehind();
   for(const f of fs)zs(f,()=>drawShadow(f));
-  for(const f of fs)zs(f,()=>drawFighter(f));
+  // i mostri stanno dietro a TUTTI e due i lottatori: non coprono mai chi viene colpito
+  for(const f of fs)zs(f,()=>drawSpirit(f,{oy:f.vis.io?f.vis.io.oy:0}));
+  for(const f of fs)zs(f,()=>drawFighter(f,true));
   drawTagWorld();
   if(G.ring){drawRingFront();drawRumbleTags()}
   for(const p of G.proj)zs(p,()=>drawProjectile(p));
