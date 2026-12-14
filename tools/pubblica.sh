@@ -31,6 +31,6 @@ E
   *)
     git pull -q origin king-of-the-court; git log --oneline -1
     curl -s -X PUT -H "Authorization: Bearer $T" "$D/.settings/rules.json" --data-binary @database.rules.json; echo " <- regole"
-    firebase deploy --only hosting --project $P 2>&1 | tail -3
+    firebase deploy --only hosting,firestore:rules --project $P 2>&1 | tail -3
     ;;
 esac

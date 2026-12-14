@@ -8,6 +8,8 @@
 // ------------------------------------------------------------
 const ONLINE = { on: false, fb: null, auth: null, db: null, user: null, profile: null, saveT: null };
 const FB_VER = '10.12.2';
+const ADMIN_EMAIL = 'asdvikings2024@gmail.com';
+const isAdminUser = () => ONLINE.user && ONLINE.user.email === ADMIN_EMAIL && ONLINE.user.emailVerified;
 async function onlineInit() {
   const cfg = window.KOTC_FIREBASE; if (!cfg) return;
   try {
@@ -37,10 +39,21 @@ async function onlineUser(u) {
         if (ONLINE.profile.save) onlineMerge(JSON.parse(ONLINE.profile.save));
       }
     } catch (e) { console.warn(e) }
+    onlineLog(u);
     if (!ONLINE.profile || !ONLINE.profile.name) { onlineButton(); return accountOpen(true) }
     toast('BENTORNATO ' + ONLINE.profile.name.toUpperCase() + '!'); onlinePush(true); if (APP.loginGate) { APP.loginGate = false; setTimeout(() => show('title'), 300) }
   }
   onlineButton(); if (APP.screen === 'account') accountRender();
+}
+// registro accessi (privato: lo vede solo l'amministratore)
+async function onlineLog(u, extra) {
+  try {
+    const F = ONLINE.fb, ref = F.doc(ONLINE.db, 'private', u.uid), s = await F.getDoc(ref), now = F.serverTimestamp();
+    const d = { email: u.email || '', provider: (u.providerData[0] && u.providerData[0].providerId) || 'password', last: now, n: F.increment(1), ...(extra || {}) };
+    if (!s.exists()) { d.first = now; if (APP.consentAt) d.consent = APP.consentAt }
+    if (ONLINE.profile && ONLINE.profile.name) d.name = ONLINE.profile.name;
+    await F.setDoc(ref, d, { merge: true });
+  } catch (e) { console.warn('registro accessi', e) }
 }
 // unisce i progressi del cloud con quelli del dispositivo (vince il migliore)
 function onlineMerge(c) {
@@ -79,15 +92,17 @@ function accountRender(needName) {
   if (!ONLINE.on) { b.innerHTML = '<p class="net-p">Gli account online non sono ancora attivi in questa versione del gioco.</p>'; return }
   if (!U) {
     b.innerHTML = (APP.loginGate ? '<p class="net-p" style="color:#ffcf2e;font-weight:900;font-size:1.1em">🔒 Ti è piaciuto? Per continuare a giocare crea il tuo account gratis: ci vogliono 10 secondi.</p>' : '') + `<p class="net-p">Accedi per salvare i progressi online, ritrovarli su ogni dispositivo e comparire nelle classifiche.</p>
+      <label class="acc-ok"><input type="checkbox" id="acc-priv"><span>Ho almeno 14 anni (o il permesso di un genitore) e ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a></span></label>
       <button id="acc-google" class="primary">ACCEDI CON GOOGLE</button>
       <div class="acc-mail"><input id="acc-em" type="email" placeholder="email" autocomplete="email"><input id="acc-pw" type="password" placeholder="password (almeno 6 caratteri)" autocomplete="current-password"></div>
       <div class="net-row"><button id="acc-in">ENTRA CON EMAIL</button><button id="acc-up">CREA ACCOUNT</button></div>
       <button id="acc-forgot" class="acc-link">Password dimenticata?</button>`;
     const F = ONLINE.fb, em = () => $('#acc-em').value.trim(), pw = () => $('#acc-pw').value;
     const err = e => toast(({ 'auth/invalid-credential': 'Email o password sbagliate', 'auth/email-already-in-use': 'Email già registrata: usa ENTRA', 'auth/weak-password': 'Password troppo corta (minimo 6)', 'auth/invalid-email': 'Email non valida', 'auth/popup-blocked': 'Il browser ha bloccato la finestra di Google', 'auth/unauthorized-domain': 'Questo sito non è autorizzato in Firebase' })[e.code] || 'Accesso non riuscito', 3500);
-    $('#acc-google').onclick = () => F.signInWithPopup(ONLINE.auth, new F.GoogleAuthProvider()).catch(e => e.code === 'auth/popup-blocked' ? F.signInWithRedirect(ONLINE.auth, new F.GoogleAuthProvider()) : err(e));
+    const okP = () => { if ($('#acc-priv').checked) { APP.consentAt = new Date().toISOString(); return true } toast('Prima spunta la casella dell’informativa privacy', 3000); return false };
+    $('#acc-google').onclick = () => okP() && F.signInWithPopup(ONLINE.auth, new F.GoogleAuthProvider()).catch(e => e.code === 'auth/popup-blocked' ? F.signInWithRedirect(ONLINE.auth, new F.GoogleAuthProvider()) : err(e));
     $('#acc-in').onclick = () => F.signInWithEmailAndPassword(ONLINE.auth, em(), pw()).catch(err);
-    $('#acc-up').onclick = () => F.createUserWithEmailAndPassword(ONLINE.auth, em(), pw()).catch(err);
+    $('#acc-up').onclick = () => okP() && F.createUserWithEmailAndPassword(ONLINE.auth, em(), pw()).catch(err);
     $('#acc-forgot').onclick = () => em() ? F.sendPasswordResetEmail(ONLINE.auth, em()).then(() => toast('Ti ho mandato un’email per cambiare password', 3500)).catch(err) : toast('Scrivi prima la tua email');
     return;
   }
@@ -96,16 +111,46 @@ function accountRender(needName) {
     <div class="acc-mail"><input id="acc-name" maxlength="16" placeholder="Nome da lottatore"><select id="acc-fav">${opts}</select></div>
     <button id="acc-save" class="primary">SALVA PROFILO</button>
     <div class="net-row"><button id="acc-lb">🏆 CLASSIFICHE</button><button id="acc-out">ESCI DALL’ACCOUNT</button></div>
-    <p class="net-p" style="font-size:12px;opacity:.7">Account: ${escH(U.email || 'Google')}</p>`;
+    ${isAdminUser() ? '<button id="acc-admin" class="primary">👑 PANNELLO ADMIN</button>' : ''}
+    <p class="net-p" style="font-size:12px;opacity:.7">Account: ${escH(U.email || 'Google')} · <a href="privacy.html" target="_blank">Privacy</a> · <button id="acc-del" class="acc-link">Elimina il mio account</button></p>`;
+  if ($('#acc-admin')) $('#acc-admin').onclick = () => adminOpen();
+  $('#acc-del').onclick = async () => {
+    if (!confirm('Vuoi eliminare il tuo account e tutti i dati online? Non si può annullare.')) return;
+    const F = ONLINE.fb, uid = U.uid;
+    try { await F.deleteDoc(F.doc(ONLINE.db, 'players', uid)); await F.deleteDoc(F.doc(ONLINE.db, 'private', uid)); await U.delete(); toast('Account eliminato', 3000); show('title') }
+    catch (e) { toast(e.code === 'auth/requires-recent-login' ? 'Per sicurezza esci, rientra e riprova' : 'Eliminazione non riuscita', 3500) }
+  };
   $('#acc-name').value = (P && P.name) || ''; $('#acc-fav').value = (P && P.fav) || CHARS[0].id;
   $('#acc-save').onclick = async () => {
     const n = $('#acc-name').value.trim().replace(/\s+/g, ' ');
     if (n.length < 2) return toast('Scegli un nome di almeno 2 lettere');
-    ONLINE.profile = { ...(ONLINE.profile || {}), name: n, fav: $('#acc-fav').value }; onlinePush(true); onlineButton(); toast('PROFILO SALVATO'); sfx('menu_ok', 1, .6);
+    ONLINE.profile = { ...(ONLINE.profile || {}), name: n, fav: $('#acc-fav').value }; onlinePush(true); onlineLog(U, { name: n, n: ONLINE.fb.increment(0) }); onlineButton(); toast('PROFILO SALVATO'); sfx('menu_ok', 1, .6);
     setTimeout(() => show('title'), 400); if (APP.loginGate) { APP.loginGate = false; setTimeout(() => toast('ACCOUNT PRONTO! ORA PUOI GIOCARE QUANTO VUOI', 3000), 500) }
   };
   $('#acc-lb').onclick = () => leaderOpen();
   $('#acc-out').onclick = () => ONLINE.fb.signOut(ONLINE.auth).then(() => { toast('Sei uscito'); accountRender() });
+}
+// pannello amministratore: chi si e' registrato e quando ha giocato l'ultima volta
+async function adminOpen() {
+  const b = $('#acc-body'); if (!isAdminUser()) return;
+  b.innerHTML = '<p class="net-p">Carico i giocatori…</p>';
+  try {
+    const F = ONLINE.fb, snap = await F.getDocs(F.query(F.collection(ONLINE.db, 'private'), F.orderBy('last', 'desc'), F.limit(1000)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })), day = 864e5, now = Date.now();
+    const ts = x => x && x.toDate ? x.toDate() : null, fmt = x => { const t = ts(x); return t ? t.toLocaleDateString('it-IT') + ' ' + t.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '—' };
+    const today = rows.filter(r => ts(r.last) && now - ts(r.last) < day).length, week = rows.filter(r => ts(r.last) && now - ts(r.last) < 7 * day).length, newW = rows.filter(r => ts(r.first) && now - ts(r.first) < 7 * day).length;
+    b.innerHTML = `<div class="adm-k"><div><b>${rows.length}</b>iscritti</div><div><b>${today}</b>attivi oggi</div><div><b>${week}</b>attivi 7 giorni</div><div><b>${newW}</b>nuovi 7 giorni</div></div>
+      <input id="adm-q" placeholder="Cerca nome o email">
+      <div class="adm-t"><table><thead><tr><th>Nome</th><th>Email</th><th>Accessi</th><th>Iscritto</th><th>Ultimo accesso</th></tr></thead><tbody>${rows.map(r => `<tr data-s="${escH(((r.name || '') + ' ' + (r.email || '')).toLowerCase())}"><td>${escH(r.name || '—')}</td><td>${escH(r.email || '—')}</td><td>${r.n || 1}</td><td>${fmt(r.first)}</td><td>${fmt(r.last)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="net-row"><button id="adm-csv">⬇ SCARICA EXCEL (CSV)</button><button id="adm-back">← PROFILO</button></div>
+      <p class="net-p" style="font-size:12px;opacity:.7">Tutti gli account anche su Firebase: console → Authentication → Users.</p>`;
+    $('#adm-q').oninput = e => { const q = e.target.value.toLowerCase(); b.querySelectorAll('tbody tr').forEach(tr => tr.style.display = tr.dataset.s.includes(q) ? '' : 'none') };
+    $('#adm-back').onclick = () => accountRender();
+    $('#adm-csv').onclick = () => {
+      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', csv = 'Nome;Email;Accessi;Iscritto;Ultimo accesso;Login\n' + rows.map(r => [r.name, r.email, r.n || 1, fmt(r.first), fmt(r.last), r.provider].map(q).join(';')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'giocatori_kotc.csv'; a.click();
+    };
+  } catch (e) { b.innerHTML = '<p class="net-p">Non riesco a leggere i giocatori (' + escH(e.code || e.message) + '). Le regole nuove potrebbero non essere ancora attive.</p><button id="adm-back">← PROFILO</button>'; $('#adm-back').onclick = () => accountRender() }
 }
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ---------- classifiche ----------
