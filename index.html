@@ -73,7 +73,7 @@ button{font-family:inherit;cursor:pointer}
 @media (max-height:500px){#sel-fig{display:none}#title-fig{width:40vw;opacity:.9}}
 body.demo #keyhelp,body.demo #touch{display:none!important}
 /* --- selezione --- */
-#select{background:linear-gradient(rgba(5,7,12,.7),rgba(5,7,12,.95)),url(assets/arenas/moon.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}
+#select{background:linear-gradient(rgba(5,7,12,.35),rgba(5,7,12,.75)),url(assets/ui/select_bg.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}
 #select h2{margin:0;font-size:clamp(26px,4vw,46px);transform:skewX(-8deg);text-shadow:4px 4px 0 #c8102e}
 #roster{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;width:min(900px,94vw)}
 .card{position:relative;background:#0c111d;border:3px solid #283149;padding:0;color:#fff;overflow:hidden;transition:.1s;text-align:center}
@@ -184,7 +184,7 @@ table.rec td{vertical-align:middle}table.rec img{width:30px;height:30px;object-f
 table.rec td.n{color:#ffcf2e;text-align:right;font-family:'KOTC',Impact,sans-serif;font-size:16px}table.rec th{text-align:left;font-size:11px;color:#8c96ab;padding:4px 8px}
 #train-menu,#vs-menu{background:rgba(0,0,0,.6)}#records{background:rgba(5,7,12,.92)}
 @media (max-height:500px){#st-l,#st-r{bottom:30vh;height:50vh}#st-box{padding:14px 18px 20px;min-height:90px}#st-text{font-size:15px}}
-#vs{background:#000 url(assets/ui/vs.webp) center/cover no-repeat;align-items:center;justify-content:center;overflow:hidden}
+#vs{background:#000 url(assets/ui/vs_bg.webp) center/cover no-repeat;align-items:center;justify-content:center;overflow:hidden}
 #vs .side{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh}
 #vs .l{left:0;background:linear-gradient(110deg,rgba(29,124,255,.28) 0 60%,transparent 60%);animation:inL .45s ease-out}
 #vs .r{right:0;background:linear-gradient(110deg,transparent 40%,rgba(255,59,31,.28) 40%);animation:inR .45s ease-out}
@@ -202,7 +202,8 @@ body.tag #vs .name{font-size:clamp(18px,2.8vw,36px)!important}
 .panel{margin:auto;background:rgba(8,11,19,.94);border:2px solid #3a4460;padding:28px;min-width:min(420px,90vw);max-height:92vh;overflow:auto}
 .panel h2{margin:0 0 16px;font-size:40px;transform:skewX(-8deg)}
 #pause,#result,#moves,#help{background:rgba(0,0,0,.6)}
-#result .panel{text-align:center}
+#result{background:linear-gradient(rgba(5,7,12,.15),rgba(5,7,12,.5)),url(assets/ui/win_bg.webp) center/cover}
+#result .panel{text-align:center;background:rgba(8,10,20,.55)!important;backdrop-filter:blur(3px);border-color:#ffcf2e!important}
 #res-img{width:180px;height:180px;object-fit:cover;border:4px solid #ffcf2e}
 #res-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #res-btns button.primary,.menu button.primary{border-left-color:#ff3355}
@@ -332,8 +333,11 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 @keyframes vbpulse{50%{transform:translateX(-50%) scale(1.06)}}
 
 /* ---- menu principale nuovo (stile Riviera) ---- */
-#title{background:linear-gradient(90deg,rgba(5,7,12,.25),rgba(5,7,12,.1) 40%,rgba(5,7,12,.55)),linear-gradient(rgba(10,10,40,.1),rgba(5,7,12,.55)),url(assets/arenas/marconi.webp) center/cover!important}
-#t-logo{position:absolute;left:max(24px,3vw);top:max(14px,3vh);z-index:3;transform:rotate(-4deg);pointer-events:none}
+#title{background:linear-gradient(90deg,rgba(5,7,12,.25),rgba(5,7,12,.1) 40%,rgba(5,7,12,.55)),linear-gradient(rgba(10,10,40,.1),rgba(5,7,12,.55)),url(assets/ui/menu_bg.webp) center/cover!important}
+#t-logo{position:absolute;left:max(18px,2.5vw);top:max(10px,2vh);z-index:3;pointer-events:none}
+.t-logo-img{display:block;width:clamp(230px,34vw,560px);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.7));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes logoIn{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@media (max-height:500px){.t-logo-img{width:clamp(170px,28vw,280px)}#f-daily{max-width:34vw;font-size:10px;padding:4px 8px;margin-top:4px;line-height:1.3}}
 #t-logo .logo{font-size:clamp(34px,5.6vw,84px);line-height:.84}
 #t-logo .t-crown{position:absolute;left:-.25em;top:-.55em;font-size:clamp(28px,3.6vw,54px);color:#ffcf2e;transform:rotate(-18deg);text-shadow:3px 3px 0 #000}
 #t-logo .tag-line{display:flex;align-items:center;gap:10px;margin-top:10px;letter-spacing:.45em;font-size:clamp(10px,1.1vw,15px);color:#fff}
@@ -391,7 +395,7 @@ body.touch #t-confirm{display:none}
 
 <section id="title" class="screen">
   <canvas id="title-fig" aria-hidden="true"></canvas>
-  <div id="t-logo"><div class="t-crown">♛</div><div class="logo">KING OF<span>THE COURT</span></div><div class="tag-line"><i></i>STREET EDITION<i></i></div><div id="crown-tag" style="display:none">👑 RE DEL COURT</div><div id="f-daily"></div></div>
+  <div id="t-logo"><img class="t-logo-img" src="assets/ui/logo_kotc.webp" alt="King of the Court · Street Edition"><div id="crown-tag" style="display:none">👑 RE DEL COURT</div><div id="f-daily"></div></div>
   <div class="title-wrap">
     <div class="menu tmenu">
       <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
@@ -527,29 +531,29 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1264"></script>
-<script src="js/engine.js?v=1264"></script>
-<script src="js/ai.js?v=1264"></script>
-<script src="js/render.js?v=1264"></script>
-<script src="js/fx.js?v=1264"></script>
-<script src="js/vfx.js?v=1264"></script>
-<script src="js/spirit.js?v=1264"></script>
-<script src="js/streethud.js?v=1264"></script>
-<script src="js/fatality.js?v=1264"></script>
-<script src="js/volley.js?v=1264"></script>
-<script src="js/crowd.js?v=1264"></script>
-<script src="js/arenafx.js?v=1264"></script>
-<script src="js/replay.js?v=1264"></script>
-<script src="js/tag.js?v=1264"></script>
-<script src="js/tourney.js?v=1264"></script>
-<script src="js/rumble.js?v=1264"></script>
-<script src="js/story.js?v=1264"></script>
-<script src="js/modes.js?v=1264"></script>
-<script src="js/medals.js?v=1264"></script>
-<script src="js/firebase-config.js?v=1264"></script>
-<script src="js/online.js?v=1264"></script>
-<script src="js/pad.js?v=1264"></script>
-<script src="js/net.js?v=1264"></script>
-<script src="js/main.js?v=1264"></script>
+<script src="js/data.js?v=1265"></script>
+<script src="js/engine.js?v=1265"></script>
+<script src="js/ai.js?v=1265"></script>
+<script src="js/render.js?v=1265"></script>
+<script src="js/fx.js?v=1265"></script>
+<script src="js/vfx.js?v=1265"></script>
+<script src="js/spirit.js?v=1265"></script>
+<script src="js/streethud.js?v=1265"></script>
+<script src="js/fatality.js?v=1265"></script>
+<script src="js/volley.js?v=1265"></script>
+<script src="js/crowd.js?v=1265"></script>
+<script src="js/arenafx.js?v=1265"></script>
+<script src="js/replay.js?v=1265"></script>
+<script src="js/tag.js?v=1265"></script>
+<script src="js/tourney.js?v=1265"></script>
+<script src="js/rumble.js?v=1265"></script>
+<script src="js/story.js?v=1265"></script>
+<script src="js/modes.js?v=1265"></script>
+<script src="js/medals.js?v=1265"></script>
+<script src="js/firebase-config.js?v=1265"></script>
+<script src="js/online.js?v=1265"></script>
+<script src="js/pad.js?v=1265"></script>
+<script src="js/net.js?v=1265"></script>
+<script src="js/main.js?v=1265"></script>
 </body>
 </html>
