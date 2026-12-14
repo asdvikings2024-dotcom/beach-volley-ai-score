@@ -38,7 +38,7 @@ async function onlineUser(u) {
       }
     } catch (e) { console.warn(e) }
     if (!ONLINE.profile || !ONLINE.profile.name) { onlineButton(); return accountOpen(true) }
-    toast('BENTORNATO ' + ONLINE.profile.name.toUpperCase() + '!'); onlinePush(true);
+    toast('BENTORNATO ' + ONLINE.profile.name.toUpperCase() + '!'); onlinePush(true); if (APP.loginGate) { APP.loginGate = false; setTimeout(() => show('title'), 300) }
   }
   onlineButton(); if (APP.screen === 'account') accountRender();
 }
@@ -78,7 +78,7 @@ function accountRender(needName) {
   const b = $('#acc-body'), U = ONLINE.user, P = ONLINE.profile;
   if (!ONLINE.on) { b.innerHTML = '<p class="net-p">Gli account online non sono ancora attivi in questa versione del gioco.</p>'; return }
   if (!U) {
-    b.innerHTML = `<p class="net-p">Accedi per salvare i progressi online, ritrovarli su ogni dispositivo e comparire nelle classifiche.</p>
+    b.innerHTML = (APP.loginGate ? '<p class="net-p" style="color:#ffcf2e;font-weight:900;font-size:1.1em">🔒 Ti è piaciuto? Per continuare a giocare crea il tuo account gratis: ci vogliono 10 secondi.</p>' : '') + `<p class="net-p">Accedi per salvare i progressi online, ritrovarli su ogni dispositivo e comparire nelle classifiche.</p>
       <button id="acc-google" class="primary">ACCEDI CON GOOGLE</button>
       <div class="acc-mail"><input id="acc-em" type="email" placeholder="email" autocomplete="email"><input id="acc-pw" type="password" placeholder="password (almeno 6 caratteri)" autocomplete="current-password"></div>
       <div class="net-row"><button id="acc-in">ENTRA CON EMAIL</button><button id="acc-up">CREA ACCOUNT</button></div>
@@ -102,7 +102,7 @@ function accountRender(needName) {
     const n = $('#acc-name').value.trim().replace(/\s+/g, ' ');
     if (n.length < 2) return toast('Scegli un nome di almeno 2 lettere');
     ONLINE.profile = { ...(ONLINE.profile || {}), name: n, fav: $('#acc-fav').value }; onlinePush(true); onlineButton(); toast('PROFILO SALVATO'); sfx('menu_ok', 1, .6);
-    setTimeout(() => show('title'), 400);
+    setTimeout(() => show('title'), 400); if (APP.loginGate) { APP.loginGate = false; setTimeout(() => toast('ACCOUNT PRONTO! ORA PUOI GIOCARE QUANTO VUOI', 3000), 500) }
   };
   $('#acc-lb').onclick = () => leaderOpen();
   $('#acc-out').onclick = () => ONLINE.fb.signOut(ONLINE.auth).then(() => { toast('Sei uscito'); accountRender() });

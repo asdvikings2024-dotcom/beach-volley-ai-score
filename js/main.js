@@ -57,7 +57,14 @@ async function loadAnimBg(){if(ANIM_LITE)return;for(const c of CHARS){try{await 
 // sui telefoni si libera la memoria dei lottatori che non servono più
 function animEvict(keep){if(!ANIM_LITE)return;for(const id in IMG.anim)if(!keep.includes(id)){delete IMG.anim[id];delete ANIM_P[id];delete ANIM_DONE[id]}}
 let NEED_BUSY=false;
+// login obbligatorio dopo la prima partita da ospite (se gli account online funzionano)
+function loginGate(){
+  if(APP.demo||(APP.mode==='training'&&APP.trainKind==='tutorial')||(typeof NET!=='undefined'&&NET.on))return false;
+  if(typeof ONLINE==='undefined'||!ONLINE.on||ONLINE.user)return false;
+  if(!(SAVE.guestPlays>0)){SAVE.guestPlays=1;try{saveGame()}catch(e){}return false}
+  APP.loginGate=true;sfx('menu_ok',.8,.5);accountOpen();return true}
 function needAnim(idx,fn){
+  if(loginGate())return;
   const all=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).map(i=>CHARS[i].id))];
   if(!NEED_BUSY)animEvict(all);
   const ids=all.filter(id=>ANIM[id]&&!ANIM_DONE[id]);
