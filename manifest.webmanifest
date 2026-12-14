@@ -11,17 +11,17 @@
   "lang": "it",
   "icons": [
     {
-      "src": "assets/icons/kotc-192.png",
+      "src": "assets/icons/kotc2-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "assets/icons/kotc-512.png",
+      "src": "assets/icons/kotc2-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "assets/icons/kotc-maskable-512.png",
+      "src": "assets/icons/kotc2-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
