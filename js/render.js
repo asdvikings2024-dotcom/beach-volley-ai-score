@@ -605,12 +605,32 @@ function drawBanner(){
 function drawTexts(){
   for(const t of G.texts){if(G.ring){ctx.save();zT(t.z||0)}const k=t.t/t.life;ctx.save();ctx.globalAlpha=1-k;txt(t.txt,sx(t.x),t.y-k*40,34,t.color,'center',6);ctx.restore();if(G.ring)ctx.restore()}
 }
+// stacco iniziale del super: striscia con gli occhi del lottatore che attraversa lo schermo (stile Marvel vs Capcom)
+function drawSuperEyes(f,t,left,col){
+  const p=f.pal&&typeof palImg==='function'?palImg(IMG.portrait[f.c.id],f.pal):IMG.portrait[f.c.id],dir=left?1:-1;
+  const inK=easeOut(Math.min(1,t/6)),out=t>SUPER_EYES-5?easeOut((t-(SUPER_EYES-5))/5):0,bh=H*.3*(1-out*.9),by=H*.42;
+  ctx.save();ctx.fillStyle=`rgba(4,6,16,${.8*inK})`;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=col;ctx.lineWidth=3;   // linee di velocità
+  for(let i=0;i<26;i++){const y=(i*97+t*13)%H,x=((i*211+t*90*dir)%(W*1.4)+W*1.4)%(W*1.4)-W*.2;ctx.globalAlpha=.35*inK;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dir*260,y);ctx.stroke()}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.fillStyle=col;ctx.fillRect(0,by-bh/2-8,W,bh+16);
+  ctx.save();ctx.beginPath();ctx.rect(0,by-bh/2,W,bh);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(0,by-bh/2,W,bh);
+  if(p&&p.width){const sw=p.width,sh=p.height*.3,sy=p.height*.18,dw=W,dh=dw*sh/sw,slide=(1-inK)*W*dir+t*1.6*dir;   // fascia degli occhi, ingrandita
+    ctx.save();ctx.translate(W/2+slide-dir*20,by);if(!left)ctx.scale(-1,1);ctx.drawImage(p,0,sy,sw,sh,-dw/2,-dh/2,dw,dh);ctx.restore();
+    const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(.22,'rgba(0,0,0,0)');g.addColorStop(.78,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');ctx.fillStyle=g;ctx.fillRect(0,by-bh/2,W,bh)}
+  ctx.restore();
+  txt(f.c.super.name,left?W*.04:W*.96,by+bh/2+52,40,'#fff',left?'left':'right',8,'#000',typeof FDRIP!=='undefined'?FDRIP:undefined);
+  if(t<2){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(0,0,W,H)}
+  ctx.restore();
+}
 function drawSuperCutin(){
   const f=G.freezeBy; if(!f||G.freeze<=0)return;
   if(G.freezeAura){const k=1-G.freeze/36;ctx.save();ctx.fillStyle='rgba(0,0,0,'+(.5*(1-k*.6))+')';ctx.fillRect(0,0,W,H);ctx.restore();
     const s=1.8-.8*easeOut(Math.min(1,k*3));ctx.save();ctx.translate(W/2,H*.3);ctx.scale(s,s);txt('AURA',0,0,110,f.c.color,'center',10);ctx.restore();
     txt(f.c.name+' · 5 SECONDI DI POTENZA',W/2,H*.3+80,30,'#fff','center',6);return}
-  const k=1-G.freeze/52,t=52-G.freeze,left=f.side===0,col=f.c.color,col2=f.c.accent||'#fff',inK=easeOut(Math.min(1,t/8));
+  const t0=SUPER_T-G.freeze,left=f.side===0,col=f.c.color,col2=f.c.accent||'#fff';
+  if(t0<SUPER_EYES){drawSuperEyes(f,t0,left,col);return}
+  const t=t0-SUPER_EYES,inK=easeOut(Math.min(1,t/8));
   ctx.save();
   // stile Mario Strikers: buio, raggi che girano, mostro gigante, il lottatore enorme in posa
   ctx.fillStyle=`rgba(4,6,16,${.75*inK})`;ctx.fillRect(0,0,W,H);
@@ -618,7 +638,9 @@ function drawSuperCutin(){
   ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.02*(left?1:-1));ctx.globalCompositeOperation='lighter';
   for(let i=0;i<28;i++){const a=i/28*Math.PI*2;ctx.fillStyle=i%2?col:col2;ctx.globalAlpha=.17*inK;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*1500,Math.sin(a)*1500);ctx.lineTo(Math.cos(a+.09)*1500,Math.sin(a+.09)*1500);ctx.closePath();ctx.fill()}
   ctx.restore();
-  if(typeof drawMonster==='function'){ctx.save();ctx.globalAlpha=.5*inK;drawMonster(f.c.id,Math.floor(t/7)%4,left?W*.8:W*.2,H+80,H*1.25,left?-1:1);ctx.restore()}
+  if(typeof drawMonster==='function'){const mg=.85+.2*easeOut(Math.min(1,t/18)),mr=t>=18&&t<30?(Math.random()-.5)*10:0;   // il mostro cresce e ruggisce
+    ctx.save();ctx.globalAlpha=.72*inK;drawMonster(f.c.id,Math.floor(t/7)%4,(left?W*.8:W*.2)+mr,H+80+mr,H*1.25*mg,left?-1:1);ctx.restore();
+    if(t===18&&typeof sfx==='function')sfx('heavy',.7,.9)}
   {const A=IMG.anim[f.c.id],set=A&&(A.super||A.win),fr=set&&set[Math.min(set.length-1,t<20?0:1)];
    if(fr){const h=H*.82*(1+Math.sin(t*.5)*.01),w=fr.r[2]*h/fr.r[3],sh=t>=20&&t<24?(Math.random()-.5)*16:0;let src=fr.atlas;if(f.pal&&typeof palImg==='function')src=palImg(src,f.pal);
      ctx.save();ctx.translate(cx+sh,H*.95);if(!left)ctx.scale(-1,1);ctx.shadowColor=col;ctx.shadowBlur=40;

@@ -188,7 +188,7 @@ function startMove(f,mv){
   if(mv.invulnTo)f.invuln=mv.invulnTo;
   if(!mv.air&&!airborne(f)){f.vx=0}
   if(mv.super){
-    f.meter-=1000;G.freeze=52;G.freezeBy=f;G.freezeAura=false;emit('super',{f});
+    f.meter-=1000;G.freeze=SUPER_T;G.freezeBy=f;G.freezeAura=false;emit('super',{f});
   } else if(mv.ex){f.meter-=500;f.flash=8;addText('EX',f.x,f.y-f.c.h-20,'#ffcf2e');emit('sfx',{name:'super',rate:1.6,vol:.5})}
   else if(mv.special){f.meter=Math.min(3000,f.meter+30);emit('sfx',{name:'whoosh',rate:.8})}
   else emit('sfx',{name:'whoosh',rate:mv.heavy?.85:1.25,vol:.35});
@@ -669,6 +669,7 @@ const TECH={
  blueace:{A:{name:'MONTANTE FULMINANTE',su:10,ac:5,rc:24,dmg:125,box:{x:0,y:-460,w:150,h:360},act:3,launch:true,invulnTo:9,antiAir:true,bolt:true},
           B:{name:'MULINELLO AZZURRO',su:11,ac:5,rc:20,dmg:110,box:{x:10,y:-390,w:210,h:180},level:'high',act:3,knockdown:true,step:26}},
 };
+const SUPER_T=76,SUPER_EYES=24;   // durata dello stacco del super: prima gli occhi, poi la scena col mostro
 function techMove(f,which){
   const T=TECH[f.c.id]&&TECH[f.c.id][which]; if(!T)return null;
   const set='t'+which; if(typeof ANIM!=='undefined'&&ANIM[f.c.id]&&!ANIM[f.c.id][set])return null;

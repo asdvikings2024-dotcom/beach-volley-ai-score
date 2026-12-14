@@ -304,6 +304,13 @@ function setupTouch(){
   });
 }
 
+// tasto SUPER sul telefono: si riempie con la barra e pulsa quando il super e' pronto (basta premerlo, niente mezzelune)
+(function suBtnLoop(){const b=document.querySelector('[data-btn=SU]');let last='';const tag=()=>b.querySelector('i')||b.appendChild(document.createElement('i'));
+  const tick=()=>{if(b&&document.body.classList.contains('touch')){const f=!(typeof VB!=='undefined'&&VB.on)&&G.fighters&&G.fighters.find(x=>x.side===0&&x.control==='human');
+    if(!f){if(last!=='v'){last='v';b.style.removeProperty('--fill');b.classList.remove('ready','fs');tag().textContent=''}requestAnimationFrame(tick);return}
+    const m=f?f.meter|0:0,st=(f?Math.min(100,(m%1000)/10|0):0)+'|'+(m/1000|0);
+    if(st!==last){last=st;b.classList.add('fs');const n=m/1000|0;b.style.setProperty('--fill',(n>=1?100:(m%1000)/10)+'%');b.classList.toggle('ready',n>=1);tag().textContent=n>1?'x'+n:''}}
+    requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 // ------------------------------------------------------------
 //  Menu
 // ------------------------------------------------------------
