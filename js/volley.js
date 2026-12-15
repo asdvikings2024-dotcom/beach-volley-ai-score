@@ -1032,9 +1032,9 @@ function vbLook(p){
       if(VB.phase==='intro'){use('vbD',Math.floor((F+sd*9)/50)%2);break}
       use('vbD',i);if(i>=2)L.dx=0;if(ft>.5){L.rot+=.05*p.face*(p.team===0?1:-1);L.lift-=ft*4}break}
     case 'serve':use('vbA',0);L.lift=Math.max(0,Math.sin(VB.pt*.12))*3;break;
-    case 'walk':{const ph=p.x*.09,st=Math.floor(Math.abs(p.x)/34)%2,run=Math.abs(p.vx)>p.speed*.6;
+    case 'walk':{const ph=p.x*.12,st=Math.floor(Math.abs(p.x)/26)%2,run=Math.abs(p.vx)>p.speed*.6;
       if((ours&&toNet)||(run&&toNet))use('vbE',st);else use('vbD',st?1:0);   // indietreggiando: passetti all'indietro, mai la corsa in avanti   // corsa o rincorsa / passetti in posizione
-      L.lift=Math.abs(Math.sin(ph))*(run?8:5);L.rot=p.vx*p.face*.01;L.sy=1-Math.abs(Math.sin(ph))*.02;L.dx=0;break}
+      L.lift=Math.abs(Math.sin(ph))*(run?10:5);L.rot=p.vx*p.face*(run?.016:.008);L.sy=1-Math.abs(Math.sin(ph))*.03;L.sxk=1+Math.abs(Math.sin(ph))*.015;L.dx=0;if(run&&G.frame%7===0&&!fxLite())vbSand(p.x-Math.sign(p.vx)*20,FLOOR,2,.25,-Math.sign(p.vx));break}
     case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){if(!use('vbM',p.vy<-5?4:p.vy<-1?5:p.vy<3?6:3)){use('vbA',2);L.sy=1.04}}
@@ -1207,6 +1207,10 @@ function drawVolleyInner(){
     if(VB.cam&&VB.cam.att===p&&!fxLite()){for(const [ox,oy] of [[-4,0],[4,0],[0,-4],[0,4]]){const L2={...L,ox:ox,oy:oy};drawFighterImage(p,L2,.5,vbW(p.x),p.y,p.face,'lighter')}}
     if(VB.onFire===p.team&&VB.phase!=='intro'){ctx.save();ctx.globalCompositeOperation='lighter';const hh=p.c.h,T0=G.frame;
       for(let i=0;i<9;i++){const fx=p.x+Math.sin(i*2.1+T0*.21)*hh*.22,ph=(T0*.08+i*.37)%1,fy=p.y-hh*.05-ph*hh*1.1,r=hh*.22*(1-ph*.6);const g=ctx.createRadialGradient(fx,fy,0,fx,fy,r);g.addColorStop(0,'rgba(255,240,160,.9)');g.addColorStop(.5,'rgba(255,120,20,.6)');g.addColorStop(1,'rgba(255,40,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(fx,fy,r,0,7);ctx.fill()}ctx.restore()}
+    // movimenti morbidi: quando cambia la posa, quella vecchia sfuma sotto la nuova per qualche fotogramma
+    {const key=L.anim?L.anim.set+L.anim.i:'p'+L.pose;if(p._lk!==key){if(p._lk!=null&&!fxLite())p._pv={L:p._lL,x:p._lx,y:p._ly,a:1};p._lk=key}
+     const pv=p._pv;if(pv&&pv.a>0){drawFighterImage(p,pv.L,pv.a*.55,vbW(pv.x+(p.x-pv.x)*.6),pv.y+(p.y-pv.y)*.6,p.face);pv.a-=.34}
+     p._lL={...L,anim:L.anim?{...L.anim}:null};p._lx=p.x;p._ly=p.y}
     drawFighterImage(p,L,1,vbW(p.x),p.y,p.face);
     if(VB.onFire===p.team&&VB.phase!=='intro'&&G.frame%3===0&&VB.fire)VB.fire.push({x:p.x+(Math.random()-.5)*p.c.h*.4,y:p.y-Math.random()*p.c.h,vx:(Math.random()-.5),vy:-1.5-Math.random()*2,t:0,life:18,sz:6+Math.random()*6});
     if(VB.armed[p.team]&&typeof drawAura==='function'){try{drawAura({c:p.c,x:vbW(p.x),y:p.y,sz:p.sz,face:p.face,state:'x',aura:300,vis:{},pal:null},L,true)}catch(e){}}
