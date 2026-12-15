@@ -79,7 +79,7 @@ function drawAssistBar(f) {
 //  ARENE VIVE: pallone da beach volley da calciare e onde che arrivano
 // ------------------------------------------------------------
 const BALL_ARENAS = []; // pallone tolto: poco realistico
-const SAND_ARENAS = ['marconi', 'cascella', 'beach', 'silvi', 'moon', 'cerrano', 'shore'];
+const SAND_ARENAS = ['marconi', 'cascella', 'beach', 'silvi', 'moon', 'cerrano', 'shore', 'chiringuito', 'stadio'];
 const WAVE_ARENAS = ['beach', 'moon', 'shore', 'cascella'];
 const LIVE = { ball: null, wave: null, wet: 0, prints: [], grains: [], drops: [], kick: [] };
 function liveOn() { return !G.rumble && !G.ring && G.fighters.length === 2 && !(typeof VB !== 'undefined' && VB.on) && !G.replay }

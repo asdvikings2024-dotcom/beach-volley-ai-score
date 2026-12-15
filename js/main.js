@@ -2,8 +2,8 @@
 //  KING OF THE COURT — avvio, menu, comandi, round, audio
 // ============================================================
 const $=s=>document.querySelector(s);
-const ARENAS=['marconi','cascella','beach','silvi','moon','cerrano','shore','vikings','juice','marcucci','cipollone','kore'];
-const ARENA_NAMES={kore:'KORE OFFICINA',marconi:'PIAZZA MARCONI',cascella:'LA NAVE DI CASCELLA',beach:'SPIAGGIA',silvi:'SILVI · BELVEDERE',moon:'NOTTE DI LUNA',cerrano:'TORRE DI CERRANO',shore:'LUNGOMARE',vikings:'VIKINGS ARENA',juice:'JUICE · AGENZIA',marcucci:'MARCUCCI PUBBLICITÀ',cipollone:'STUDIO CIPOLLONE'};
+const ARENAS=['marconi','cascella','beach','silvi','moon','cerrano','shore','pontile','chiringuito','porto','stadio','vikings','juice','marcucci','cipollone','kore'];
+const ARENA_NAMES={pontile:'PONTILE AL TRAMONTO',chiringuito:'CHIRINGUITO',porto:'PORTO DI NOTTE',stadio:'STADIO DEL VOLLEY',kore:'KORE OFFICINA',marconi:'PIAZZA MARCONI',cascella:'LA NAVE DI CASCELLA',beach:'SPIAGGIA',silvi:'SILVI · BELVEDERE',moon:'NOTTE DI LUNA',cerrano:'TORRE DI CERRANO',shore:'LUNGOMARE',vikings:'VIKINGS ARENA',juice:'JUICE · AGENZIA',marcucci:'MARCUCCI PUBBLICITÀ',cipollone:'STUDIO CIPOLLONE'};
 const APP={alt:[false,false],altPick:false,trainKind:'free',kinds:[],score:0,p1:0,p2:1,mode:'arcade',ladder:[],step:0,arena:'marconi',selecting:0,cursor:0,music:true,started:false};
 
 // ------------------------------------------------------------

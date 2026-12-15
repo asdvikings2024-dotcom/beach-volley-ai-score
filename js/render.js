@@ -491,7 +491,7 @@ function todPhase(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;
   return h>=21||h<5.5?'night':h>=18.5?'dusk':h<8?'dawn':'day'}
 const TOD_LIGHTS=[.08,.19,.33,.47,.61,.74,.88];
 function drawTimeOfDay(off,bw){
-  const p=todPhase();if(p==='day'||G.arena==='moon')return;
+  const p=todPhase();if(p==='day'||['moon','pontile','chiringuito','porto','stadio'].includes(G.arena))return;
   const wt=typeof WX!=='undefined'?WX.type:'';
   ctx.save();ctx.globalCompositeOperation='multiply';
   ctx.fillStyle=p==='night'?(wt==='night'?'rgb(170,180,225)':'rgb(105,120,190)'):p==='dusk'?'rgb(255,190,150)':'rgb(255,215,225)';
@@ -775,7 +775,7 @@ function drawTrainingInfo(){
 // ------------------------------------------------------------
 //  Arene vive: gabbiani, riflessi, lucciole, flash, sabbia
 // ------------------------------------------------------------
-const AMBIENT={night:['moon'],sea:{marconi:[292,330],beach:[300,345],shore:[300,350],cascella:[330,380],cerrano:[300,350],silvi:[310,360],moon:[330,380]}};
+const AMBIENT={night:['moon','porto','stadio'],sea:{pontile:[360,470],stadio:[300,316],chiringuito:[322,400],porto:[360,500],marconi:[292,330],beach:[300,345],shore:[300,350],cascella:[330,380],cerrano:[300,350],silvi:[310,360],moon:[330,380]}};
 G.amb={gulls:[],glints:[],flies:[],flashes:[],debris:[],init:''};
 function ambientInit(){
   const A=G.amb;A.init=G.arena;A.gulls=[];A.glints=[];A.flies=[];A.flashes=[];A.debris=[];
@@ -826,7 +826,7 @@ function drawAmbientFront(){
 // ------------------------------------------------------------
 //  Meteo: un clima per ogni arena, più intenso nel round finale
 // ------------------------------------------------------------
-const WEATHER={marconi:'sun',cascella:'wind',beach:'sunset',silvi:'rain',moon:'night',cerrano:'fog',shore:'sand',vikings:'rain',juice:'dust',marcucci:'dust',cipollone:'dust',kore:'sparks',palazzetto:'dust'};
+const WEATHER={pontile:'sunset',chiringuito:'sunset',porto:'rain',stadio:'night',marconi:'sun',cascella:'wind',beach:'sunset',silvi:'rain',moon:'night',cerrano:'fog',shore:'sand',vikings:'rain',juice:'dust',marcucci:'dust',cipollone:'dust',kore:'sparks',palazzetto:'dust'};
 const WX={type:'',p:[],t:0,bolt:0,boltX:0,next:300,star:null,force:null,storm:false,fade:1,msg:null};
 // il clima cambia durante l'incontro: dal secondo round puo' arrivare pioggia, temporale, tempesta di sabbia, nebbia o vento
 const WX_NEXT=[['rain',false,'🌧 ARRIVA LA PIOGGIA'],['rain',true,'⛈ SCOPPIA IL TEMPORALE'],['sand',false,'🌪 TEMPESTA DI SABBIA'],['fog',false,'🌫 SALE LA NEBBIA'],['wind',false,'🍃 SI ALZA IL VENTO'],['sunset',false,'🌅 ESCE IL SOLE']];
