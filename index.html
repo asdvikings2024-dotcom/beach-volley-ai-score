@@ -489,18 +489,34 @@ body.touch #t-confirm{display:none}
 /* ---- telefono in orizzontale: i sottomenu usano tutto lo schermo ---- */
 @media (orientation:landscape) and (max-height:500px){
   .screen>.panel.menu,.screen>.panel{width:calc(100vw - max(14px,env(safe-area-inset-left)) - max(14px,env(safe-area-inset-right)))!important;max-width:none!important;max-height:calc(100vh - 10px)!important;margin:5px auto!important;padding:10px 18px 12px!important;min-width:0!important}
-  #vs-menu .panel,#vb-menu .panel,#train-menu .panel,#rumble-menu .panel{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:7px 10px;align-content:start}
-  #train-menu .panel{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #vs-menu .panel>h2,#vb-menu .panel>h2,#train-menu .panel>h2,#rumble-menu .panel>h2,#vb-prog,#pad-info,#vs-menu .panel>.back,#vb-menu .panel>.back,#train-menu .panel>.back,#rumble-menu .panel>.back{grid-column:1/-1}
-  .screen>.panel>h2{margin:0 0 4px 120px!important;font-size:30px!important}
-  #vs-menu .panel>button,#vb-menu .panel>button,#train-menu .panel>button,#rumble-menu .panel>button{font-size:18px!important;padding:10px 10px 10px 32px!important;margin:0!important;min-height:0!important}
-  .adm-k div{padding:4px!important;font-size:11px}.adm-k b{font-size:20px!important}.adm-k{gap:6px!important;display:grid!important;grid-template-columns:repeat(5,1fr)}
-  #vs-menu .panel>button small,#vb-menu .panel>button small,#train-menu .panel>button small,#rumble-menu .panel>button small{display:none!important}
   #vb-prog{font-size:13px}#vb-prog h3,#vb-prog .lvl,#vb-prog b{font-size:20px!important}#vb-prog *{margin-top:2px!important;margin-bottom:2px!important}
 }
 #ld-logo{position:absolute;left:auto;right:max(2.5vw,env(safe-area-inset-right));top:max(1.5vh,env(safe-area-inset-top));width:min(25vw,440px);z-index:2;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));animation:ldLogo 2.4s ease-in-out infinite alternate}
 @keyframes ldLogo{from{transform:scale(1)}to{transform:scale(1.04)}}
 #press-start{background:rgba(0,0,0,.55);padding:10px 26px;border:3px solid #ffcf2e;border-radius:10px}
+
+/* ---- sottomenu (Versus, Beach volley, Allenamento, Rumble): come il menu principale ---- */
+#vs-menu,#train-menu,#rumble-menu{background:linear-gradient(90deg,rgba(6,4,16,.15) 0%,rgba(6,4,16,.55) 34%,rgba(6,4,16,.9) 58%),url(assets/ui/cover2.webp) center top/cover!important}
+#vb-menu{background:linear-gradient(90deg,rgba(6,4,16,.2) 0%,rgba(6,4,16,.6) 34%,rgba(6,4,16,.9) 58%),url(assets/arenas/beach.webp) center/cover!important}
+.screen.sm>.panel.menu{position:absolute!important;inset:0;margin:0!important;width:auto!important;max-width:none!important;min-width:0!important;max-height:none!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;
+  padding:calc(env(safe-area-inset-top) + 64px) max(22px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))!important;display:flex!important;flex-direction:row!important;gap:3vw;overflow:hidden!important}
+.sm-side{flex:0 0 33%;display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
+.sm-side h2{font-size:clamp(34px,5.2vw,78px)!important;margin:0!important;line-height:.95;text-shadow:4px 4px 0 #000}
+.sm-side .back{margin-top:auto!important;align-self:flex-start;width:auto!important;padding:10px 26px!important;font-size:clamp(15px,1.6vw,22px)!important;transform:none!important;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:#111!important;border:2px solid #ffcf2e!important}
+.sm-side #vb-prog{background:rgba(0,0,0,.55);border:2px solid rgba(255,207,46,.6);padding:8px 12px;border-radius:10px}
+.sm-list{flex:1;display:grid;grid-template-columns:1fr;grid-auto-rows:max-content;gap:clamp(6px,1vh,10px);overflow-y:auto;align-content:start;padding:4px 14px 12px 4px;min-height:0}
+#vs-menu .sm-list,#vb-menu .sm-list{grid-template-columns:1fr 1fr}#vb-menu .sm-list #vb-car{grid-column:1/-1}
+.sm-list button{position:relative;margin:0!important;transform:none!important;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)!important;background:linear-gradient(100deg,rgba(28,16,52,.94),rgba(8,8,14,.94))!important;border:none!important;border-bottom:3px solid #ffcf2e!important;
+  color:#fff!important;text-align:left!important;font-size:clamp(16px,1.9vw,28px)!important;padding:clamp(8px,1.4vh,14px) 10% clamp(8px,1.4vh,14px) 8%!important;min-height:0!important;line-height:1.05}
+.sm-list button::before{content:'';position:absolute;left:3.5%;top:18%;bottom:18%;width:5px;background:#ffcf2e;transform:skewX(-14deg)}
+.sm-list button::after{content:'';position:absolute;right:6%;top:50%;width:30px;height:12px;transform:translateY(-50%) skewX(-30deg);background:repeating-linear-gradient(90deg,#c8102e 0 6px,transparent 6px 11px)}
+.sm-list button small{display:block!important;margin-top:4px;font-size:clamp(10px,1vw,14px)!important;color:#c9d0e2!important;letter-spacing:.01em!important;text-transform:none;line-height:1.25;font-weight:700!important}
+.sm-list button.primary{border-bottom-color:#ff3355!important}.sm-list button.primary::before{background:#ff3355}
+.sm-list button:hover,.sm-list button:focus,.sm-list button.on{background:linear-gradient(100deg,#ffe25a,#ffb100)!important;color:#0a0a0c!important;outline:none}
+.sm-list button:hover small,.sm-list button:focus small{color:#222!important}
+@media (max-height:500px){.screen.sm>.panel.menu{padding-top:calc(env(safe-area-inset-top) + 58px)!important}.sm-list button small{display:none!important}.sm-list button{font-size:16px!important;padding:9px 6% 9px 8%!important}.sm-list button::after{display:none}
+  .sm-side h2{font-size:34px!important}#vb-prog *{font-size:13px!important}}
+@media (orientation:portrait){.screen.sm>.panel.menu{flex-direction:column!important;overflow:auto!important}.sm-side{flex:none}.sm-list{overflow:visible}}
 </style>
 </head>
 <body data-scr="loading">
@@ -651,33 +667,33 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1290"></script>
-<script src="js/engine.js?v=1290"></script>
-<script src="js/ai.js?v=1290"></script>
-<script src="js/render.js?v=1290"></script>
-<script src="js/fx.js?v=1290"></script>
-<script src="js/vfx.js?v=1290"></script>
-<script src="js/spirit.js?v=1290"></script>
-<script src="js/streethud.js?v=1290"></script>
-<script src="js/fatality.js?v=1290"></script>
-<script src="js/vbbox.js?v=1290"></script>
-<script src="js/hyper.js?v=1290"></script>
-<script src="js/king.js?v=1290"></script>
-<script src="js/assist.js?v=1290"></script>
-<script src="js/volley.js?v=1290"></script>
-<script src="js/crowd.js?v=1290"></script>
-<script src="js/arenafx.js?v=1290"></script>
-<script src="js/replay.js?v=1290"></script>
-<script src="js/tag.js?v=1290"></script>
-<script src="js/tourney.js?v=1290"></script>
-<script src="js/rumble.js?v=1290"></script>
-<script src="js/story.js?v=1290"></script>
-<script src="js/modes.js?v=1290"></script>
-<script src="js/medals.js?v=1290"></script>
-<script src="js/firebase-config.js?v=1290"></script>
-<script src="js/online.js?v=1290"></script>
-<script src="js/pad.js?v=1290"></script>
-<script src="js/net.js?v=1290"></script>
-<script src="js/main.js?v=1290"></script>
+<script src="js/data.js?v=1291"></script>
+<script src="js/engine.js?v=1291"></script>
+<script src="js/ai.js?v=1291"></script>
+<script src="js/render.js?v=1291"></script>
+<script src="js/fx.js?v=1291"></script>
+<script src="js/vfx.js?v=1291"></script>
+<script src="js/spirit.js?v=1291"></script>
+<script src="js/streethud.js?v=1291"></script>
+<script src="js/fatality.js?v=1291"></script>
+<script src="js/vbbox.js?v=1291"></script>
+<script src="js/hyper.js?v=1291"></script>
+<script src="js/king.js?v=1291"></script>
+<script src="js/assist.js?v=1291"></script>
+<script src="js/volley.js?v=1291"></script>
+<script src="js/crowd.js?v=1291"></script>
+<script src="js/arenafx.js?v=1291"></script>
+<script src="js/replay.js?v=1291"></script>
+<script src="js/tag.js?v=1291"></script>
+<script src="js/tourney.js?v=1291"></script>
+<script src="js/rumble.js?v=1291"></script>
+<script src="js/story.js?v=1291"></script>
+<script src="js/modes.js?v=1291"></script>
+<script src="js/medals.js?v=1291"></script>
+<script src="js/firebase-config.js?v=1291"></script>
+<script src="js/online.js?v=1291"></script>
+<script src="js/pad.js?v=1291"></script>
+<script src="js/net.js?v=1291"></script>
+<script src="js/main.js?v=1291"></script>
 </body>
 </html>

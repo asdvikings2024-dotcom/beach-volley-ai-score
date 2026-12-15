@@ -997,3 +997,8 @@ function firstTimeTip(){
   o.querySelector('#tut-yes').onclick=()=>{o.remove();APP.trainKind='tutorial';openSelect('training')};
   o.querySelector('#tut-no').onclick=()=>o.remove();
 }
+// sottomenu: titolo e info a sinistra, pulsanti in colonna a destra (come il menu principale)
+;['vs-menu','vb-menu','train-menu','rumble-menu'].forEach(id=>{const sec=document.getElementById(id);if(!sec)return;const p=sec.querySelector('.panel');if(!p||p.querySelector('.sm-list'))return;sec.classList.add('sm');
+  const side=document.createElement('div'),list=document.createElement('div');side.className='sm-side';list.className='sm-list';
+  [...p.children].forEach(el=>{if(el.tagName==='BUTTON'&&!el.classList.contains('back'))list.appendChild(el);else side.appendChild(el)});
+  const back=side.querySelector('.back');if(back)side.appendChild(back);p.appendChild(side);p.appendChild(list)});
