@@ -9,7 +9,8 @@
 const ONLINE = { on: false, fb: null, auth: null, db: null, user: null, profile: null, saveT: null };
 const FB_VER = '10.12.2';
 const ADMIN_EMAIL = 'asdvikings2024@gmail.com';
-const isAdminUser = () => ONLINE.user && ONLINE.user.email === ADMIN_EMAIL && ONLINE.user.emailVerified;
+const isAdminMail = () => !!(ONLINE.user && (ONLINE.user.email || '').trim().toLowerCase() === ADMIN_EMAIL);
+const isAdminUser = () => isAdminMail() && ONLINE.user.emailVerified;
 async function onlineInit() {
   const cfg = window.KOTC_FIREBASE; if (!cfg) return;
   try {
@@ -28,7 +29,7 @@ function onlineButton() {
   b.style.display = ONLINE.on ? '' : 'none';
   b.textContent = ONLINE.user ? '👤 ' + ((ONLINE.profile && ONLINE.profile.name) || 'PROFILO') : '👤 ACCEDI';
   const t = $('#to-acc'); if (t) { t.style.display = ONLINE.on ? '' : 'none'; t.innerHTML = '👤<span> ' + escH(b.textContent.replace('👤 ', '')) + '</span>' }
-  const a = $('#to-admin'); if (a) a.style.display = isAdminUser() ? '' : 'none';
+  const a = $('#to-admin'); if (a) a.style.display = isAdminMail() ? '' : 'none';
 }
 async function onlineUser(u) {
   ONLINE.user = u; ONLINE.profile = null;
@@ -113,7 +114,7 @@ function accountRender(needName) {
     <div class="acc-mail"><input id="acc-name" maxlength="16" placeholder="Nome da lottatore"><select id="acc-fav">${opts}</select></div>
     <button id="acc-save" class="primary">SALVA PROFILO</button>
     <div class="net-row"><button id="acc-lb">🏆 CLASSIFICHE</button><button id="acc-out">ESCI DALL’ACCOUNT</button></div>
-    ${isAdminUser() ? '<button id="acc-admin" class="primary">👑 PANNELLO ADMIN</button>' : ''}
+    ${isAdminMail() ? '<button id="acc-admin" class="primary">👑 PANNELLO ADMIN</button>' : ''}
     <p class="net-p" style="font-size:12px;opacity:.7">Account: ${escH(U.email || 'Google')} · <a href="privacy.html" target="_blank">Privacy</a> · <button id="acc-del" class="acc-link">Elimina il mio account</button></p>`;
   if ($('#acc-admin')) $('#acc-admin').onclick = () => adminOpen();
   $('#acc-del').onclick = async () => {
@@ -134,7 +135,10 @@ function accountRender(needName) {
 }
 // pannello amministratore: chi si e' registrato e quando ha giocato l'ultima volta
 async function adminOpen() {
-  const b = $('#acc-body'); if (!isAdminUser()) return;
+  const b = $('#acc-body'); if (!isAdminMail()) return;
+  if (!ONLINE.user.emailVerified) {
+    b.innerHTML = '<p class="net-p"><b>Manca un passo:</b> per sicurezza il pannello admin si apre solo con l’email verificata. Ti ho mandato un’email a <b>' + escH(ONLINE.user.email) + '</b>: apri il link, poi esci dall’account e rientra. In alternativa entra con il pulsante <b>ACCEDI CON GOOGLE</b>.</p><button id="adm-back">← PROFILO</button>';
+    try { await ONLINE.fb.sendEmailVerification(ONLINE.user) } catch (e) {} $('#adm-back').onclick = () => accountRender(); return }
   b.innerHTML = '<p class="net-p">Carico i giocatori…</p>';
   try {
     const F = ONLINE.fb, snap = await F.getDocs(F.query(F.collection(ONLINE.db, 'private'), F.orderBy('last', 'desc'), F.limit(1000)));
