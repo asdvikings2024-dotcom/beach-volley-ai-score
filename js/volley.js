@@ -594,7 +594,7 @@ function vbMate(p){
   const dx=tx-p.x;p.tvx=Math.abs(dx)<6?0:Math.sign(dx)*p.speed*Math.min(1,Math.abs(dx)/30+.25);
   if(p.y>=FLOOR&&!['bump','set','land'].includes(p.state))p.state=Math.abs(p.tvx)>.3?'walk':'ready';
 }
-function vbDive(p,d){const b=VB.ball,far=b&&!b.held&&Math.abs(b.x-p.x)>p.c.h*.75&&p.anim!==false&&ANIM[p.c.id]&&ANIM[p.c.id].vbT;vbSand(p.x,FLOOR,8,.7,-d);p.face=d;p.state='dive';p.lunge=far?0:1;p.t=0;p.vx=d*p.speed*(far?2.5:1.9);p.vy=far?-3.5:0;if(far){p.y=FLOOR-1;vbPop(p.x,p.y-p.c.h*1.3,'TUFFO!','#7dff9b',22)}sfx('dash',1.1,.5);addDust(vbW(p.x),FLOOR,.5)}
+function vbDive(p,d){const b=VB.ball,far=b&&!b.held&&Math.abs(b.x-p.x)>p.c.h*.75&&p.anim!==false&&ANIM[p.c.id]&&ANIM[p.c.id].vbT;vbSand(p.x,FLOOR,8,.7,-d);p.face=d;p.state='dive';p.lunge=far?0:1;p.t=0;p.vx=d*p.speed*(far?2.5:1.9);p.vy=far?-3.5:0;if(far){p.y=FLOOR-1;if(p.willHit!==false)vbPop(p.x,p.y-p.c.h*1.3,'TUFFO!','#7dff9b',22)}sfx('dash',1.1,.5);addDust(vbW(p.x),FLOOR,.5)}
 // punto delle mani nella posa "pronto": la palla appoggiata sui palmi
 function vbHand(p){
   const d=ANIM[p.c.id]&&ANIM[p.c.id].vbA&&ANIM[p.c.id].vbA[0],im=IMG.anim[p.c.id]&&IMG.anim[p.c.id].vbA&&IMG.anim[p.c.id].vbA[0];
@@ -658,7 +658,7 @@ function vbCpu(p){
   if(ground&&role==='spiker'&&b&&!b.held&&b.vy>-2&&mine(b.x)){
     const fr=16,f=vbBallAt(fr);if(Math.abs(f.x-p.x)<p.c.h*.5&&f.y<FLOOR-p.c.h*1.2&&f.y>FLOOR-p.c.h*2.2){p.vy=vbJumpV(p);p.fat=Math.min(1,(p.fat||0)+.045);p.y=FLOOR-1;p.state='air';p.t=0;vbMark(p.x,'jump');vbSand(p.x,FLOOR,20,1.1,0)}}
   // una sola "decisione" per ogni palla in arrivo: le schiacciate sono difficili da prendere
-  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spcGrade==='perf'?false:VB.spiked===2?Math.random()<.12+lv*.04:VB.spiked===1?Math.random()<Math.min(.85,[.26,.34,.42][lv]*(1+bo*.15)*(.8+vbSt(p,2)*.04)*({perf:.45,good:.85,weak:1.9}[VB.spkQ]||1)):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
+  if(p.rollId!==VB.rid){p.rollId=VB.rid;p.willHit=VB.spcGrade==='perf'?false:VB.spiked===2?Math.random()<.12+lv*.04:VB.spiked===1?Math.random()<Math.min(.9,([.4,.52,.62][lv])*(1+bo*.15)*(.8+vbSt(p,2)*.04)*({perf:.45,good:.85,weak:1.9}[VB.spkQ]||1)):true;p.cpuShank=Math.random()<(VB.spiked===1?.25:VB.ball&&VB.ball.float>1&&VB.touches===0?.2:errP)}
   // schiacciata che non riesce a prendere: si tuffa lo stesso, ma non ci arriva
   if(!p.willHit&&VB.spiked&&ground&&b&&!b.held&&mine(b.x)&&b.vy>0&&b.y>FLOOR-p.c.h*1.1&&Math.abs(b.x-p.x)<p.c.h*1.6&&Math.abs(b.x-p.x)>p.c.h*.2&&p.state!=='dive'){vbDive(p,Math.sign(b.x-p.x));return}
   const incoming=VB.lastTeam!==p.team;
@@ -1163,7 +1163,7 @@ function drawVolleyInner(){
   else if(VB.phase==='point'&&VB.pt<40&&VB.ball&&VB.slowUsed){tk=1.22;tx=VB.ball.x;ty=FLOOR-140}
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}
-    else if((VB.phase==='play'||VB.phase==='serve')&&!VB.vs4){const bx=VB.ball?VB.ball.x:W/2;tk=1.06;tx=W/2+(bx-W/2)*.35;ty=FLOOR-225}}
+    else if((VB.phase==='play'||VB.phase==='serve')&&!VB.vs4){const bx=VB.ball?VB.ball.x:W/2;tk=1;tx=W/2;ty=H/2}}
   // nessuna testa tagliata: la telecamera tiene sempre dentro la testa (e le braccia alzate) dei giocatori inquadrati
   if(tk>1.001&&VB.P){const half=H/(2*tk);let top=1e9;for(const p of VB.P){if(Math.abs(p.x-tx)>W/(2*tk)+60)continue;top=Math.min(top,p.y-(typeof charScale==='function'?charScale(p):1)*600*(p.sz||1)-(p.state==='celebrate'||VB.phase!=='play'?40:0))}
     if(top<1e9){if(top-24<ty-half)ty=top-24+half;

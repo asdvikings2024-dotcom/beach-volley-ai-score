@@ -41,21 +41,21 @@ const ANIM_P={},ANIM_DONE={};
 function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
 // Telefoni e tablet: atlanti a metà risoluzione (1/4 della memoria) e solo quelli dei lottatori in campo.
 // Con gli atlanti interi (1,4 GB di memoria) Safari e i browser di Instagram/WhatsApp chiudevano la pagina.
-const ANIM_LITE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4)}catch(e){return true}})();
-const ANIM_VER={},ANIM_HALF={};
+const ANIM_LITE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=2)}catch(e){return true}})();
+const ANIM_VER={},ANIM_HALF={},ANIM_MK=.7;   // atlanti telefono al 70% (prima 50%: personaggi sfocati)
 function loadAnim(id){
   if(!ANIM[id])return Promise.resolve();
   if(!ANIM_VER[id])ANIM_VER[id]=animVer(id);
   const file=ANIM_LITE?'anim_m':'anim';
   return ANIM_P[id]||(ANIM_P[id]=loadImg(`assets/chars/${id}/${file}.webp?v=${ANIM_VER[id]}`).then(atlas=>{if(!atlas)return;
     // atlante dimezzato: i riquadri si dimezzano e la scala raddoppia (le misure a schermo restano uguali)
-    if(ANIM_LITE&&!ANIM_HALF[id]){ANIM_HALF[id]=true;for(const set in ANIM[id])for(const fr of ANIM[id][set])if(fr&&fr.r){fr.r=fr.r.map(v=>v/2);fr.k*=2}}
+    if(ANIM_LITE&&!ANIM_HALF[id]){ANIM_HALF[id]=true;for(const set in ANIM[id])for(const fr of ANIM[id][set])if(fr&&fr.r){fr.r=fr.r.map(v=>v*ANIM_MK);fr.k/=ANIM_MK}}
     IMG.anim[id]={};
     for(const set in ANIM[id])IMG.anim[id][set]=ANIM[id][set].map(fr=>fr.r?{atlas,r:fr.r,width:fr.r[2],height:fr.r[3]}:null)}).finally(()=>{ANIM_DONE[id]=true}));
 }
-async function loadAnimBg(){if(ANIM_LITE)return;for(const c of CHARS){try{await loadAnim(c.id)}catch(e){}}}
+async function loadAnimBg(){}   // niente più caricamento di tutti i 18 atlanti in sottofondo: troppa memoria (oltre 2 GB)
 // sui telefoni si libera la memoria dei lottatori che non servono più
-function animEvict(keep){if(!ANIM_LITE)return;for(const id in IMG.anim)if(!keep.includes(id)){delete IMG.anim[id];delete ANIM_P[id];delete ANIM_DONE[id]}}
+function animEvict(keep){for(const id in IMG.anim)if(!keep.includes(id)){delete IMG.anim[id];delete ANIM_P[id];delete ANIM_DONE[id]}}
 let NEED_BUSY=false;
 // login obbligatorio dopo la prima partita da ospite (se gli account online funzionano)
 function loginGate(){
@@ -209,7 +209,7 @@ function toggleMusic(){APP.music=!APP.music;document.querySelectorAll('.music-to
   if(!APP.music)stopMusic(); else if(G.phase!=='menu')playMusic(fightTrack()); else menuMusic()}
 // Qualità effetti: MASSIMI (tutto) o LEGGERI (per telefoni economici)
 function fxDefault(){try{const s=localStorage.getItem('kotc-fx');if(s)return s}catch(e){}
-  const weak=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);return weak?'lite':'max'}
+  const mob=/iP(hone|ad|od)|Android/.test(navigator.userAgent),weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(mob&&navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);return weak?'lite':'max'}
 APP.fx=fxDefault();
 function fxLite(){return APP.fx==='lite'}
 function fxUi(){document.querySelectorAll('.fx-toggle').forEach(b=>b.textContent=fxLite()?'EFFETTI: LEGGERI':'EFFETTI: MASSIMI');
@@ -693,7 +693,7 @@ let acc=0,lastT=0;
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
-  acc+=dt*(APP.speed||.76);let steps=0;
+  acc+=dt*(APP.speed||.84);let steps=0;
   while(acc>=1/60&&steps<4){acc-=1/60;steps++;lerpSnap();fixedStep()}
   padPoll();
   if(G.phase!=='menu'){const a=Math.min(1,acc*60);lerpApply(a);try{render()}finally{lerpRestore()}}
@@ -839,7 +839,7 @@ async function boot(){
   const cv=$('#game');ctx=cv.getContext('2d');
   // disegna alla risoluzione reale dello schermo (più nitido su schermi grandi e retina)
   const fit=()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
-    const shown=Math.min(r.width,r.height*W/H)*dpr;RS=Math.max(1,Math.min(fxLite()?1.25:2.25,Math.round(shown/W*4)/4));
+    const shown=Math.min(r.width,r.height*W/H)*dpr;RS=Math.max(1,Math.min(fxLite()?1.5:2.25,Math.round(shown/W*4)/4));
     if(cv.width!==Math.round(W*RS)){cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}};
   fit();addEventListener('resize',fit);
   APP.diff='normal';APP.voice=true;
@@ -854,9 +854,9 @@ async function boot(){
   await loadAll();spiritLoad();loadAnimBg();
   await splashWait();
   $('#loading').classList.remove('active');show('title');
-  try{APP.speed=+localStorage.getItem('kotc-speed2')||.76}catch(e){APP.speed=.76}
+  try{APP.speed=+localStorage.getItem('kotc-speed3')||.84}catch(e){APP.speed=.84}
   document.querySelectorAll('[data-speed]').forEach(b=>{b.classList.toggle('sel',+b.dataset.speed===APP.speed);b.onclick=()=>{APP.speed=+b.dataset.speed;
-    try{localStorage.setItem('kotc-speed2',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
+    try{localStorage.setItem('kotc-speed3',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
   document.querySelectorAll('[data-diff]').forEach(b=>{b.classList.toggle('sel',b.dataset.diff===APP.diff);b.onclick=()=>{APP.diff=b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b))}});
   $('#b-arcade').onclick=()=>{initAudio();openSelect('arcade')};
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};
