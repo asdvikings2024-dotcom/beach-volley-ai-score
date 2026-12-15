@@ -1005,6 +1005,7 @@ function vbPointCore(team,why){
   VB.pcut={p:scorer,t:0};
   const win=(sc[team]>=VB.win&&sc[team]-sc[1-team]>=2)||sc[team]>=VB.win+4;
   if(win){VB.phase='over';VB.winner=team;VB.slow=90;G.flash=12;vbParty(team===0?240:80);
+    if(!window.DIAG&&!VB.rp&&typeof recAdd==='function'){const dk=VB.net?'online':VB.vs?'amico':(APP.diff||'normal');recAdd(team===0?'vw':'vl',1,dk);recAdd('vpf',sc[0]);recAdd('vpa',sc[1]);try{saveGame()}catch(e){}}
     if(VB.ball)vfxImpact(vbW(VB.ball.x),VB.ball.y,scorer.c.color,0,12);
     vbBanner('GAME!',sc[0]+' - '+sc[1],170,team===0?'#ffd23a':'#ff4d5e');
     sfx(team===0?'victory':'ko',1,.8);setTimeout(()=>playMusic(team===0?'vittoria':'sconfitta',true),900);

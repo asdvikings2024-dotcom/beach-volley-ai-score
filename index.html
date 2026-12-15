@@ -471,6 +471,32 @@ body.touch #t-confirm{display:none}
   #t-opts #to-acc,#t-opts #to-admin{flex:1 1 40%;border-top:1px solid rgba(255,207,46,.4);border-right:none}
   #t-sponsor{order:5;position:relative!important;margin-top:5vw;flex:0 0 56px}
 }
+
+/* ---- pannello admin con risultati ---- */
+.adm-bar{display:flex;gap:8px;flex-wrap:wrap}.adm-bar input{flex:1 1 200px}.adm-bar select{flex:0 1 auto;background:#0c1120;color:#fff;border:2px solid #3a4460;font:700 14px system-ui,sans-serif;padding:8px}
+.adm-t{max-height:52vh!important}.adm-t table{min-width:860px}.adm-t td small{color:#9fb0cc}
+.adm-r{cursor:pointer}.adm-r:hover td{background:rgba(255,207,46,.12)}.adm-r td:nth-child(2) b{color:#ffcf2e}
+.adm-det{background:#0e1630;color:#dfe6f5;font:500 13px/1.55 system-ui,sans-serif!important;padding:10px 12px!important;border-left:4px solid #ffcf2e}.adm-det b{color:#ffcf2e}
+.adm-k{flex-wrap:wrap}
+/* ---- telefono in verticale: schermata iniziale ---- */
+@media (orientation:portrait) and (max-width:820px){
+  #loading{background:radial-gradient(ellipse at 50% 40%,#3a1a52,#12091f 70%)!important;justify-content:flex-end;padding-bottom:max(12vh,env(safe-area-inset-bottom))}
+  #ld-cover{inset:auto 0 auto 0!important;top:max(8vh,env(safe-area-inset-top))!important;height:100vw;background:url(assets/ui/menu_portrait.webp) center top/100% auto no-repeat!important;transform-origin:50% 30%;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+  #press-start{white-space:nowrap;font-size:8.5vw!important;text-align:center}
+  #toast{top:max(14px,env(safe-area-inset-top))}
+}
+/* ---- telefono in orizzontale: i sottomenu usano tutto lo schermo ---- */
+@media (orientation:landscape) and (max-height:500px){
+  .screen>.panel.menu,.screen>.panel{width:calc(100vw - max(14px,env(safe-area-inset-left)) - max(14px,env(safe-area-inset-right)))!important;max-width:none!important;max-height:calc(100vh - 10px)!important;margin:5px auto!important;padding:10px 18px 12px!important;min-width:0!important}
+  #vs-menu .panel,#vb-menu .panel,#train-menu .panel,#rumble-menu .panel{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:7px 10px;align-content:start}
+  #train-menu .panel{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #vs-menu .panel>h2,#vb-menu .panel>h2,#train-menu .panel>h2,#rumble-menu .panel>h2,#vb-prog,#pad-info,#vs-menu .panel>.back,#vb-menu .panel>.back,#train-menu .panel>.back,#rumble-menu .panel>.back{grid-column:1/-1}
+  .screen>.panel>h2{margin:0 0 4px 120px!important;font-size:30px!important}
+  #vs-menu .panel>button,#vb-menu .panel>button,#train-menu .panel>button,#rumble-menu .panel>button{font-size:18px!important;padding:10px 10px 10px 32px!important;margin:0!important;min-height:0!important}
+  .adm-k div{padding:4px!important;font-size:11px}.adm-k b{font-size:20px!important}.adm-k{gap:6px!important;display:grid!important;grid-template-columns:repeat(5,1fr)}
+  #vs-menu .panel>button small,#vb-menu .panel>button small,#train-menu .panel>button small,#rumble-menu .panel>button small{display:none!important}
+  #vb-prog{font-size:13px}#vb-prog h3,#vb-prog .lvl,#vb-prog b{font-size:20px!important}#vb-prog *{margin-top:2px!important;margin-bottom:2px!important}
+}
 </style>
 </head>
 <body data-scr="loading">
@@ -621,33 +647,33 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1286"></script>
-<script src="js/engine.js?v=1286"></script>
-<script src="js/ai.js?v=1286"></script>
-<script src="js/render.js?v=1286"></script>
-<script src="js/fx.js?v=1286"></script>
-<script src="js/vfx.js?v=1286"></script>
-<script src="js/spirit.js?v=1286"></script>
-<script src="js/streethud.js?v=1286"></script>
-<script src="js/fatality.js?v=1286"></script>
-<script src="js/vbbox.js?v=1286"></script>
-<script src="js/hyper.js?v=1286"></script>
-<script src="js/king.js?v=1286"></script>
-<script src="js/assist.js?v=1286"></script>
-<script src="js/volley.js?v=1286"></script>
-<script src="js/crowd.js?v=1286"></script>
-<script src="js/arenafx.js?v=1286"></script>
-<script src="js/replay.js?v=1286"></script>
-<script src="js/tag.js?v=1286"></script>
-<script src="js/tourney.js?v=1286"></script>
-<script src="js/rumble.js?v=1286"></script>
-<script src="js/story.js?v=1286"></script>
-<script src="js/modes.js?v=1286"></script>
-<script src="js/medals.js?v=1286"></script>
-<script src="js/firebase-config.js?v=1286"></script>
-<script src="js/online.js?v=1286"></script>
-<script src="js/pad.js?v=1286"></script>
-<script src="js/net.js?v=1286"></script>
-<script src="js/main.js?v=1286"></script>
+<script src="js/data.js?v=1287"></script>
+<script src="js/engine.js?v=1287"></script>
+<script src="js/ai.js?v=1287"></script>
+<script src="js/render.js?v=1287"></script>
+<script src="js/fx.js?v=1287"></script>
+<script src="js/vfx.js?v=1287"></script>
+<script src="js/spirit.js?v=1287"></script>
+<script src="js/streethud.js?v=1287"></script>
+<script src="js/fatality.js?v=1287"></script>
+<script src="js/vbbox.js?v=1287"></script>
+<script src="js/hyper.js?v=1287"></script>
+<script src="js/king.js?v=1287"></script>
+<script src="js/assist.js?v=1287"></script>
+<script src="js/volley.js?v=1287"></script>
+<script src="js/crowd.js?v=1287"></script>
+<script src="js/arenafx.js?v=1287"></script>
+<script src="js/replay.js?v=1287"></script>
+<script src="js/tag.js?v=1287"></script>
+<script src="js/tourney.js?v=1287"></script>
+<script src="js/rumble.js?v=1287"></script>
+<script src="js/story.js?v=1287"></script>
+<script src="js/modes.js?v=1287"></script>
+<script src="js/medals.js?v=1287"></script>
+<script src="js/firebase-config.js?v=1287"></script>
+<script src="js/online.js?v=1287"></script>
+<script src="js/pad.js?v=1287"></script>
+<script src="js/net.js?v=1287"></script>
+<script src="js/main.js?v=1287"></script>
 </body>
 </html>

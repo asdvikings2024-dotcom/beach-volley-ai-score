@@ -92,15 +92,21 @@ function medalEvent(e) {
     if (e.assist) { SAVE.stats.assists = (SAVE.stats.assists || 0) + 1; if (SAVE.stats.assists >= 5) medalGive('assist5'); else saveGame() }
   }
   if (e.type === 'ko' && !G.training && !APP.demo) { if (e.winner && human(e.winner.side)) charXP(e.winner.c.id, 60); if (e.loser && human(e.loser.side)) charXP(e.loser.c.id, 25) }
+  if (e.type === 'ko' && e.winner && !G.rumble) { const loser = G.fighters.find(x => x.side !== e.winner.side); if (human(e.winner.side)) recAdd('rw'); else if (loser && human(loser.side)) recAdd('rl') }
   if (e.type === 'ko' && e.winner && human(e.winner.side)) {
     if (e.super) medalGive('superko');
     if (e.winner.hp >= e.winner.c.hp && !G.rumble) medalGive('perfect');
   }
 }
+// registro risultati (lo vede l'amministratore): vinte/perse per difficoltà, round, beach volley
+function recAdd(k, n, diff) { const R = SAVE.rec = SAVE.rec || { d: {} }; R.d = R.d || {}; R[k] = (R[k] || 0) + (n || 1);
+  if (diff) { const D = R.d[diff] = R.d[diff] || {}; D[k] = (D[k] || 0) + (n || 1) } R.last = Date.now() }
 function medalMatchEnd(w) {
   if (APP.demo || G.training || !w) return;
   { const N = typeof NET !== 'undefined' && NET.on, hs = G.fighters.filter(f => f.control === 'human' && (!N || f.side === NET.side));
-    if (hs.length === 1 && typeof weekAdd === 'function') weekAdd(w === hs[0]) }
+    if (hs.length === 1 && typeof weekAdd === 'function') weekAdd(w === hs[0]);
+    if (hs.length === 1) { const vsCpu = G.fighters.some(f => f.control !== 'human'), dk = N ? 'online' : vsCpu ? (G.difficulty || APP.diff || 'normal') : 'amico';
+      recAdd(w === hs[0] || (G.tag && w.side === hs[0].side) ? 'fw' : 'fl', 1, dk); recAdd('m_' + (APP.mode || 'versus'), 1) } }
   const human = w.control === 'human' && (!(typeof NET !== 'undefined' && NET.on) || w.side === NET.side);
   if (human) {
     medalGive('win1'); fDailyAdd('win', 1, w.c.id); if (w.c.id === fDaily().c) fDailyAdd('winchar', 1, w.c.id);

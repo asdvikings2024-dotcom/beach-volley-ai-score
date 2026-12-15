@@ -139,24 +139,56 @@ async function adminOpen() {
   if (!ONLINE.user.emailVerified) {
     b.innerHTML = '<p class="net-p"><b>Manca un passo:</b> per sicurezza il pannello admin si apre solo con l’email verificata. Ti ho mandato un’email a <b>' + escH(ONLINE.user.email) + '</b>: apri il link, poi esci dall’account e rientra. In alternativa entra con il pulsante <b>ACCEDI CON GOOGLE</b>.</p><button id="adm-back">← PROFILO</button>';
     try { await ONLINE.fb.sendEmailVerification(ONLINE.user) } catch (e) {} $('#adm-back').onclick = () => accountRender(); return }
-  b.innerHTML = '<p class="net-p">Carico i giocatori…</p>';
+  b.innerHTML = '<p class="net-p">Carico i giocatori e i risultati…</p>';
+  const pan = b.closest('.panel'); if (pan) pan.style.maxWidth = '1100px';
+  const back = () => { if (pan) pan.style.maxWidth = '520px'; accountRender() };
   try {
-    const F = ONLINE.fb, snap = await F.getDocs(F.query(F.collection(ONLINE.db, 'private'), F.orderBy('last', 'desc'), F.limit(1000)));
-    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })), day = 864e5, now = Date.now();
+    const F = ONLINE.fb, db = ONLINE.db;
+    const [ps, pl] = await Promise.all([F.getDocs(F.query(F.collection(db, 'private'), F.orderBy('last', 'desc'), F.limit(1000))), F.getDocs(F.query(F.collection(db, 'players'), F.limit(1000))).catch(() => null)]);
+    const P = {}; if (pl) pl.docs.forEach(d => P[d.id] = d.data());
+    const rows = ps.docs.map(d => ({ id: d.id, ...d.data() })); const seen = new Set(rows.map(r => r.id));
+    for (const id in P) if (!seen.has(id)) rows.push({ id, name: P[id].name });
+    const wk = typeof weekIdx === 'function' ? weekIdx() : -1;
+    for (const r of rows) {
+      const p = P[r.id] || {}; let sv = {}; try { sv = JSON.parse(p.save || '{}') } catch (e) {}
+      const R = sv.rec || {}; r.R = R; r.p = p;
+      r.name = r.name || p.name; r.fav = p.fav;
+      r.fw = R.fw || 0; r.fl = R.fl || 0; r.rw = R.rw || 0; r.rl = R.rl || 0; r.vw = R.vw || 0; r.vl = R.vl || 0; r.vpf = R.vpf || 0; r.vpa = R.vpa || 0;
+      r.vlv = p.volleyLvl || (sv.vb && sv.vb.lvl) || 1; r.vxp = p.volley || 0; r.arc = p.arcade || 0; r.surv = p.surv || 0; r.rum = p.rumble || 0; r.med = p.medals || 0;
+      r.wk = p.wscore && Math.floor(p.wscore / 1e6) === wk ? p.wscore % 1e6 : 0;
+      r.chars = Object.keys(sv.played || {}).length; r.story = Object.keys(sv.story || {}).length;
+    }
+    const day = 864e5, now = Date.now();
     const ts = x => x && x.toDate ? x.toDate() : null, fmt = x => { const t = ts(x); return t ? t.toLocaleDateString('it-IT') + ' ' + t.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '—' };
     const today = rows.filter(r => ts(r.last) && now - ts(r.last) < day).length, week = rows.filter(r => ts(r.last) && now - ts(r.last) < 7 * day).length, newW = rows.filter(r => ts(r.first) && now - ts(r.first) < 7 * day).length;
-    b.innerHTML = `<div class="adm-k"><div><b>${rows.length}</b>iscritti</div><div><b>${today}</b>attivi oggi</div><div><b>${week}</b>attivi 7 giorni</div><div><b>${newW}</b>nuovi 7 giorni</div></div>
-      <input id="adm-q" placeholder="Cerca nome o email">
-      <div class="adm-t"><table><thead><tr><th>Nome</th><th>Email</th><th>Accessi</th><th>Iscritto</th><th>Ultimo accesso</th></tr></thead><tbody>${rows.map(r => `<tr data-s="${escH(((r.name || '') + ' ' + (r.email || '')).toLowerCase())}"><td>${escH(r.name || '—')}</td><td>${escH(r.email || '—')}</td><td>${r.n || 1}</td><td>${fmt(r.first)}</td><td>${fmt(r.last)}</td></tr>`).join('')}</tbody></table></div>
-      <div class="net-row"><button id="adm-csv">⬇ SCARICA EXCEL (CSV)</button><button id="adm-back">← PROFILO</button></div>
-      <p class="net-p" style="font-size:12px;opacity:.7">Tutti gli account anche su Firebase: console → Authentication → Users.</p>`;
-    $('#adm-q').oninput = e => { const q = e.target.value.toLowerCase(); b.querySelectorAll('tbody tr').forEach(tr => tr.style.display = tr.dataset.s.includes(q) ? '' : 'none') };
-    $('#adm-back').onclick = () => accountRender();
-    $('#adm-csv').onclick = () => {
-      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', csv = 'Nome;Email;Accessi;Iscritto;Ultimo accesso;Login\n' + rows.map(r => [r.name, r.email, r.n || 1, fmt(r.first), fmt(r.last), r.provider].map(q).join(';')).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'giocatori_kotc.csv'; a.click();
+    const games = rows.reduce((s, r) => s + r.fw + r.fl + r.vw + r.vl, 0);
+    const DN = { easy: 'Facile', normal: 'Normale', hard: 'Difficile', expert: 'Campione', master: 'Esperto ☠', amico: 'Contro amico', online: 'Online' };
+    const SORT = { last: ['Ultimo accesso', r => ts(r.last) ? ts(r.last).getTime() : 0], fw: ['Vittorie lotta', r => r.fw], rw: ['Round vinti', r => r.rw], vw: ['Vittorie volley', r => r.vw], vlv: ['Livello volley', r => r.vlv * 1e6 + r.vxp], arc: ['Punteggio arcade', r => r.arc], med: ['Medaglie', r => r.med], wk: ['Punti settimana', r => r.wk], n: ['Accessi', r => r.n || 0] };
+    const pct = (w, l) => w + l ? Math.round(w / (w + l) * 100) + '%' : '—';
+    const det = r => { const d = r.R.d || {}; const byD = Object.keys(DN).filter(k => d[k]).map(k => `<b>${DN[k]}</b>: lotta ${d[k].fw || 0}V ${d[k].fl || 0}P · volley ${d[k].vw || 0}V ${d[k].vl || 0}P`).join('<br>') || 'Nessuna partita registrata ancora';
+      const c = typeof CHARS !== 'undefined' && CHARS.find(x => x.id === r.fav);
+      return `<td colspan="10" class="adm-det">📧 ${escH(r.email || '—')} · accessi ${r.n || 1} · iscritto ${fmt(r.first)}<br>⭐ preferito: ${escH(c ? c.name : '—')} · lottatori usati: ${r.chars} · finali storia: ${r.story} · sopravvivenza: ${r.surv} · Royal Rumble vinti: ${r.rum}<br>🏐 punti fatti/subiti a volley: ${r.vpf} / ${r.vpa} · XP volley ${r.vxp}<br>🎚 <u>Per livello di difficoltà</u><br>${byD}</td>` };
+    let key = 'last';
+    const draw = () => {
+      const q = ($('#adm-q') && $('#adm-q').value || '').toLowerCase(), f = SORT[key][1];
+      const L = rows.filter(r => ((r.name || '') + ' ' + (r.email || '')).toLowerCase().includes(q)).sort((a, b) => f(b) - f(a));
+      $('#adm-tb').innerHTML = L.map((r, i) => `<tr class="adm-r" data-i="${rows.indexOf(r)}"><td>${i + 1}</td><td><b>${escH(r.name || '—')}</b></td><td>${r.fw}-${r.fl} <small>${pct(r.fw, r.fl)}</small></td><td>${r.rw}-${r.rl}</td><td>${r.vw}-${r.vl} <small>${pct(r.vw, r.vl)}</small></td><td>LV ${r.vlv}</td><td>${r.arc}</td><td>${r.med}</td><td>${r.wk}</td><td>${fmt(r.last)}</td></tr>`).join('');
+      b.querySelectorAll('.adm-r').forEach(tr => tr.onclick = () => { const nx = tr.nextElementSibling; if (nx && nx.classList.contains('adm-x')) return nx.remove(); const x = document.createElement('tr'); x.className = 'adm-x'; x.innerHTML = det(rows[+tr.dataset.i]); tr.after(x) });
     };
-  } catch (e) { b.innerHTML = '<p class="net-p">Non riesco a leggere i giocatori (' + escH(e.code || e.message) + '). Le regole nuove potrebbero non essere ancora attive.</p><button id="adm-back">← PROFILO</button>'; $('#adm-back').onclick = () => accountRender() }
+    b.innerHTML = `<div class="adm-k"><div><b>${rows.length}</b>iscritti</div><div><b>${today}</b>attivi oggi</div><div><b>${week}</b>attivi 7 giorni</div><div><b>${newW}</b>nuovi 7 giorni</div><div><b>${games}</b>partite registrate</div></div>
+      <div class="adm-bar"><input id="adm-q" placeholder="Cerca nome o email"><select id="adm-sort">${Object.keys(SORT).map(k => `<option value="${k}">Ordina: ${SORT[k][0]}</option>`).join('')}</select></div>
+      <div class="adm-t"><table><thead><tr><th>#</th><th>Nome</th><th>Lotta V-P</th><th>Round V-P</th><th>Volley V-P</th><th>Volley</th><th>Arcade</th><th>Medaglie</th><th>Settimana</th><th>Ultimo accesso</th></tr></thead><tbody id="adm-tb"></tbody></table></div>
+      <p class="net-p" style="font-size:12px;opacity:.75">Tocca un giocatore per vedere email, dettagli e risultati per livello di difficoltà. Vittorie, round e partite di volley si contano da oggi in poi (prima il gioco non li salvava); arcade, medaglie e livello volley ci sono già.</p>
+      <div class="net-row"><button id="adm-csv">⬇ SCARICA EXCEL (CSV)</button><button id="adm-back">← PROFILO</button></div>`;
+    $('#adm-q').oninput = draw; $('#adm-sort').onchange = e => { key = e.target.value; draw() }; draw();
+    $('#adm-back').onclick = back;
+    $('#adm-csv').onclick = () => {
+      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = 'Nome;Email;Accessi;Iscritto;Ultimo accesso;Lotta vinte;Lotta perse;Round vinti;Round persi;Volley vinte;Volley perse;Punti volley fatti;Punti volley subiti;Livello volley;Arcade;Medaglie;Punti settimana;Login\n' +
+        rows.map(r => [r.name, r.email, r.n || 1, fmt(r.first), fmt(r.last), r.fw, r.fl, r.rw, r.rl, r.vw, r.vl, r.vpf, r.vpa, r.vlv, r.arc, r.med, r.wk, r.provider].map(q).join(';')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'giocatori_kotc.csv'; a.click();
+    };
+  } catch (e) { b.innerHTML = '<p class="net-p">Non riesco a leggere i giocatori (' + escH(e.code || e.message) + ').</p><button id="adm-back">← PROFILO</button>'; $('#adm-back').onclick = back }
 }
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ---------- classifiche ----------
