@@ -1166,7 +1166,7 @@ function drawVolleyInner(){
   else if(VB.spc&&VB.freeze>0){const q=VB.spc.p;tk=1.38+Math.min(.12,VB.spc.t*.003);tx=q.x;ty=q.y-q.c.h*.75}
   else if(VB.cut&&VB.cut.p){tk=1.2;tx=VB.cut.p.x;ty=VB.cut.p.y-VB.cut.p.c.h*.7}
   else if(VB.cam&&VB.phase==='play'&&!(typeof fxLite==='function'&&fxLite()&&false)){tk=VB.cam.k;tx=VB.cam.x;ty=VB.cam.y}
-  else if(VB.phase==='point'&&VB.fin&&VB.pt<108){const f=VB.fin,fp=f.type==='out'&&f.loser?f.loser:f.p;if(VB.pt<34||!fp){tk=f.type==='block'?1.25:1.32;tx=f.type==='block'?VB_NET:f.x;ty=FLOOR-(f.type==='block'?220:150)}else{tk=1.55;tx=fp.x;ty=fp.y-fp.c.h*.55}}
+  else if(VB.phase==='point'&&VB.fin&&VB.pt<108){const f=VB.fin,fp=f.type==='out'&&f.loser?f.loser:f.p;if(VB.pt<34||!fp){tk=f.type==='block'?1.25:1.32;tx=f.type==='block'?VB_NET:f.x;ty=FLOOR-(f.type==='block'?220:150)}else{tk=1.38;tx=fp.x;ty=fp.y-fp.c.h*.7}}
   else if(VB.phase==='point'&&VB.pt<40&&VB.ball&&VB.slowUsed){tk=1.22;tx=VB.ball.x;ty=FLOOR-140}
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}
@@ -1176,6 +1176,8 @@ function drawVolleyInner(){
     if(top<1e9){if(top-24<ty-half)ty=top-24+half;
       if(ty+half<FLOOR+40){const span=FLOOR+40-(top-24);tk=Math.max(1,Math.min(tk,H/span));ty=(FLOOR+40+top-24)/2}}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
+  if(ZOOM.k>1.001&&VB.P){let top=1e9;for(const p of VB.P){if(Math.abs(p.x-ZOOM.x)>W/(2*ZOOM.k)+60)continue;top=Math.min(top,p.y-Math.max(p.c.h*1.45,(typeof charScale==='function'?charScale(p):1)*640*(p.sz||1)))}
+    if(top<1e9){for(let i=0;i<3;i++){const half=H/(2*ZOOM.k);if(top-20>=ZOOM.y-half)break;ZOOM.y=top-20+half;if(ZOOM.y+half<FLOOR+30){ZOOM.k=Math.max(1,Math.min(ZOOM.k,H/(FLOOR+30-(top-20))));ZOOM.y=(FLOOR+30+top-20)/2}}}}
   // finto 3D: la telecamera si inclina verso chi attacca e "respira" leggermente
   const att=VB.cam&&VB.cam.att||(VB.spc&&VB.freeze>0?VB.spc.p:null),tilt=att&&VB.phase==='play'?-att.face*.055:0;
   VB.tilt=(VB.tilt||0)+(tilt-(VB.tilt||0))*.12;

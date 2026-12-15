@@ -278,6 +278,7 @@ body.in-fight.touch #touch{display:block}
 body.training #t-dummy{display:block}#t-rec,#t-box{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.55);color:#ff8fa3;border:1px solid #ff8fa3;font-size:13px;padding:6px 10px;border-radius:8px}#t-rec{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}#t-box{top:calc(max(8px,env(safe-area-inset-top)) + 124px);color:#9fe8ff;border-color:#9fe8ff}body.training #t-rec,body.training #t-box{display:block}
 #t-btns button{border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-size:clamp(14px,2.4vmin,22px);background:rgba(20,24,36,.4);padding:0}
 #t-btns button.on{background:rgba(255,207,46,.85);color:#000}
+#t-btns #t-guard{position:absolute;left:calc(-2.45 * var(--b) - 28px);bottom:0;width:var(--b);height:calc(var(--b) * .8);border-radius:14px;border-color:#5dff9e!important;font-size:clamp(13px,2.2vmin,20px);font-weight:900}#t-btns #t-guard.on{background:rgba(93,255,158,.85)}body.volley #t-btns #t-guard{display:none}
 #t-btns [data-btn=LP],#t-btns [data-btn=HP]{border-color:#7fd8ff}
 #t-btns [data-btn=LK],#t-btns [data-btn=HK]{border-color:#ff8a5b}
 #t-btns [data-btn=SP]{border-color:#b18cff}
@@ -645,38 +646,38 @@ body.touch #t-confirm{display:none}
 <div id="rotate"><div class="ph"></div>GIRA IL TELEFONO<small>King of the Court si gioca in orizzontale</small></div>
 <div id="touch">
   <div id="t-zone"></div><div id="t-stick"><div id="t-knob"></div></div>
-  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER<i></i></button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="DR" class="t-ex t-ta t-dr">DRIVE</button><button data-btn="TA" class="t-ex t-pv">PROVOCA</button><button data-btn="TE" id="t-tech">TECNICA<small>← per la 2ª</small></button></div>
+  <div id="t-btns"><button data-btn="LP">PL</button><button data-btn="HP">PF</button><button data-btn="SP">SP</button><button data-btn="LK">CL</button><button data-btn="HK">CF</button><button data-btn="SU">SUPER<i></i></button><button data-btn="JU" id="t-jump">SALTO</button><button data-btn="GU" id="t-guard">PARA</button><button data-btn="TG" class="t-tag">CAMBIO</button><button data-btn="AS" class="t-tag t-as">AIUTO</button><button data-btn="AU" class="t-ex t-au">AURA</button><button data-btn="DR" class="t-ex t-ta t-dr">DRIVE</button><button data-btn="TA" class="t-ex t-pv">PROVOCA</button><button data-btn="TE" id="t-tech">TECNICA<small>← per la 2ª</small></button></div>
   <button id="t-pause">Ⅱ PAUSA · MENU</button><button id="t-dummy">MANICHINO</button><button id="t-rec">● REC</button><button id="t-box">RIQUADRI</button>
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1288"></script>
-<script src="js/engine.js?v=1288"></script>
-<script src="js/ai.js?v=1288"></script>
-<script src="js/render.js?v=1288"></script>
-<script src="js/fx.js?v=1288"></script>
-<script src="js/vfx.js?v=1288"></script>
-<script src="js/spirit.js?v=1288"></script>
-<script src="js/streethud.js?v=1288"></script>
-<script src="js/fatality.js?v=1288"></script>
-<script src="js/vbbox.js?v=1288"></script>
-<script src="js/hyper.js?v=1288"></script>
-<script src="js/king.js?v=1288"></script>
-<script src="js/assist.js?v=1288"></script>
-<script src="js/volley.js?v=1288"></script>
-<script src="js/crowd.js?v=1288"></script>
-<script src="js/arenafx.js?v=1288"></script>
-<script src="js/replay.js?v=1288"></script>
-<script src="js/tag.js?v=1288"></script>
-<script src="js/tourney.js?v=1288"></script>
-<script src="js/rumble.js?v=1288"></script>
-<script src="js/story.js?v=1288"></script>
-<script src="js/modes.js?v=1288"></script>
-<script src="js/medals.js?v=1288"></script>
-<script src="js/firebase-config.js?v=1288"></script>
-<script src="js/online.js?v=1288"></script>
-<script src="js/pad.js?v=1288"></script>
-<script src="js/net.js?v=1288"></script>
-<script src="js/main.js?v=1288"></script>
+<script src="js/data.js?v=1290"></script>
+<script src="js/engine.js?v=1290"></script>
+<script src="js/ai.js?v=1290"></script>
+<script src="js/render.js?v=1290"></script>
+<script src="js/fx.js?v=1290"></script>
+<script src="js/vfx.js?v=1290"></script>
+<script src="js/spirit.js?v=1290"></script>
+<script src="js/streethud.js?v=1290"></script>
+<script src="js/fatality.js?v=1290"></script>
+<script src="js/vbbox.js?v=1290"></script>
+<script src="js/hyper.js?v=1290"></script>
+<script src="js/king.js?v=1290"></script>
+<script src="js/assist.js?v=1290"></script>
+<script src="js/volley.js?v=1290"></script>
+<script src="js/crowd.js?v=1290"></script>
+<script src="js/arenafx.js?v=1290"></script>
+<script src="js/replay.js?v=1290"></script>
+<script src="js/tag.js?v=1290"></script>
+<script src="js/tourney.js?v=1290"></script>
+<script src="js/rumble.js?v=1290"></script>
+<script src="js/story.js?v=1290"></script>
+<script src="js/modes.js?v=1290"></script>
+<script src="js/medals.js?v=1290"></script>
+<script src="js/firebase-config.js?v=1290"></script>
+<script src="js/online.js?v=1290"></script>
+<script src="js/pad.js?v=1290"></script>
+<script src="js/net.js?v=1290"></script>
+<script src="js/main.js?v=1290"></script>
 </body>
 </html>

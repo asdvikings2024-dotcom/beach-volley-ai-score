@@ -267,6 +267,8 @@ function pollInput(f){
     f.cmd.zdir=atk?0:raw.u?1:raw.d?-1:0;
     raw.u=raw.JU;raw.d=raw.d&&(atk||f.crouching&&!raw.u);
   } else f.cmd.zdir=0;
+  // tasto PARA sul telefono: finché è premuto il lottatore tiene la guardia (indietro), in basso se tieni anche giù
+  if(f.side===0&&window.GUARD_ON&&!G.rumble&&!['LP','HP','LK','HK','SP','SU'].some(b=>raw[b])){const backL=(f.face||1)>0;raw.l=backL;raw.r=!backL;raw.u=false}
   f.cmd.dir=relDir(f,raw);
   for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','AS']){
     const was=f.cmd.held[b];f.cmd.held[b]=raw[b];
@@ -306,6 +308,7 @@ function setupTouch(){
   document.querySelectorAll('[data-btn]').forEach(el=>{
     const k=el.dataset.btn;
     const keys=k==='DR'?['HP','HK']:k==='TE'?['HK']:[k];   // DRIVE = PF+CF insieme; TECNICA = CF con la tecnica (← per la seconda)
+    if(k==='GU'){el.addEventListener('touchstart',e=>{e.preventDefault();window.GUARD_ON=1;el.classList.add('on')},{passive:false});const offG=e=>{e.preventDefault();window.GUARD_ON=0;el.classList.remove('on')};el.addEventListener('touchend',offG,{passive:false});el.addEventListener('touchcancel',offG,{passive:false});return}
     el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;for(const q of keys){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
     const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});

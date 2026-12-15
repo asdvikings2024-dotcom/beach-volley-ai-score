@@ -705,10 +705,13 @@ function renderInner(){
   else if(typeof hyperZoom==='function'&&hyperZoom()){const vk=hyperZoom();tk=vk.k;tx=vk.x;ty=vk.y}
   else {const vk=replayZoom()||vfxZoom();if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
   // nessuna testa tagliata: con lo zoom le teste restano sotto le barre dell'energia
-  if(tk>1.001&&G.fighters){const half=H/(2*tk),HUDM=120/tk;let top=1e9;for(const f of G.fighters){if(f.out||Math.abs(sx(f.x)-tx)>W/(2*tk)+80)continue;top=Math.min(top,f.y-charScale(f)*560*(f.sz||1))}
+  if(tk>1.001&&G.fighters){const half=H/(2*tk),HUDM=120/tk;let top=1e9;for(const f of G.fighters){if(f.out||Math.abs(sx(f.x)-tx)>W/(2*tk)+80)continue;top=Math.min(top,f.y-charScale(f)*640*(f.sz||1))}
     if(top<1e9){if(top-HUDM<ty-half)ty=top-HUDM+half;
       if(ty+half<FLOOR+40){const span=FLOOR+40-(top-HUDM);tk=Math.max(1,Math.min(tk,H/span));ty=(FLOOR+40+top-HUDM)/2}}}
   ZOOM.k+=(tk-ZOOM.k)*.12;ZOOM.x+=(tx-ZOOM.x)*.12;ZOOM.y+=(ty-ZOOM.y)*.12;
+  // anche durante il movimento della telecamera nessuna testa esce dallo schermo
+  if(ZOOM.k>1.001&&G.fighters){let top=1e9;for(const f of G.fighters)if(!f.out)top=Math.min(top,f.y-charScale(f)*640*(f.sz||1));
+    if(top<1e9){const m=110/ZOOM.k;for(let i=0;i<3;i++){const half=H/(2*ZOOM.k);if(top-m>=ZOOM.y-half)break;ZOOM.y=top-m+half;if(ZOOM.y+half<FLOOR+30){ZOOM.k=Math.max(1,Math.min(ZOOM.k,H/(FLOOR+30-(top-m))));ZOOM.y=(FLOOR+30+top-m)/2}}}}
   ctx.save();
   if(Math.abs(ZOOM.k-1)>.002){
     const fx=clamp(ZOOM.x,W/(2*ZOOM.k),W-W/(2*ZOOM.k)),fy=clamp(ZOOM.y,H/(2*ZOOM.k),H-H/(2*ZOOM.k));
