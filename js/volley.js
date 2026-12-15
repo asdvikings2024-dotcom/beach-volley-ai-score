@@ -594,7 +594,7 @@ function vbMate(p){
   const dx=tx-p.x;p.tvx=Math.abs(dx)<6?0:Math.sign(dx)*p.speed*Math.min(1,Math.abs(dx)/30+.25);
   if(p.y>=FLOOR&&!['bump','set','land'].includes(p.state))p.state=Math.abs(p.tvx)>.3?'walk':'ready';
 }
-function vbDive(p,d){vbSand(p.x,FLOOR,8,.7,-d);p.face=d;p.state='dive';p.lunge=1;p.t=0;p.vx=d*p.speed*1.9;p.vy=0;sfx('dash',1.1,.5);addDust(vbW(p.x),FLOOR,.5)}
+function vbDive(p,d){const b=VB.ball,far=b&&!b.held&&Math.abs(b.x-p.x)>p.c.h*.75&&p.anim!==false&&ANIM[p.c.id]&&ANIM[p.c.id].vbT;vbSand(p.x,FLOOR,8,.7,-d);p.face=d;p.state='dive';p.lunge=far?0:1;p.t=0;p.vx=d*p.speed*(far?2.5:1.9);p.vy=far?-3.5:0;if(far){p.y=FLOOR-1;vbPop(p.x,p.y-p.c.h*1.3,'TUFFO!','#7dff9b',22)}sfx('dash',1.1,.5);addDust(vbW(p.x),FLOOR,.5)}
 // punto delle mani nella posa "pronto": la palla appoggiata sui palmi
 function vbHand(p){
   const d=ANIM[p.c.id]&&ANIM[p.c.id].vbA&&ANIM[p.c.id].vbA[0],im=IMG.anim[p.c.id]&&IMG.anim[p.c.id].vbA&&IMG.anim[p.c.id].vbA[0];
@@ -765,7 +765,7 @@ function vbStep(){
       if(hitNow&&b.held===false&&VB.phase==='serve'){VB.phase='play';p.state='serveHit';p.t=0;const hp=p.jumpServe?vbHandTop(p,'vbF',1):vbHandTop(p,'vbB',1);b.x=hp.x+p.face*6;b.y=hp.y;vbHit(p,'serve',p.jumpServe);b.sq=8;b.sqA=Math.atan2(b.vy,b.vx);addSpark(vbW(b.x),b.y,p.jumpServe?'heavy':'light');sfx('punch_h2',1.1,.6);VB.hs=Math.max(VB.hs,p.jumpServe?5:3)}}
     const ground=p.y>=FLOOR;
     if(p.state==='dive'&&p.lunge){if(ground)p.vx*=.84;if(p.t>18&&ground){p.state='ready';p.lunge=0;p.t=0}}
-    else if(p.state==='dive'){if(ground){p.vx*=.9;if(p.t%4===0&&Math.abs(p.vx)>1)addDust(vbW(p.x),FLOOR,.4)}if(p.t>30&&ground){p.state='roll';p.t=0;p.vx=p.face*2.5;vbSand(p.x,FLOOR,14,.8,p.face)}}
+    else if(p.state==='dive'){if(ground){p.vx*=.9;if(p.t%4===0&&Math.abs(p.vx)>1)addDust(vbW(p.x),FLOOR,.4)}if(p.t>30&&ground){p.state='roll';p.t=0;p.vx=p.face*(ANIM[p.c.id]&&ANIM[p.c.id].vbT?.4:2.5);vbSand(p.x,FLOOR,14,.8,p.face)}}
     else if(p.state==='roll'){p.vx*=.93;if(p.t>18){p.state='ready';p.vx=p.tvx=0}}
     else if(!['serveToss'].includes(p.state)){ // sulla sabbia si accelera e si frena, non si scatta da fermi
       const acc=ground?.32:.06;p.vx+=(p.tvx*(1-.18*(p.fat||0))-p.vx)*acc;
@@ -1037,6 +1037,7 @@ function vbLook(p){
     case 'serve':use('vbA',0);L.lift=Math.max(0,Math.sin(VB.pt*.12))*3;break;
     case 'walk':{const ph=p.x*.12,st=Math.floor(Math.abs(p.x)/26)%2,run=Math.abs(p.vx)>p.speed*.6;
       if(((ours&&toNet)||(run&&toNet))&&A&&A.vbR&&A.vbR.length>=8){use('vbR',Math.floor(Math.abs(p.x)/20)%8);L.lift=0;L.rot=0;L.sy=1;L.dx=0;if(G.frame%7===0&&!fxLite())vbSand(p.x-Math.sign(p.vx)*20,FLOOR,2,.25,-Math.sign(p.vx));break}
+      if(!((ours&&toNet)||(run&&toNet))&&A&&A.vbW&&A.vbW.length>=8){use('vbW',Math.floor(Math.abs(p.x)/14)%8);L.lift=0;L.rot=0;L.sy=1;L.dx=0;break}   // passi laterali in ricezione
       if((ours&&toNet)||(run&&toNet))use('vbE',st);else use('vbD',st?1:0);   // indietreggiando: passetti all'indietro, mai la corsa in avanti   // corsa o rincorsa / passetti in posizione
       L.lift=Math.abs(Math.sin(ph))*(run?10:5);L.rot=p.vx*p.face*(run?.016:.008);L.sy=1-Math.abs(Math.sin(ph))*.03;L.sxk=1+Math.abs(Math.sin(ph))*.015;L.dx=0;if(run&&G.frame%7===0&&!fxLite())vbSand(p.x-Math.sign(p.vx)*20,FLOOR,2,.25,-Math.sign(p.vx));break}
     case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3))&&!(A&&A.vbK&&A.vbK.length>=8&&use('vbK',t<5?6:7)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
@@ -1050,10 +1051,11 @@ function vbLook(p){
     case 'spike':if(p.spc&&A&&A.vbX){use('vbX',VB.spc&&VB.freeze>0?(VB.spc.grade?2:1):t<14?2:3);if(VB.spc&&VB.freeze>0)L.sy=1+Math.sin(F*.6)*.02;break}if(A&&A.vbK&&A.vbK.length>=8&&use('vbK',t<3?3:t<9?4:5)){if(t>=3&&t<9)L.sxk=1.03;if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?(use('vbS',t<3?1:2)||use('vbF',1)):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
-    case 'dive':if(p.lunge){if(use('vbP',t<3?2:t<7?3:t<14?4:5)){L.sy=1;break}use('vbA',1);break}
+    case 'dive':if(p.lunge){if(t<4&&A&&A.vbT&&use('vbT',1))break;if(use('vbP',t<3?2:t<7?3:t<14?4:5)){L.sy=1;break}use('vbA',1);break}
+      if(A&&A.vbT&&A.vbT.length>=8){use('vbT',t<3?1:t<9?2:t<14?3:t<20?4:5);L.lift=t<14?Math.sin(t/14*Math.PI)*(t<9?40:14):0;L.dx=0;L.sy=1;L.rot=0;if(t>=14&&t%3===0&&!fxLite())vbSand(p.x+p.face*30,FLOOR,3,.5,p.face);break}
       use('vbA',3);L.lift=t<14?Math.sin(t/14*Math.PI)*22:0;L.dx=0;L.sy=1;break;
     case 'flip':{use('vbE',3);const k=Math.min(1,t/26);L.rot=-k*Math.PI*2*p.face*dir;L.sy=t<5?1.08:1;L.dx=0;break}   // salto mortale
-    case 'roll':{use('vbD',3);const k=Math.min(1,t/18);L.rot=k*Math.PI*2*p.face;L.lift=Math.sin(k*Math.PI)*18;L.dx=0;break}  // capriola dopo il tuffo
+    case 'roll':{if(A&&A.vbT&&A.vbT.length>=8){use('vbT',t<9?6:7);L.dx=0;break}use('vbD',3);const k=Math.min(1,t/18);L.rot=k*Math.PI*2*p.face;L.lift=Math.sin(k*Math.PI)*18;L.dx=0;break}  // capriola dopo il tuffo
     case 'cheer':{const n=A&&A.win?A.win.length:1,ph=Math.floor((F+p.slot*23+sd*11)/34)%n;if(!use('win',ph))use('vbC',2);L.lift=t<10?Math.sin(t/10*Math.PI)*12:0;break}
     case 'sad':use('vbD',0);L.sy=.97;L.rot=-.03+Math.sin(F*.03+sd)*.015;break;
   }
