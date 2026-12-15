@@ -525,8 +525,9 @@ function drawStage(){
 // ------------------------------------------------------------
 //  HUD
 // ------------------------------------------------------------
+const FCLEAN='"Arial Black","Helvetica Neue",Arial,sans-serif';
 function txt(s,x,y,size,color='#fff',align='center',stroke=6,strokeCol='#000',font=FONT){
-  ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';
+  if(size<24&&font!==FDRIP){ctx.font=`italic 900 ${size}px ${FCLEAN}`;if(stroke>4)stroke=4}else ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';
   if(stroke){ctx.lineWidth=stroke;ctx.strokeStyle=strokeCol;ctx.lineJoin='round';ctx.strokeText(s,x,y)}
   ctx.fillStyle=color;ctx.fillText(s,x,y);
 }
