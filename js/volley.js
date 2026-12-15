@@ -72,6 +72,7 @@ function startVolleyNow(teamA,teamB){
   G.arena=APP.arena||'beach';G.cam.x=(STAGE_W-W)/2;G.shake=0;G.flash=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.bannerT=0;
   if(typeof fatalReset==='function')fatalReset();if(typeof vfxReset==='function')vfxReset();
   const P=teamA.map((ci,i)=>vbPlayer(ci,0,i,'team')).concat(teamB.map((ci,i)=>vbPlayer(ci,1,i,'cpu')));
+  IMG.vbface=IMG.vbface||{};for(const p of P){const id=p.c.id;if(IMG.vbface[id]===undefined){IMG.vbface[id]=null;loadImg(`assets/chars/${id}/vbface.webp?v=1`).then(v=>{if(v)IMG.vbface[id]=v})}}
   IMG.mvb=IMG.mvb||{};for(const p of P){const id=p.c.id;if(IMG.mvb[id]===undefined){IMG.mvb[id]=null;loadImg(`assets/spirits/${id}_vb.webp?v=1`).then(v=>{if(v)IMG.mvb[id]=v})}}
   const tour=APP.vbTour,kotc=!!APP.vbK;
   Object.assign(VB,{on:true,P,ball:null,boost:APP.diff==='expert'?1:0,score:[0,0],serveTeam:0,serveSlot:[0,0],touches:0,lastTeam:-1,lastHit:null,phase:'intro',pt:0,
@@ -1033,16 +1034,18 @@ function vbLook(p){
       use('vbD',i);if(i>=2)L.dx=0;if(ft>.5){L.rot+=.05*p.face*(p.team===0?1:-1);L.lift-=ft*4}break}
     case 'serve':use('vbA',0);L.lift=Math.max(0,Math.sin(VB.pt*.12))*3;break;
     case 'walk':{const ph=p.x*.12,st=Math.floor(Math.abs(p.x)/26)%2,run=Math.abs(p.vx)>p.speed*.6;
+      if(((ours&&toNet)||(run&&toNet))&&A&&A.vbR&&A.vbR.length>=8){use('vbR',Math.floor(Math.abs(p.x)/20)%8);L.lift=0;L.rot=0;L.sy=1;L.dx=0;if(G.frame%7===0&&!fxLite())vbSand(p.x-Math.sign(p.vx)*20,FLOOR,2,.25,-Math.sign(p.vx));break}
       if((ours&&toNet)||(run&&toNet))use('vbE',st);else use('vbD',st?1:0);   // indietreggiando: passetti all'indietro, mai la corsa in avanti   // corsa o rincorsa / passetti in posizione
       L.lift=Math.abs(Math.sin(ph))*(run?10:5);L.rot=p.vx*p.face*(run?.016:.008);L.sy=1-Math.abs(Math.sin(ph))*.03;L.sxk=1+Math.abs(Math.sin(ph))*.015;L.dx=0;if(run&&G.frame%7===0&&!fxLite())vbSand(p.x-Math.sign(p.vx)*20,FLOOR,2,.25,-Math.sign(p.vx));break}
-    case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
+    case 'land':{const k=Math.min(1,t/7);if(!(p.spc&&use('vbX',3))&&!(A&&A.vbK&&A.vbK.length>=8&&use('vbK',t<5?6:7)))use('vbF',3);L.sy=.86+.14*k;L.sxk=1.08-.08*k;break}  // atterraggio: si schiaccia
     case 'air':case 'block':
       if(p.state==='block'||(ballOther&&Math.abs(p.x-VB_NET)<140)){if(!use('vbM',p.vy<-5?4:p.vy<-1?5:p.vy<3?6:3)){use('vbA',2);L.sy=1.04}}
+      else if(A&&A.vbK&&A.vbK.length>=8&&ours!==false&&Math.abs(p.x-VB_NET)<380){use('vbK',t<3?1:p.vy<-6?2:3)}
       else{const caric=p.vy>=-3&&b&&!b.held&&ours!==false&&Math.abs(p.x-VB_NET)<380;t<4?use('vbE',2):p.vy<-3?use('vbE',3):(caric&&use('vbS',0))||use('vbF',0);if(t<6){L.sy=1.08;L.sxk=.93}else if(p.vy>=-3&&!(A&&A.vbS)){L.rot=-.14*p.face*dir;L.sxk=1.04}}          // stacco: si allunga
       break;
     case 'bump':if(use('vbP',t<4?3:t<8?4:t<12?5:t<16?6:7)){L.sy=1;break}use('vbA',1);L.sy=t<5?.93+t*.014:1;L.rot=t<6?-.05:0;break;
     case 'set':if(use('vbG',t<3?3:t<7?4:t<11?5:t<15?6:7)){L.lift=0;break}use('vbA',2);L.lift=t<8?t*.9:Math.max(0,7-(t-8)*.6);L.sy=t<6?1.05:1;break;
-    case 'spike':if(p.spc&&A&&A.vbX){use('vbX',VB.spc&&VB.freeze>0?(VB.spc.grade?2:1):t<14?2:3);if(VB.spc&&VB.freeze>0)L.sy=1+Math.sin(F*.6)*.02;break}if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
+    case 'spike':if(p.spc&&A&&A.vbX){use('vbX',VB.spc&&VB.freeze>0?(VB.spc.grade?2:1):t<14?2:3);if(VB.spc&&VB.freeze>0)L.sy=1+Math.sin(F*.6)*.02;break}if(A&&A.vbK&&A.vbK.length>=8&&use('vbK',t<3?3:t<9?4:5)){if(t>=3&&t<9)L.sxk=1.03;if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}if(A&&A.vbS){use('vbS',t<3?1:t<9?2:3);if(t>=3&&t<9){L.rot=.06*p.face*dir;L.sxk=1.05}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir}break}(t<3?use('vbF',1):use('vbF',2));if(t>=3&&t<12){L.rot=(.22-(t-3)*.018)*p.face*dir;L.sxk=1.1-(t-3)*.01;break}if(VB_SIG[p.c.id]&&VB_SIG[p.c.id][3]==='neon'&&p.y<FLOOR-10&&t<14){L.rot=-t/14*Math.PI*2*p.face*dir;break}L.rot=t<5?.1*dir*p.face:t<10?.05*dir*p.face:0;L.sxk=t<4?1.06:1;break;  // frustata del braccio
     case 'serveToss':if(p.jumpServe&&p.t>=14)use('vbF',0);else use('vbB',0);L.sy=1+Math.min(t,10)*.004;break;
     case 'serveHit':p.y<FLOOR?(use('vbS',t<3?1:2)||use('vbF',1)):use('vbB',1);L.rot=t<6?.06*p.face*dir:0;break;
     case 'dive':if(p.lunge){if(use('vbP',t<3?2:t<7?3:t<14?4:5)){L.sy=1;break}use('vbA',1);break}
@@ -1651,10 +1654,29 @@ function vbDrawCutin(){
   txt(mon||p.c.name,left?W-60:60,252,28,p.c.color,left?'right':'left',6,'#000',FTAG);
   ctx.restore();
 }
+function vbFace(p,im,left,off,q,label,big){
+  const s=big?1:.82,fw=250*s,fh=fw*(im.height/2)/(im.width/2),x=left?24-off:W-24-fw+off,y=150+(big?0:16),sw=im.width/2,sh=im.height/2,col=p.team===0?'#3dff7a':'#ff4d5e';
+  ctx.save();ctx.translate(x+fw/2,y+fh/2);ctx.rotate(left?-.04:.04);ctx.translate(-fw/2,-fh/2);
+  ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(fw+18,-8);ctx.lineTo(fw+8,fh+8);ctx.lineTo(-18,fh+8);ctx.closePath();ctx.fill();
+  ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(fw+10,0);ctx.lineTo(fw,fh);ctx.lineTo(-10,fh);ctx.closePath();ctx.clip();
+  if(!left){ctx.translate(fw,0);ctx.scale(-1,1)}
+  ctx.drawImage(im,(q%2)*sw,Math.floor(q/2)*sh,sw,sh,0,0,fw,fh);ctx.restore();
+  ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(fw+10,0);ctx.lineTo(fw,fh);ctx.lineTo(-10,fh);ctx.closePath();ctx.stroke();
+  ctx.fillStyle=col;ctx.fillRect(left?-10:0,fh-4,fw+10,30);
+  txt(p.c.name,left?4:fw-4,fh+12,20,'#000',left?'left':'right',0);
+  ctx.restore();
+  if(label)txt(label,left?x+fw*.55:x+fw*.45,y-14,44,'#ffd23a','center',8,'#000',FDRIP);
+}
 // dopo ogni punto: il ritratto grande di chi ha segnato entra di lato
 function vbDrawPointCut(){
   const c=VB.pcut;if(!c||!c.p||VB.phase==='intro')return;const p=c.p,left=p.team===0,k=c.t;
   const inK=easeOut(Math.min(1,k/12)),outK=k>70?(k-70)/20:0,off=(1-inK+outK)*340;
+  // volti di profilo: chi segna urla, l'avversario si arrabbia
+  const fw=IMG.vbface&&IMG.vbface[p.c.id];
+  if(fw){const opp=(VB.lastHit&&VB.lastHit.team!==p.team?VB.lastHit:null)||VB.P.find(q=>q.team!==p.team),fl=opp&&IMG.vbface[opp.c.id];
+    vbFace(p,fw,left,off,k<34?(Math.floor(k/7)%2?3:1):3,'',true);
+    if(fl){const k2=Math.max(0,k-8),in2=easeOut(Math.min(1,k2/12)),off2=(1-in2+outK)*340;vbFace(opp,fl,!left,off2,k2<20?2:(Math.floor(k2/9)%2?2:0),'',false)}
+    return}
   const x=left?150-off:W-150+off,y=H*.5;
   vbCard(p,x,y,210,left?-.08:.08,!left,{hot:true});
   txt(p.team===VB.ptTeam?'PUNTO DI':'',x,y-128,22,'#fff','center',5,'#000',FTAG);
