@@ -1,3 +1,4 @@
+function A_IDLE8(f){const A=typeof ANIM!=='undefined'&&ANIM[f.c.id];return !!(A&&A.idle&&A.idle.length>4)}
 // ============================================================
 //  KING OF THE COURT — disegno
 // ============================================================
@@ -17,7 +18,7 @@ function fighterLook(f){
   const L={pose:POSE.idle,dx:0,rot:0,sy:1,sxk:1,lift:0};
   const m=f.move,t=f.t;
   switch(f.state){
-    case 'idle': L.pose=f.guardPose?POSE.block:POSE.idle; L.sy=1+Math.sin(G.frame/11+f.side*2)*.012; break;
+    case 'idle': L.pose=f.guardPose?POSE.block:POSE.idle; L.sy=1+Math.sin(G.frame/11+f.side*2)*(A_IDLE8(f)?0:.012); break;
     case 'walk':{
       const fwd=Math.sign(f.vx)===f.face, k=Math.floor(G.frame/(fwd?7:8))%4;
       L.pose=fwd?[POSE.walkA,POSE.backB,POSE.walkB,POSE.backA][k]:[POSE.backA,POSE.idle,POSE.backB,POSE.idle][k];
@@ -132,7 +133,7 @@ function animLook(f,L){
   switch(f.state){
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
       if(f.state==='crouch'){if(A.crouch)use('crouch',f.t<3?0:1);break}
-      if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor(G.frame/9)%A.idle.length); break;
+      if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;
     case 'blockstun': if(A.block)use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0); break;
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
@@ -152,7 +153,7 @@ function animLook(f,L){
           if(m.hop||m.hopGrab)L.lift=(L.lift||0)+Math.sin((t-m.su)/m.ac*Math.PI)*(m.hopGrab?70:45)}
         else{const r=(t-m.su-m.ac)/Math.max(1,m.rc);use(S,m.grabPath?(r<.6?1:n-1):Math.min(n-1,last+1+Math.floor(r*(n-1-last))))}
         break}
-      if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=mk>=0?mk:Math.min(n-1,2);
+      if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:(A.HK&&A.HK.length>=6)?'HK':'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=n>=6&&S==='HK'?(m.key==='jLK'?2:3):mk>=0?mk:Math.min(n-1,2);
         use(S,t<m.su?Math.max(0,act-1):t<m.su+m.ac?act:Math.min(n-1,act+1));L.rot=(m.key==='jHK'?-.18:-.08)*(t<m.su+m.ac?1:.5);break}}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
@@ -164,15 +165,15 @@ function animLook(f,L){
       if(m.drive&&A.drive){phase('drive',2);break}
       if(m.key==='LP')phase('LP',2);
       else if(m.key==='HP')phase('HP',2);
-      else if(m.key==='LK')phase('LK',1);
+      else if(m.key==='LK')phase('LK',A.LK&&A.LK.length>=6?3:1);
       else if(m.key==='HK')phase('HK',3);
       else if(m.key==='cHP')phase('upper',2);
       else if((m.type==='rising'||m.key==='risingX')&&A.upper){const up=Math.max(0,A.upper.findIndex(fr=>fr.x));const u=up||2;use('upper',t<m.su?Math.max(0,u-2):airborne(f)?(f.vy<0?u:Math.min(A.upper.length-1,u+1)):Math.max(0,u-1))}
       else if(m.type==='rush'&&A.special)phase('special',2);
       else if(m.type==='fireball'||(m.super&&m.proj))phase('fireball',2);
       break}
-    case 'hitstun': if(f.stun<=4&&f.stun<900)use('hit',2);else{const g=f.vis.gut;use('hit',g?(f.t<3?0:1):0);L.rot=(g?.07:-.09)*Math.min(1,f.vis.hit/6+.3)*(f.vis.hitK+.4)} break;
-    case 'dizzy': use('hit',f.t<6?2:1); break;
+    case 'hitstun': {const HS=f.vis.gut?A.hitB:A.hitH; if(HS&&HS.length>=5&&f.stun<900){use(f.vis.gut?'hitB':'hitH',f.stun<=4?4:f.stun<=10?3:f.t<3?1:2);L.rot=0;break}} if(f.stun<=4&&f.stun<900)use('hit',2);else{const g=f.vis.gut;use('hit',g?(f.t<3?0:1):0);L.rot=(g?.07:-.09)*Math.min(1,f.vis.hit/6+.3)*(f.vis.hitK+.4)} break;
+    case 'dizzy': if(A.hitB&&A.hitB.length>=5){use('hitB',f.t<6?3:2);break} use('hit',f.t<6?2:1); break;
     case 'taunt': if(A.taunt)use('taunt',f.t<12?0:f.t<44?1:2); else use('win',f.t<12?0:1); break;
     case 'powerup': if(A.super)use('super',0); else use('win',1); break;
     case 'launched':{
