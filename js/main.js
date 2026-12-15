@@ -1002,3 +1002,7 @@ function firstTimeTip(){
   const side=document.createElement('div'),list=document.createElement('div');side.className='sm-side';list.className='sm-list';
   [...p.children].forEach(el=>{if(el.tagName==='BUTTON'&&!el.classList.contains('back'))list.appendChild(el);else side.appendChild(el)});
   const back=side.querySelector('.back');if(back)side.appendChild(back);p.appendChild(side);p.appendChild(list)});
+// GIRA IL TELEFONO: se hai sbagliato pulsante torni indietro senza girare il telefono
+{const rb=document.getElementById('rot-back');if(rb)rb.onclick=()=>{try{initAudio()}catch(e){}
+  if(!APP.screen&&G.phase!=='menu'){pause(true);return}   // in partita: si apre la pausa (lì c'è MENU)
+  try{if(typeof stopDemo==='function')stopDemo()}catch(e){}APP.selecting=0;if(APP.screen!=='pause')show('title')}}
