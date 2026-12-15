@@ -70,6 +70,7 @@ function fDaily() {
   if (!SAVE.fDaily || SAVE.fDaily.date !== d) SAVE.fDaily = { date: d, i: h % F_DAILY.length, c: CHARS[(h >> 3) % CHARS.length].id, n: 0, done: false };
   return SAVE.fDaily;
 }
+const F_DAILY_HOW = { win: 'Vinci 2 incontri contro la CPU (Arcade o Versus).', combo5: 'Colpisci 5 volte di fila senza che l’altro si difenda: il contatore COLPI! arriva a 5.', superko: 'Quando la barra SUPER è piena, chiudi il round con la mossa SUPER.', counter: 'Colpisci l’avversario mentre sta attaccando: compare la scritta COUNTER!', perfect: 'Vinci un round senza perdere vita.', tech: 'Usa 3 mosse speciali (le trovi in COMANDI E MOSSE).', winchar: 'Scegli questo lottatore e vinci un incontro.' };
 function fDailyName(D) { const t = F_DAILY[D.i]; return t[1] === 'winchar' ? 'Vinci con ' + (CHARS.find(c => c.id === D.c) || { name: '?' }).name : t[0] }
 function fDailyAdd(kind, n, cid) {
   if (APP.demo || G.training) return; const D = fDaily(), t = F_DAILY[D.i]; if (D.done || t[1] !== kind) return;
@@ -116,7 +117,7 @@ const PAL_FILTER = { alt: 'hue-rotate(150deg)', shadow: 'brightness(.45) saturat
 const PAL_NAME = { false: 'COLORE 1', alt: 'COLORE 2', shadow: 'OMBRA' };
 function medalTitle() {
   const t = $('#crown-tag'); if (t) t.style.display = SAVE.crown ? '' : 'none';
-  const fd = $('#f-daily'); if (fd && typeof CHARS !== 'undefined') { const D = fDaily(), t = F_DAILY[D.i]; fd.className = D.done ? 'ok' : ''; fd.innerHTML = '🔥 SFIDA DEL GIORNO: <b>' + fDailyName(D) + '</b> ' + (D.done ? '✔ FATTA' : '(' + Math.min(D.n, t[2]) + '/' + t[2] + ') · +150 XP') }
+  const fd = $('#f-daily'); if (fd && typeof CHARS !== 'undefined') { const D = fDaily(), t = F_DAILY[D.i]; fd.className = D.done ? 'ok' : ''; const n = Math.min(D.n, t[2]); fd.innerHTML = '<div class="fd-h">🔥 SFIDA DEL GIORNO <span>' + (D.done ? '✔ FATTA' : '+150 XP') + '</span></div><div class="fd-t">' + fDailyName(D) + '</div><div class="fd-d">' + (F_DAILY_HOW[t[1]] || '') + '</div><div class="fd-bar"><i style="width:' + (n / t[2] * 100) + '%"></i><b>' + n + ' / ' + t[2] + '</b></div>' }
   if (typeof kingLoad === 'function') kingLoad();
   const b = $('#b-medals'); if (b) b.textContent = '🏅 MEDAGLIE ' + medalCount() + '/' + MEDALS.length;
 }

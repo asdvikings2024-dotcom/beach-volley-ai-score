@@ -434,9 +434,46 @@ body.touch #t-confirm{display:none}
 #roster .card.cur img{filter:none;box-shadow:0 0 0 3px var(--c),0 0 26px var(--c)}
 #roster .card.cur2 img{filter:none;box-shadow:0 0 0 3px #7fd8ff,0 0 26px #7fd8ff}
 @media (max-height:500px){#roster .card{max-width:56px!important}}
+
+/* ---- sfida del giorno: scheda grande e chiara ---- */
+#f-daily{display:block!important;position:static!important;margin-top:12px!important;width:min(34vw,400px);max-width:none!important;padding:10px 14px!important;border:3px solid #ffcf2e!important;border-radius:12px;background:linear-gradient(100deg,rgba(40,14,60,.92),rgba(10,8,20,.9))!important;box-shadow:0 0 18px rgba(255,140,0,.35);pointer-events:auto;line-height:1.25;font-size:15px!important}
+#f-daily:empty{display:none!important}
+#f-daily .fd-h{display:flex;justify-content:space-between;align-items:center;color:#ffcf2e;font-size:1.05em;letter-spacing:.06em}
+#f-daily .fd-h span{background:#ffcf2e;color:#000;border-radius:6px;padding:1px 7px;font-size:.85em}
+#f-daily .fd-t{color:#fff;font-size:1.3em;margin:4px 0 2px}
+#f-daily .fd-d{color:#cfd6e6;font-size:.88em;font-weight:700!important}
+#f-daily .fd-bar{position:relative;height:16px;margin-top:7px;background:#000;border:2px solid #555;border-radius:9px;overflow:hidden}
+#f-daily .fd-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff7a1a,#ffd23a)}
+#f-daily .fd-bar b{position:relative;display:block;text-align:center;font-size:12px;line-height:12px;color:#fff;text-shadow:0 0 3px #000}
+#f-daily.ok{border-color:#5dff9e!important}#f-daily.ok .fd-bar i{background:#5dff9e}
+@media (max-height:500px){#f-daily{position:fixed!important;left:max(8px,env(safe-area-inset-left));bottom:64px;width:36vw;font-size:12px!important;padding:6px 10px!important}#f-daily .fd-d{display:none}}
+#to-admin{color:#ffcf2e!important}
+@media (max-height:500px) and (orientation:landscape){#to-acc span,#to-admin span{display:none}#to-acc,#to-admin{font-size:clamp(16px,1.7vw,24px)!important}#title .title-wrap{top:3vh!important}#title .tmenu{gap:3px!important}#title .tmenu button{padding:4px 9% 4px 7%!important;font-size:clamp(15px,5vh,21px)!important;min-height:0!important;line-height:1.05!important}#title .tmenu button small{font-size:11px!important}}
+/* ---- telefono in verticale: menu verticale, si gira solo per giocare ---- */
+@media (orientation:portrait) and (max-width:820px){
+  body[data-scr="title"] #rotate,body[data-scr="loading"] #rotate,body[data-scr="account"] #rotate,body[data-scr="leader"] #rotate,body[data-scr="medals"] #rotate{display:none!important}
+  #title.active{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:stretch!important;overflow-y:auto;overflow-x:hidden;padding:0 0 10px!important;background:linear-gradient(180deg,transparent 0,transparent 50vw,#1d0f33 55vw,#12091f 100%),url(assets/ui/menu_portrait.webp) top center/100% auto no-repeat,#12091f!important;background-attachment:local,local!important}
+  #title::before{content:'';display:block;flex:0 0 51vw}
+  #title-fig,#t-confirm,#t-logo .t-logo-img,#title .tmenu-arrow{display:none!important}
+  #t-logo{display:contents}
+  #crown-tag{order:1;align-self:center;margin:0 0 2vw}
+  #title .title-wrap{order:2;position:static!important;width:auto!important;margin:0 4vw;min-height:0!important;flex:0 0 auto}
+  #title .tmenu{gap:2.2vw!important}
+  #title .tmenu button{font-size:5.9vw!important;white-space:nowrap;padding:2.6vw 9% 2.6vw 7%!important;border:2px solid rgba(255,207,46,.75)!important}
+  #title .tmenu button.primary small{display:block!important;font-size:3.3vw!important}
+  #title .tmenu button:hover,#title .tmenu button:focus,#title .tmenu:not(:hover):not(:focus-within) button.primary{transform:none!important}
+  #f-daily{order:3;width:auto!important;margin:4vw 4vw 0!important;font-size:4vw!important;padding:3vw 4vw!important;position:static!important}
+  #f-daily .fd-d{display:block!important}
+  #f-daily .fd-bar{height:5vw}#f-daily .fd-bar b{font-size:3.4vw;line-height:4vw}
+  #t-opts{order:4;position:static!important;margin:4vw 4vw 0;flex-wrap:wrap;justify-content:center;clip-path:none!important;border:2px solid #ffcf2e;border-radius:12px;padding:1vw 2vw}
+  #t-opts button{font-size:3.8vw!important;padding:3vw 2.4vw!important}#t-opts button.ic{font-size:6vw!important}
+  #t-opts #to-speed,#t-opts #to-full{display:none!important}
+  #t-opts #to-acc,#t-opts #to-admin{flex:1 1 40%;border-top:1px solid rgba(255,207,46,.4);border-right:none}
+  #t-sponsor{order:5;position:relative!important;margin-top:5vw;flex:0 0 56px}
+}
 </style>
 </head>
-<body>
+<body data-scr="loading">
 <canvas id="game" aria-label="Arena di combattimento"></canvas>
 
 <section id="loading" class="screen active"><div id="ld-cover"></div><div id="ld-sweep"></div><canvas id="ld-sparks"></canvas><div id="ld-flash"></div><div id="press-start">PREMI START</div><div class="bar"><div id="load-bar"></div></div></section>
@@ -461,6 +498,8 @@ body.touch #t-confirm{display:none}
     <button id="to-music" class="ic" title="Musica">🔊</button>
     <button id="to-set" class="ic" title="Impostazioni">⚙</button>
     <button id="to-trophy" class="ic" title="Medaglie e classifiche">🏆</button>
+    <button id="to-acc" title="Il tuo profilo" style="display:none">👤<span> ACCEDI</span></button>
+    <button id="to-admin" title="Pannello admin" style="display:none">👑<span> ADMIN</span></button>
     <button id="to-full" class="ic" title="Schermo intero">⛶</button>
   </div>
   <div id="t-sponsor"><b>SPONSOR UFFICIALI</b><div class="sp-track"><div class="sp-row"><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i></div></div></div>
@@ -582,33 +621,33 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1284"></script>
-<script src="js/engine.js?v=1284"></script>
-<script src="js/ai.js?v=1284"></script>
-<script src="js/render.js?v=1284"></script>
-<script src="js/fx.js?v=1284"></script>
-<script src="js/vfx.js?v=1284"></script>
-<script src="js/spirit.js?v=1284"></script>
-<script src="js/streethud.js?v=1284"></script>
-<script src="js/fatality.js?v=1284"></script>
-<script src="js/vbbox.js?v=1284"></script>
-<script src="js/hyper.js?v=1284"></script>
-<script src="js/king.js?v=1284"></script>
-<script src="js/assist.js?v=1284"></script>
-<script src="js/volley.js?v=1284"></script>
-<script src="js/crowd.js?v=1284"></script>
-<script src="js/arenafx.js?v=1284"></script>
-<script src="js/replay.js?v=1284"></script>
-<script src="js/tag.js?v=1284"></script>
-<script src="js/tourney.js?v=1284"></script>
-<script src="js/rumble.js?v=1284"></script>
-<script src="js/story.js?v=1284"></script>
-<script src="js/modes.js?v=1284"></script>
-<script src="js/medals.js?v=1284"></script>
-<script src="js/firebase-config.js?v=1284"></script>
-<script src="js/online.js?v=1284"></script>
-<script src="js/pad.js?v=1284"></script>
-<script src="js/net.js?v=1284"></script>
-<script src="js/main.js?v=1284"></script>
+<script src="js/data.js?v=1285"></script>
+<script src="js/engine.js?v=1285"></script>
+<script src="js/ai.js?v=1285"></script>
+<script src="js/render.js?v=1285"></script>
+<script src="js/fx.js?v=1285"></script>
+<script src="js/vfx.js?v=1285"></script>
+<script src="js/spirit.js?v=1285"></script>
+<script src="js/streethud.js?v=1285"></script>
+<script src="js/fatality.js?v=1285"></script>
+<script src="js/vbbox.js?v=1285"></script>
+<script src="js/hyper.js?v=1285"></script>
+<script src="js/king.js?v=1285"></script>
+<script src="js/assist.js?v=1285"></script>
+<script src="js/volley.js?v=1285"></script>
+<script src="js/crowd.js?v=1285"></script>
+<script src="js/arenafx.js?v=1285"></script>
+<script src="js/replay.js?v=1285"></script>
+<script src="js/tag.js?v=1285"></script>
+<script src="js/tourney.js?v=1285"></script>
+<script src="js/rumble.js?v=1285"></script>
+<script src="js/story.js?v=1285"></script>
+<script src="js/modes.js?v=1285"></script>
+<script src="js/medals.js?v=1285"></script>
+<script src="js/firebase-config.js?v=1285"></script>
+<script src="js/online.js?v=1285"></script>
+<script src="js/pad.js?v=1285"></script>
+<script src="js/net.js?v=1285"></script>
+<script src="js/main.js?v=1285"></script>
 </body>
 </html>

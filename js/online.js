@@ -27,6 +27,8 @@ function onlineButton() {
   const b = $('#b-account'); if (!b) return;
   b.style.display = ONLINE.on ? '' : 'none';
   b.textContent = ONLINE.user ? '👤 ' + ((ONLINE.profile && ONLINE.profile.name) || 'PROFILO') : '👤 ACCEDI';
+  const t = $('#to-acc'); if (t) { t.style.display = ONLINE.on ? '' : 'none'; t.innerHTML = '👤<span> ' + escH(b.textContent.replace('👤 ', '')) + '</span>' }
+  const a = $('#to-admin'); if (a) a.style.display = isAdminUser() ? '' : 'none';
 }
 async function onlineUser(u) {
   ONLINE.user = u; ONLINE.profile = null;

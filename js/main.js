@@ -324,7 +324,7 @@ function setupTouch(){
 //  Menu
 // ------------------------------------------------------------
 function show(id){if(id==='title'&&typeof medalScan==='function'){medalScan();medalTitle()}
-document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));APP.screen=id;
+document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));APP.screen=id;document.body.dataset.scr=id||'fight';
   if(['title','select','vs-menu','vb-menu','train-menu','modes','medals','records','tourney-setup','rumble-menu','account','leader'].includes(id)&&G.phase==='menu')menuMusic();
   document.body.classList.toggle('in-fight',!id);
   {let h=document.getElementById('home-btn');if(!h){h=document.createElement('button');h.id='home-btn';h.textContent='⌂ MENU';h.onclick=()=>{try{if(typeof stopDemo==='function')stopDemo()}catch(e){}APP.selecting=0;show('title')};document.body.appendChild(h)}
@@ -844,7 +844,9 @@ async function boot(){
   fit();addEventListener('resize',fit);
   APP.diff='normal';APP.voice=true;
   splashSparks();pwaSetup();arenaUnlockSync();onlineInit();if(typeof netCheckLink==='function')netCheckLink();
-  $('#b-account').onclick=()=>{initAudio();accountOpen()};$('#b-leader').onclick=()=>{initAudio();leaderOpen()};
+  $('#b-account').onclick=()=>{initAudio();accountOpen()};$('#to-acc').onclick=()=>{initAudio();accountOpen()};$('#to-admin').onclick=()=>{initAudio();accountOpen();setTimeout(()=>{if(typeof adminOpen==='function')adminOpen()},60)};
+  // telefono in verticale: scegliendo una modalità prova a girare lo schermo da solo (Android), altrimenti compare GIRA IL TELEFONO
+  document.querySelectorAll('#title .tmenu button').forEach(b=>b.addEventListener('click',()=>{try{if(matchMedia('(orientation:portrait) and (pointer:coarse)').matches){const d=document.documentElement,lk=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(lk).catch(()=>{});else lk()}}catch(e){}},true));$('#b-leader').onclick=()=>{initAudio();leaderOpen()};
   $('#b-medals').onclick=()=>{initAudio();showMedals()};medalTitle();
   document.querySelectorAll('[data-tsize]').forEach(b=>b.onclick=()=>{TM.size=+b.dataset.tsize;tmDefaultSlots(TM.size);tmRenderSetup();sfx('menu_move',1,.5)});
   $('#tm-go').onclick=()=>tourneyStart();$('#tm-back').onclick=()=>{show('vs-menu');updatePadInfo()};
