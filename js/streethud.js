@@ -93,15 +93,16 @@ function drawBars(){
     // contatore combo
     if(f.comboShow&&G.frame-f.comboShow.at<80){
       const c=f.comboShow,al=Math.min(1,(80-(G.frame-c.at))/20),pop=1+Math.max(0,6-(G.frame-c.at))*.06;
-      ctx.save();ctx.globalAlpha=al;const cx=left?60:W-60;ctx.translate(cx,250);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
-      txt(c.n+'',0,0,80,f.c.color,left?'left':'right',8,'#000',FDRIP);
-      txt('HIT COMBO',left?4:-4,52,28,'#fff',left?'left':'right',5,'#000',FTAG);
-      txt(c.dmg+' DANNI',left?4:-4,82,20,'#ffd23a',left?'left':'right',4);
+      const big=Math.min(80,Math.max(0,c.n-2)*9),sh=c.n>=5&&G.frame-c.at<10?(Math.random()-.5)*8:0;
+      ctx.save();ctx.globalAlpha=al;const cx=left?60:W-60;ctx.translate(cx+sh,250+big*.45);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
+      txt(c.n+'',0,0,80+big,c.n>=8&&G.frame%8<4?'#fff':f.c.color,left?'left':'right',8+big/10,'#000',FDRIP);
+      txt(c.n>=3?'COLPI!':'HIT COMBO',left?4:-4,52+big*.4,28+big*.3,c.n>=3?'#ffd23a':'#fff',left?'left':'right',5,'#000',FTAG);
+      txt(c.dmg+' DANNI',left?4:-4,82+big*.6,20+big*.1,'#fff',left?'left':'right',4);
       ctx.restore();
     }
   }
   const C=G.callout;if(C&&G.frame-C.t<70){const age=G.frame-C.t,left=C.side===0,pop=age<6?1.5-age*.08:1;
-    ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,380);ctx.rotate(left?-.08:.08);ctx.scale(pop,pop);
+    ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,480);ctx.rotate(left?-.08:.08);ctx.scale(pop,pop);
     txt(C.txt,4,5,52,'#000','center',0,'#000',FDRIP);txt(C.txt,0,0,52,'#ffd23a','center',8,'#c8102e',FDRIP);ctx.restore()}
   // timer: macchia di vernice nera
   ctx.save();ctx.translate(W/2,58);const rt=seeded(42);ctx.fillStyle='#0a0a0c';ctx.beginPath();

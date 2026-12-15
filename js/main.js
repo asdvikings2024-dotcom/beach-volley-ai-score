@@ -380,7 +380,18 @@ function dossier(i){
     <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?PAL_NAME[APP.altPick]+' · cambia':'COLORE 2 🔒 finisci la Storia'}</button>
     ${SAVE.best[c.id]?`<small class="best">Record: ${SAVE.best[c.id].toLocaleString('it-IT')}${SAVE.story[c.id]?' · Storia ✔':''}</small>`:''}</div>`;
 }
-function highlight(){
+function selFaces(){
+  const D=APP.dual,two=APP.mode==='versus';let L=null,R=null;
+  if(D){L=D.cur[0];R=D.cur[1]}
+  else if(APP.tagSel||(APP.mode==='rumble'&&(APP.rumbleN||1)>1)){L=APP.cursor}
+  else if(APP.selecting>0){L=APP.p1;R=APP.cursor}else L=APP.cursor;
+  for(const [k,i] of [['l',L],['r',R]]){const el=$('#sface-'+k);if(!el)continue;
+    if(i==null||!CHARS[i]){el.classList.remove('on');el.dataset.i='';continue}
+    const c=CHARS[i];if(el.dataset.i!==String(i)){el.dataset.i=i;el.querySelector('img').src=`assets/chars/${c.id}/face.webp`;el.querySelector('b').textContent=c.name;el.style.setProperty('--fc',c.color);
+      el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    el.classList.add('on')}
+}
+function highlight(){try{selFaces()}catch(e){}
   document.querySelectorAll('.card').forEach((el,i)=>{
     el.classList.toggle('cur',i===APP.cursor);
     el.querySelector('.tag').textContent=APP.selecting>0&&i===APP.p1?'G1':'';
@@ -732,7 +743,7 @@ function fixedInner(){
     else if(f.control==='dummy')dummyThink(f,f.target);
   }
   simStep();
-  if(typeof assistStep==='function'){assistStep();liveStep()}
+  if(typeof assistStep==='function'){assistStep();liveStep()}if(typeof hyperStep==='function')hyperStep();
   if(G.tag)tagStep();
   if(G.phase==='fight'||G.phase==='ko')recFrame();
   if(G.rumble)rumbleStep();
@@ -860,6 +871,7 @@ async function boot(){
   document.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const k=b.dataset.vb;APP.vbMode={size:k.endsWith('1')?1:2,tour:k[0]==='t',kotc:k[0]==='k',car:k[0]==='c'};APP.vbTour=null;APP.vbK=null;APP.vbCar=null;APP.arena='beach';APP.vbPicks=[];openSelect('volley')});
   $('#vb-diff').onclick=()=>{APP.diff={easy:'normal',normal:'hard',hard:'expert',expert:'easy'}[APP.diff]||'normal';vbMenuDiff()};
   document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{APP.trainKind=b.dataset.train;openSelect('training')});
+  $('#b-tag').onclick=()=>{initAudio();APP.vsKind='tagcpu';openSelect('versus')};
   $('#b-rumble').onclick=()=>{initAudio();show('rumble-menu');$('#rp-info').textContent=rumbleControlsText(1)};
   document.querySelectorAll('[data-rp]').forEach(b=>{b.onmouseenter=b.onfocus=()=>{$('#rp-info').textContent=rumbleControlsText(+b.dataset.rp)};b.onclick=()=>{APP.rumbleN=+b.dataset.rp;openSelect('rumble')}});
   $('#b-records').onclick=()=>{initAudio();showRecords()};

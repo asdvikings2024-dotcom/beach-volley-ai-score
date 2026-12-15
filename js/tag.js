@@ -171,3 +171,73 @@ function drawTagHud(f) {
   txt(rdyA ? 'AIUTO ✔' : 'AIUTO ' + Math.ceil(T.cdAs / 60), ax, y + 9, 14, rdyA ? '#7dff9b' : '#8a93a8', al, 3);
   txt(rdyT ? 'CAMBIO ✔' : 'CAMBIO', ax, y + 27, 14, rdyT ? '#ffcf2e' : '#8a93a8', al, 3);
 }
+
+// ---------- stile Marvel vs Capcom ----------
+// SUPER DI SQUADRA: in Tag Team, con 2 barre piene e il compagno pronto, la super chiama anche il compagno
+// che entra e spara la sua super insieme (costa 2 barre).
+const _tagTryAction = tryAction;
+tryAction = function (f, o, a) {
+  const team = a === 'super' && G.tag && G.tag.teams && f === tagPoint(f.side) && f.meter >= 2000 && tagCanAssist(f.side) && !airborne(f);
+  const r = _tagTryAction(f, o, a);
+  if (r && team) tagTeamSuper(f.side);
+  return r;
+};
+function tagTeamSuper(side) {
+  const T = G.tag.teams[side], p = T.m[T.act], b = T.m[1 - T.act], opp = G.fighters[1 - side];
+  p.meter = Math.max(0, p.meter - 1000);
+  const face = Math.sign(opp.x - p.x) || p.face, x = p.x - face * 150;
+  G.tag.assists.push({ side, mate: b, owner: p, face, x, y: FLOOR, t: 0, kind: 'hyper', proj: null });
+  T.cdAs = ASSIST_CD;
+  G.tagHero = { side, txt: 'SUPER DI SQUADRA!', name: p.c.name + ' & ' + b.c.name, id: b.c.id, col: b.c.color, at: G.frame };
+  emit('sfx', { name: 'super', rate: .8, vol: 1 });
+}
+const _tagAssistStep = tagAssistStep;
+tagAssistStep = function (A) {
+  if (A.kind !== 'hyper') return _tagAssistStep(A);
+  if (G.freeze > 0) return true;           // aspetta la fine dello stacco della super
+  A.t++;
+  if (A.t === 14) {
+    const sz = A.mate.sz || 1, fb = A.mate.c.specials.fireball;
+    const pr = { owner: A.owner, z: 0, x: A.x + A.face * 120 * sz, y: FLOOR - A.mate.c.h * .6, vx: A.face * 13, size: 230, w: 130, h: 110,
+      hits: 5, dmg: 42, fx: fb ? fb.fx : 1, super: true, life: 160, cool: 0, t: 0, x0: G.frame, bx: A.x + A.face * 90 * sz,
+      mv: { dmg: 42, hs: 18, bs: 12, level: 'mid', stop: 6, push: 10, special: true, heavy: true, sfx: 'heavy', super: true, knockdownLast: true } };
+    pr.assist = true; G.proj.push(pr); A.proj = pr; emit('sfx', { name: 'fireball', rate: .8, vol: 1 });
+  }
+  return A.t < 70;
+};
+// disegno del compagno durante la super di squadra (pose della super o della palla di fuoco)
+const _drawTagWorld = drawTagWorld;
+drawTagWorld = function () {
+  if (!G.tag) return;
+  const hy = G.tag.assists.filter(A => A.kind === 'hyper'), rest = G.tag.assists.filter(A => A.kind !== 'hyper');
+  G.tag.assists = rest; _drawTagWorld(); G.tag.assists = rest.concat(hy);
+  for (const A of hy) {
+    const f = A.mate, k = A.t, AN = ANIM[f.c.id] || {}, set = AN.super ? 'super' : AN.fireball ? 'fireball' : null;
+    const alpha = Math.min(1, (k + 1) / 6, (70 - k) / 10);
+    const look = set ? { anim: { set, i: Math.min(AN[set].length - 1, k < 8 ? 0 : k < 14 ? 1 : 2) } } : { pose: 0 };
+    const y = A.y - (k < 8 ? Math.sin(k / 8 * Math.PI) * 60 : 0);
+    drawFighterImage(f, look, .35 * alpha, A.x - A.face * 24, y, A.face, 'lighter');
+    drawFighterImage(f, look, alpha, A.x, y, A.face);
+  }
+};
+// NUOVO EROE: striscia gigante quando entra il compagno
+const _tagSwap = tagSwap;
+tagSwap = function (side, forced) {
+  const r = _tagSwap(side, forced);
+  if (r) { const f = G.tag.teams[side].m[G.tag.teams[side].act]; G.tagHero = { side, txt: 'NUOVO EROE!', name: f.c.name, id: f.c.id, col: f.c.color, at: G.frame } }
+  return r;
+};
+function drawTagHero() {
+  const B = G.tagHero; if (!B) return; const e = G.frame - B.at; if (e > 75 || e < 0) { if (e > 75) G.tagHero = null; return }
+  const left = B.side === 0, k = Math.min(1, e / 8), out = e > 62 ? (e - 62) / 13 : 0, dir = left ? 1 : -1, y = H * .36;
+  ctx.save(); ctx.translate((left ? -1 : 1) * (1 - k) * W + dir * out * W, 0);
+  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.beginPath(); ctx.moveTo(0, y - 56); ctx.lineTo(W, y - 76); ctx.lineTo(W, y + 44); ctx.lineTo(0, y + 64); ctx.fill();
+  ctx.fillStyle = B.col; ctx.fillRect(0, y + 58 - 10 * 0, W, 6); ctx.fillRect(0, y - 70, W, 6);
+  const pi = IMG.portrait && IMG.portrait[B.id];
+  if (pi) { ctx.save(); ctx.globalAlpha = .9; const s = 150; left ? ctx.drawImage(pi, W * .08, y - s / 2, s, s) : (ctx.translate(W * .92, 0), ctx.scale(-1, 1), ctx.drawImage(pi, 0, y - s / 2, s, s)); ctx.restore() }
+  ctx.translate(W / 2, y); ctx.rotate(-.03);
+  const pop = e < 10 ? 1.6 - e * .06 : 1; ctx.scale(pop, pop);
+  txt(B.txt, 0, -8, 64, '#fff', 'center', 10, '#000', typeof FDRIP !== 'undefined' ? FDRIP : undefined);
+  txt(B.name, 0, 40, 30, B.col, 'center', 6, '#000', typeof FTAG !== 'undefined' ? FTAG : undefined);
+  ctx.restore();
+}

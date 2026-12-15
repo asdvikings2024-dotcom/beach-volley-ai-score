@@ -567,16 +567,16 @@ function drawBars(){
     if(f.comboShow&&G.frame-f.comboShow.at<80){
       const c=f.comboShow,al=Math.min(1,(80-(G.frame-c.at))/20),pop=1+Math.max(0,6-(G.frame-c.at))*.06;
       ctx.save();ctx.globalAlpha=al;
-      const cx=left?60:W-60;ctx.translate(cx,250);ctx.scale(pop,pop);
-      txt(c.n+'',0,0,74,f.c.color,left?'left':'right',8);
-      txt('HIT COMBO',left?4:-4,48,26,'#fff',left?'left':'right',5);
+      const big=Math.min(70,Math.max(0,c.n-2)*8),cx=left?60:W-60,sh=c.n>=5&&G.frame-c.at<10?(Math.random()-.5)*6:0;ctx.translate(cx+sh,250+big*.4);ctx.scale(pop,pop);ctx.rotate(left?-.05:.05);
+      txt(c.n+'',0,0,74+big,c.n>=8&&G.frame%8<4?'#fff':f.c.color,left?'left':'right',8+big/10);
+      txt(c.n>=3?'COLPI!':'HIT COMBO',left?4:-4,48+big*.35,26+big*.25,c.n>=3?'#ffcf2e':'#fff',left?'left':'right',5);
       txt(c.dmg+' DANNI',left?4:-4,78,20,'#ffcf2e',left?'left':'right',4);
       ctx.restore();
     }
   }
   // annuncio combo (GREAT!, FANTASTIC!...)
   const C=G.callout;if(C&&G.frame-C.t<70){const age=G.frame-C.t,left=C.side===0,pop=age<6?1.5-age*.08:1;
-    ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,380);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
+    ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,480);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
     txt(C.txt,0,0,48,'#ffcf2e','center',8,'#c8102e');ctx.restore()}
   // timer
   ctx.save();ctx.fillStyle='rgba(8,10,20,.85)';ctx.fillRect(W/2-46,22,92,72);ctx.strokeStyle='#e9eef7';ctx.lineWidth=2;ctx.strokeRect(W/2-46,22,92,72);ctx.restore();
@@ -701,6 +701,7 @@ function renderInner(){
   let tk=1,tx=W/2,ty=H*.6;
   if(G.freeze>0&&G.freezeBy){tk=1.22;tx=sx(G.freezeBy.x);ty=G.freezeBy.y-G.freezeBy.c.h*.5}
   else if(G.slowmo>0&&G.koWinner!==undefined){const l=G.fighters.find(f=>f.hp<=0);if(l){tk=1.18;tx=sx(l.x);ty=l.y-l.c.h*.4}}
+  else if(typeof hyperZoom==='function'&&hyperZoom()){const vk=hyperZoom();tk=vk.k;tx=vk.x;ty=vk.y}
   else {const vk=replayZoom()||vfxZoom();if(vk){tk=vk.k;tx=vk.x;ty=vk.y}}
   ZOOM.k+=(tk-ZOOM.k)*.12;ZOOM.x+=(tx-ZOOM.x)*.12;ZOOM.y+=(ty-ZOOM.y)*.12;
   ctx.save();
@@ -716,7 +717,7 @@ function renderInner(){
   if(!G.ring){afxDrawBack();drawCrowd()}
   drawCrumble();
   drawAmbientBack();drawWeatherBack();drawSummonBack();drawFatalBack();
-  drawVfxBehind();
+  drawVfxBehind();if(typeof drawHyperBack==='function')drawHyperBack();
   for(const f of fs)zs(f,()=>drawShadow(f));
   // i mostri stanno dietro a TUTTI e due i lottatori: non coprono mai chi viene colpito
   for(const f of fs)zs(f,()=>drawSpirit(f,{oy:f.vis.io?f.vis.io.oy:0}));
@@ -726,6 +727,7 @@ function renderInner(){
   if(typeof drawAssists==='function')drawAssists();
   drawTagWorld();
   if(G.ring){drawRingFront();drawRumbleTags()}
+  if(typeof drawHyperBeams==='function'&&!G.ring)drawHyperBeams();
   for(const p of G.proj)zs(p,()=>drawProjectile(p));
   drawSigFx();
   for(const s of G.sparks)zs(s,()=>drawSpark(s));
@@ -736,12 +738,12 @@ function renderInner(){
   ctx.restore();
   drawFatalFront();
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
-  drawSuperCutin();
+  drawSuperCutin();if(typeof drawHyperFront==='function')drawHyperFront();if(typeof drawTagHero==='function'&&G.tag)drawTagHero();
   drawAdrenaline();
   if(G.phase!=='menu'){if(G.rumble)drawRumbleHUD();else drawBars();if(!G.replay)drawBanner()}
   if(G.training)drawTrainingInfo();
   if(G.ann&&G.frame-G.ann.at<70&&G.phase!=='menu'){const A=G.ann,e=G.frame-A.at,k=Math.min(1,e/6),x=A.side===0?40+(1-k)*-300:W-40+(1-k)*300;
-    ctx.save();ctx.globalAlpha=e<55?1:1-(e-55)/15;ctx.translate(x,335);ctx.rotate(A.side===0?-.05:.05);
+    ctx.save();ctx.globalAlpha=e<55?1:1-(e-55)/15;ctx.translate(x,445);ctx.rotate(A.side===0?-.05:.05);
     txt(A.t,0,0,40,A.col,A.side===0?'left':'right',7,'#000',typeof FDRIP!=='undefined'?FDRIP:undefined);ctx.restore()}
   netOverlay();
 }

@@ -69,7 +69,24 @@ button{font-family:inherit;cursor:pointer}
 .menu button:nth-child(2){animation-delay:.06s}.menu button:nth-child(3){animation-delay:.12s}.menu button:nth-child(4){animation-delay:.18s}.menu button:nth-child(5){animation-delay:.24s}
 @keyframes slidein{from{opacity:0;transform:translateX(40px) skewX(-8deg)}}
 #sel-fig{position:absolute;bottom:0;width:min(34vw,470px);height:78vh;pointer-events:none;z-index:0}
-#select>*:not(#sel-fig){position:relative;z-index:1}
+#select>:where(*:not(#sel-fig):not(.sel-face)){position:relative;z-index:1}
+.sel-face{position:absolute;top:0;bottom:0;width:46vw;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+.sel-face.on{opacity:1}
+.sel-face.l{left:0}.sel-face.r{right:0}
+.sel-face img{position:absolute;top:4vh;height:88vh;opacity:.9;width:auto;max-width:none;filter:saturate(1.15) contrast(1.05);
+  -webkit-mask-image:linear-gradient(var(--fd,90deg),#000 35%,transparent 92%),linear-gradient(#000 70%,transparent 98%);-webkit-mask-composite:source-in;mask-image:linear-gradient(var(--fd,90deg),#000 35%,transparent 92%),linear-gradient(#000 70%,transparent 98%);mask-composite:intersect}
+.sel-face.l img{left:-4vw}.sel-face.r img{right:-4vw;transform:scaleX(-1)}
+.sel-face::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--gd,90deg),color-mix(in srgb,var(--fc,#c8102e) 45%,transparent),transparent 70%);mix-blend-mode:color;pointer-events:none}
+.sel-face.r::after{--gd:270deg}
+.sel-face.pop img{animation:sfpop .32s cubic-bezier(.2,1.5,.4,1)}
+.sel-face.l.pop img{animation-name:sfpopl}.sel-face.r.pop img{animation-name:sfpopr}
+@keyframes sfpopl{from{transform:translateX(-12vw);opacity:.2}}@keyframes sfpopr{from{transform:scaleX(-1) translateX(-12vw);opacity:.2}}
+.sel-face b{position:absolute;top:9vh;font-family:'KOTCDRIP','KOTC',Impact,sans-serif;font-weight:400;font-size:clamp(40px,7vw,110px);line-height:.9;color:var(--fc,#ffcf2e);
+  -webkit-text-stroke:3px #000;text-shadow:5px 6px 0 #000,0 0 30px color-mix(in srgb,var(--fc,#ffcf2e) 60%,transparent);transform:skewX(-10deg);white-space:nowrap}
+.sel-face.l b{left:2vw}.sel-face.r b{right:2vw}
+.sel-face.pop b{animation:sfname .4s cubic-bezier(.2,1.8,.4,1)}@keyframes sfname{from{transform:skewX(-10deg) scale(2.2);opacity:0;filter:blur(6px)}}
+#select:has(.sel-face.on) #sel-fig{opacity:.95}
+@media (max-height:500px){.sel-face{width:50vw}.sel-face img{height:100vh;top:0}.sel-face b{display:none}.sel-face.l{display:none}.sel-face.r img{opacity:.55}}
 @media (max-width:1100px){#sel-fig{opacity:.35}}
 @media (max-height:500px){#sel-fig{display:none}#title-fig{width:40vw;opacity:.9}}
 body.demo #keyhelp,body.demo #touch{display:none!important}
@@ -361,8 +378,8 @@ h2,#select h2,.panel h2,#res-title{font-family:'KOTCDRIP','KOTC',Impact,sans-ser
 #t-logo .tag-line{display:flex;align-items:center;gap:10px;margin-top:10px;letter-spacing:.45em;font-size:clamp(10px,1.1vw,15px);color:#fff}
 #t-logo .tag-line i{flex:0 0 40px;height:2px;background:#ffcf2e}
 #title .title-wrap{display:block;position:absolute;right:max(20px,3vw);top:15vh;width:min(40vw,560px)}
-#title .tmenu{gap:clamp(6px,1.3vh,14px)}
-#title .tmenu button{clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);border-left:none!important;padding:clamp(8px,1.6vh,16px) 9% clamp(8px,1.6vh,16px) 7%!important;font-size:clamp(18px,2.3vw,34px)!important;position:relative;
+#title .tmenu{gap:clamp(4px,.8vh,10px)}
+#title .tmenu button{clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);border-left:none!important;padding:clamp(5px,1.15vh,13px) 9% clamp(5px,1.15vh,13px) 7%!important;font-size:clamp(17px,2.1vw,31px)!important;position:relative;
   background:linear-gradient(90deg,#ffcf2e 0 1.6%,transparent 1.6%),linear-gradient(100deg,rgba(28,28,34,.78),rgba(11,11,15,.62))!important;box-shadow:none;backdrop-filter:blur(2px)}
 #title .tmenu button::after{content:'';position:absolute;right:7%;top:50%;width:36px;height:14px;transform:translateY(-50%) skewX(-30deg);background:repeating-linear-gradient(90deg,#c8102e 0 7px,transparent 7px 13px)}
 #title .tmenu button small{display:none!important;font-size:clamp(11px,1.1vw,15px)!important;letter-spacing:.02em!important;text-transform:none}
@@ -426,6 +443,7 @@ body.touch #t-confirm{display:none}
     <div class="menu tmenu">
       <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
       <button id="b-versus">VERSUS · SFIDE<small>2 giocatori, contro la CPU, sopravvivenza.</small></button>
+      <button id="b-tag">TAG TEAM · 2 CONTRO 2<small>Scegli due lottatori, cambiali al volo, aiuti e super di squadra.</small></button>
       <button id="b-rumble">ROYAL RUMBLE · RING<small>8 lottatori, 4 sul ring: butta tutti fuori dalle corde.</small></button>
       <button id="b-volley">BEACH VOLLEY<small>Un gioco a parte: partita 2 vs 2, 1 vs 1 e tornei.</small></button>
       <button id="b-training">ALLENAMENTO<small>Libero, tutorial guidato e prove combo.</small></button>
@@ -452,6 +470,8 @@ body.touch #t-confirm{display:none}
 </section>
 
 <section id="select" class="screen">
+  <div class="sel-face l" id="sface-l" aria-hidden="true"><img alt=""><b></b></div>
+  <div class="sel-face r" id="sface-r" aria-hidden="true"><img alt=""><b></b></div>
   <canvas id="sel-fig" aria-hidden="true"></canvas>
   <h2 id="select-title">SCEGLI</h2>
   <div id="roster"></div>
@@ -557,31 +577,32 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1273"></script>
-<script src="js/engine.js?v=1273"></script>
-<script src="js/ai.js?v=1273"></script>
-<script src="js/render.js?v=1273"></script>
-<script src="js/fx.js?v=1273"></script>
-<script src="js/vfx.js?v=1273"></script>
-<script src="js/spirit.js?v=1273"></script>
-<script src="js/streethud.js?v=1273"></script>
-<script src="js/fatality.js?v=1273"></script>
-<script src="js/king.js?v=1273"></script>
-<script src="js/assist.js?v=1273"></script>
-<script src="js/volley.js?v=1273"></script>
-<script src="js/crowd.js?v=1273"></script>
-<script src="js/arenafx.js?v=1273"></script>
-<script src="js/replay.js?v=1273"></script>
-<script src="js/tag.js?v=1273"></script>
-<script src="js/tourney.js?v=1273"></script>
-<script src="js/rumble.js?v=1273"></script>
-<script src="js/story.js?v=1273"></script>
-<script src="js/modes.js?v=1273"></script>
-<script src="js/medals.js?v=1273"></script>
-<script src="js/firebase-config.js?v=1273"></script>
-<script src="js/online.js?v=1273"></script>
-<script src="js/pad.js?v=1273"></script>
-<script src="js/net.js?v=1273"></script>
-<script src="js/main.js?v=1273"></script>
+<script src="js/data.js?v=1274"></script>
+<script src="js/engine.js?v=1274"></script>
+<script src="js/ai.js?v=1274"></script>
+<script src="js/render.js?v=1274"></script>
+<script src="js/fx.js?v=1274"></script>
+<script src="js/vfx.js?v=1274"></script>
+<script src="js/spirit.js?v=1274"></script>
+<script src="js/streethud.js?v=1274"></script>
+<script src="js/fatality.js?v=1274"></script>
+<script src="js/hyper.js?v=1274"></script>
+<script src="js/king.js?v=1274"></script>
+<script src="js/assist.js?v=1274"></script>
+<script src="js/volley.js?v=1274"></script>
+<script src="js/crowd.js?v=1274"></script>
+<script src="js/arenafx.js?v=1274"></script>
+<script src="js/replay.js?v=1274"></script>
+<script src="js/tag.js?v=1274"></script>
+<script src="js/tourney.js?v=1274"></script>
+<script src="js/rumble.js?v=1274"></script>
+<script src="js/story.js?v=1274"></script>
+<script src="js/modes.js?v=1274"></script>
+<script src="js/medals.js?v=1274"></script>
+<script src="js/firebase-config.js?v=1274"></script>
+<script src="js/online.js?v=1274"></script>
+<script src="js/pad.js?v=1274"></script>
+<script src="js/net.js?v=1274"></script>
+<script src="js/main.js?v=1274"></script>
 </body>
 </html>
