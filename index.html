@@ -27,7 +27,7 @@ button{font-family:inherit;cursor:pointer}
 .screen.active{display:flex}
 /* --- caricamento --- */
 #loading{align-items:center;justify-content:flex-end;flex-direction:column;gap:18px;padding-bottom:6vh;background:#05070c;overflow:hidden;cursor:pointer}
-#ld-cover{position:absolute;inset:0;background:url(assets/ui/cover.webp) center top/cover no-repeat;animation:ldZoom 16s ease-in-out infinite alternate;transform-origin:50% 35%}
+#ld-cover{position:absolute;inset:0;background:url(assets/ui/cover2.webp) center top/cover no-repeat;animation:ldZoom 16s ease-in-out infinite alternate;transform-origin:50% 35%}
 @keyframes ldZoom{from{transform:scale(1)}to{transform:scale(1.09) translateY(1.5%)}}
 #ld-sweep{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.28) 50%,transparent 58%);animation:ldSweep 4.5s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
 @keyframes ldSweep{0%{transform:translateX(-70%)}55%,100%{transform:translateX(70%)}}
@@ -480,9 +480,9 @@ body.touch #t-confirm{display:none}
 .adm-k{flex-wrap:wrap}
 /* ---- telefono in verticale: schermata iniziale ---- */
 @media (orientation:portrait) and (max-width:820px){
-  #loading{background:radial-gradient(ellipse at 50% 40%,#3a1a52,#12091f 70%)!important;justify-content:flex-end;padding-bottom:max(12vh,env(safe-area-inset-bottom))}
-  #ld-cover{inset:auto 0 auto 0!important;top:max(8vh,env(safe-area-inset-top))!important;height:100vw;background:url(assets/ui/menu_portrait.webp) center top/100% auto no-repeat!important;transform-origin:50% 30%;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
-  #press-start{white-space:nowrap;font-size:8.5vw!important;text-align:center}
+  #ld-cover{background-image:url(assets/ui/cover2_v.webp)!important;background-position:center 40%!important}
+  #ld-logo{width:86vw!important;right:7vw!important;top:max(5vh,calc(env(safe-area-inset-top) + 14px))!important}
+  #press-start{white-space:nowrap;font-size:6.4vw!important;text-align:center;letter-spacing:.06em!important;padding:10px 18px!important}
   #toast{top:max(14px,env(safe-area-inset-top))}
 }
 /* ---- telefono in orizzontale: i sottomenu usano tutto lo schermo ---- */
@@ -497,12 +497,15 @@ body.touch #t-confirm{display:none}
   #vs-menu .panel>button small,#vb-menu .panel>button small,#train-menu .panel>button small,#rumble-menu .panel>button small{display:none!important}
   #vb-prog{font-size:13px}#vb-prog h3,#vb-prog .lvl,#vb-prog b{font-size:20px!important}#vb-prog *{margin-top:2px!important;margin-bottom:2px!important}
 }
+#ld-logo{position:absolute;left:auto;right:max(2.5vw,env(safe-area-inset-right));top:max(1.5vh,env(safe-area-inset-top));width:min(25vw,440px);z-index:2;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));animation:ldLogo 2.4s ease-in-out infinite alternate}
+@keyframes ldLogo{from{transform:scale(1)}to{transform:scale(1.04)}}
+#press-start{background:rgba(0,0,0,.55);padding:10px 26px;border:3px solid #ffcf2e;border-radius:10px}
 </style>
 </head>
 <body data-scr="loading">
 <canvas id="game" aria-label="Arena di combattimento"></canvas>
 
-<section id="loading" class="screen active"><div id="ld-cover"></div><div id="ld-sweep"></div><canvas id="ld-sparks"></canvas><div id="ld-flash"></div><div id="press-start">PREMI START</div><div class="bar"><div id="load-bar"></div></div></section>
+<section id="loading" class="screen active"><div id="ld-cover"></div><img id="ld-logo" src="assets/ui/logo_kotc2.webp" alt="King of the Court · Street Edition"><div id="ld-sweep"></div><canvas id="ld-sparks"></canvas><div id="ld-flash"></div><div id="press-start">PREMI START</div><div class="bar"><div id="load-bar"></div></div></section>
 
 <section id="title" class="screen">
   <canvas id="title-fig" aria-hidden="true"></canvas>
@@ -647,33 +650,33 @@ body.touch #t-confirm{display:none}
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1287"></script>
-<script src="js/engine.js?v=1287"></script>
-<script src="js/ai.js?v=1287"></script>
-<script src="js/render.js?v=1287"></script>
-<script src="js/fx.js?v=1287"></script>
-<script src="js/vfx.js?v=1287"></script>
-<script src="js/spirit.js?v=1287"></script>
-<script src="js/streethud.js?v=1287"></script>
-<script src="js/fatality.js?v=1287"></script>
-<script src="js/vbbox.js?v=1287"></script>
-<script src="js/hyper.js?v=1287"></script>
-<script src="js/king.js?v=1287"></script>
-<script src="js/assist.js?v=1287"></script>
-<script src="js/volley.js?v=1287"></script>
-<script src="js/crowd.js?v=1287"></script>
-<script src="js/arenafx.js?v=1287"></script>
-<script src="js/replay.js?v=1287"></script>
-<script src="js/tag.js?v=1287"></script>
-<script src="js/tourney.js?v=1287"></script>
-<script src="js/rumble.js?v=1287"></script>
-<script src="js/story.js?v=1287"></script>
-<script src="js/modes.js?v=1287"></script>
-<script src="js/medals.js?v=1287"></script>
-<script src="js/firebase-config.js?v=1287"></script>
-<script src="js/online.js?v=1287"></script>
-<script src="js/pad.js?v=1287"></script>
-<script src="js/net.js?v=1287"></script>
-<script src="js/main.js?v=1287"></script>
+<script src="js/data.js?v=1288"></script>
+<script src="js/engine.js?v=1288"></script>
+<script src="js/ai.js?v=1288"></script>
+<script src="js/render.js?v=1288"></script>
+<script src="js/fx.js?v=1288"></script>
+<script src="js/vfx.js?v=1288"></script>
+<script src="js/spirit.js?v=1288"></script>
+<script src="js/streethud.js?v=1288"></script>
+<script src="js/fatality.js?v=1288"></script>
+<script src="js/vbbox.js?v=1288"></script>
+<script src="js/hyper.js?v=1288"></script>
+<script src="js/king.js?v=1288"></script>
+<script src="js/assist.js?v=1288"></script>
+<script src="js/volley.js?v=1288"></script>
+<script src="js/crowd.js?v=1288"></script>
+<script src="js/arenafx.js?v=1288"></script>
+<script src="js/replay.js?v=1288"></script>
+<script src="js/tag.js?v=1288"></script>
+<script src="js/tourney.js?v=1288"></script>
+<script src="js/rumble.js?v=1288"></script>
+<script src="js/story.js?v=1288"></script>
+<script src="js/modes.js?v=1288"></script>
+<script src="js/medals.js?v=1288"></script>
+<script src="js/firebase-config.js?v=1288"></script>
+<script src="js/online.js?v=1288"></script>
+<script src="js/pad.js?v=1288"></script>
+<script src="js/net.js?v=1288"></script>
+<script src="js/main.js?v=1288"></script>
 </body>
 </html>
