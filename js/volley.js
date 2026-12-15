@@ -1159,7 +1159,11 @@ function drawVolleyInner(){
   else if(VB.phase==='point'&&VB.pt<40&&VB.ball&&VB.slowUsed){tk=1.22;tx=VB.ball.x;ty=FLOOR-140}
   else if(VB.phase==='over'&&VB.pt<120&&VB.ball){tk=1.15;tx=VB.ball.x;ty=FLOOR-120}
   else{const vk=typeof vfxZoom==='function'?vfxZoom():null;if(vk){tk=vk.k;tx=vk.x;ty=vk.y}
-    else if((VB.phase==='play'||VB.phase==='serve')&&!VB.vs4){const bx=VB.ball?VB.ball.x:W/2;tk=1.12;tx=W/2+(bx-W/2)*.35;ty=FLOOR-215}}
+    else if((VB.phase==='play'||VB.phase==='serve')&&!VB.vs4){const bx=VB.ball?VB.ball.x:W/2;tk=1.06;tx=W/2+(bx-W/2)*.35;ty=FLOOR-225}}
+  // nessuna testa tagliata: la telecamera tiene sempre dentro la testa (e le braccia alzate) dei giocatori inquadrati
+  if(tk>1.001&&VB.P){const half=H/(2*tk);let top=1e9;for(const p of VB.P){if(Math.abs(p.x-tx)>W/(2*tk)+60)continue;top=Math.min(top,p.y-(typeof charScale==='function'?charScale(p):1)*600*(p.sz||1)-(p.state==='celebrate'||VB.phase!=='play'?40:0))}
+    if(top<1e9){if(top-24<ty-half)ty=top-24+half;
+      if(ty+half<FLOOR+40){const span=FLOOR+40-(top-24);tk=Math.max(1,Math.min(tk,H/span));ty=(FLOOR+40+top-24)/2}}}
   ZOOM.k+=(tk-ZOOM.k)*.14;ZOOM.x+=(tx-ZOOM.x)*.14;ZOOM.y+=(ty-ZOOM.y)*.14;
   // finto 3D: la telecamera si inclina verso chi attacca e "respira" leggermente
   const att=VB.cam&&VB.cam.att||(VB.spc&&VB.freeze>0?VB.spc.p:null),tilt=att&&VB.phase==='play'?-att.face*.055:0;
