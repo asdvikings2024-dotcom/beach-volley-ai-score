@@ -54,12 +54,12 @@ function drawAssists() {
   if (!G.assists || !G.assists.length || typeof drawMonster !== 'function') return;
   for (const a of G.assists) {
     const t = a.t, inK = Math.min(1, t / 10), outK = t > 44 ? Math.max(0, 1 - (t - 44) / 14) : 1;
-    const pose = t < 18 ? 0 : t < 32 ? 2 : 3, h = a.owner.c.h * (t < 18 ? .9 + t / 18 * .35 : 1.25);
+    const pose = t < 10 ? 0 : t < 18 ? 1 : t < 24 ? 2 : t < 28 ? 3 : t < 38 ? 4 : t < 46 ? 1 : 7, h = a.owner.c.h * 1.2, lift = t >= 24 && t < 30 ? Math.sin((t - 24) / 6 * Math.PI) * 60 : 0;
     const x = sx(a.x), y = FLOOR + 30;
     ctx.save(); ctx.globalAlpha = .92 * inK * outK;
     // scia luminosa durante il lancio
     if (t >= 18 && t < 34) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 * outK; const g = ctx.createRadialGradient(x, y - h * .5, 10, x, y - h * .5, h * .7); g.addColorStop(0, a.owner.c.color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - h, y - h * 1.2, h * 2, h * 1.4); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .92 * inK * outK }
-    drawMonster(a.owner.c.id, pose, x, y, h, a.face);
+    drawMonsterM(a.owner.c.id, pose, x, y - lift, h, a.face);
     ctx.restore();
   }
 }
@@ -85,6 +85,7 @@ const LIVE = { ball: null, wave: null, wet: 0, prints: [], grains: [], drops: []
 function liveOn() { return !G.rumble && !G.ring && G.fighters.length === 2 && !(typeof VB !== 'undefined' && VB.on) && !G.replay }
 function liveReset() {
   LIVE.ball = liveOn() && BALL_ARENAS.includes(G.arena) ? { x: STAGE_W / 2 + ((G.round || 1) % 2 ? 140 : -140), y: FLOOR - 28, vx: 0, vy: 0, r: 26, rot: 0, by: null, cool: 0, sp: 0 } : null;
+  if (typeof monM === 'function') for (const f of G.fighters) monM(f.c.id);
   LIVE.wave = null; LIVE.wet = 0; LIVE.next = 900; LIVE.prints = []; LIVE.drops = []; LIVE.kick = [];
   for (const f of G.fighters) { f._lpx = f.x; f._lhp = f.hp; f._lair = false }
 }

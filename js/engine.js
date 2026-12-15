@@ -45,7 +45,7 @@ function driveStep(f){
 function tryParry(a,d,m,pt,fromProj){
   if(d.burnout||airborne(d)||!['idle','walk','crouch','land'].includes(d.state)||m.level==='throw')return false;
   let ok;
-  if(d.control==='cpu'){const k={easy:.02,normal:.05,hard:.1,expert:.17}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.08;ok=canBlock(d,m.level)&&Math.random()<k}
+  if(d.control==='cpu'){const k={easy:.02,normal:.05,hard:.1,expert:.17,master:.3}[typeof APP!=='undefined'?APP.diff:G.difficulty]||.08;ok=canBlock(d,m.level)&&Math.random()<k}
   else ok=G.frame-(m.level==='low'?d.tapD:d.tapF)<=10&&G.frame-(m.level==='low'?d.tapD:d.tapF)>=0;
   if(!ok)return false;
   if(!fromProj){a.hasHit=true;a.contact=false}
@@ -483,7 +483,7 @@ function activeBox(f){
 //  Colpi
 // ------------------------------------------------------------
 // guardia facile: su telefono e in Facile/Normale tenere indietro para sia alti che bassi
-function easyGuard(d){return d.control==='human'&&((typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))||(typeof APP!=='undefined'?APP.diff:G.difficulty)!=='expert')}
+function easyGuard(d){return d.control==='human'&&((typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))||!['expert','master'].includes(typeof APP!=='undefined'?APP.diff:G.difficulty))}
 function canBlock(d,level){
   // guardia in aria (come in Alpha/Marvel): tenendo indietro durante il salto si para tutto tranne le prese
   const airOk=d.control==='human'&&airborne(d)&&(d.state==='air'||d.state==='blockstun')&&level!=='throw';
@@ -573,7 +573,7 @@ function resolveHit(a,d,m,box,hb,fromProj){
   if(airborne(d)||d.state==='launched'){ if(d.juggle>=9)return; d.juggle++ }
   d.combo++;
   const n=d.combo, scale=n<=2?1:Math.max(.3,1-(n-2)*.12);
-  let dmg=Math.round(m.dmg*a.c.dmg*scale*(counter?1.2:punish?1.15:1)*(a.cmd.shortcut&&m.special&&!m.super?.85:1)*(a.aura>0?1.3:1));
+  let dmg=Math.round(m.dmg*a.c.dmg*scale*(counter?1.2:punish?1.15:1)*(a.cmd.shortcut&&m.special&&!m.super?.85:1)*(a.aura>0?1.3:1)*(G.difficulty==='master'&&a.control==='cpu'?1.2:1));
   d.hp-=dmg; d.comboDmg=(n===1?0:d.comboDmg)+dmg; d.redDelay=40; d.flash=5;
   if(d.state!=='dizzy'){d.dz+=dmg;d.dzT=0}
   d.vis.hit=10;d.vis.hitK=m.super?1:m.heavy?.85:.45;d.vis.gut=!!(m.box&&m.box.y>-235)||m.level==='low';

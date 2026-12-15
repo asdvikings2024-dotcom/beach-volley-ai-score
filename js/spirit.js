@@ -155,3 +155,23 @@ function drawSpirit(f,L){
     txt(SPIRIT[f.c.id].name,Math.max(160,Math.min(W-160,bx)),Math.max(160,by-f.c.h*sc*.98),30,col,'center',6);ctx.restore();
   }
 }
+// ---------- mostri animati (tavole M: 8 pose in griglia 4x2) ----------
+// 0 esce dalla sabbia · 1 ruggisce · 2 carica · 3 balzo · 4 colpo · 5 attacco speciale · 6 respinto · 7 sprofonda
+IMG.mon = {};
+function monM(id) {
+  if (IMG.mon[id] === undefined) { IMG.mon[id] = null; loadImg(`assets/spirits/${id}_m.webp?v=1`).then(v => { if (v) IMG.mon[id] = v }) }
+  return IMG.mon[id];
+}
+function drawMonsterM(id, fr, x, y, h, face) {
+  const M = monM(id);
+  if (!M) return drawMonster(id, [0, 1, 2, 3, 3, 1, 0, 0][fr] || 0, x, y, h, face);
+  const cw = M.width / 4, ch = M.height / 2, s = h / ch * 1.08, w = cw * s;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.drawImage(M, (fr % 4) * cw, Math.floor(fr / 4) * ch, cw, ch, -w / 2, -ch * s, w, ch * s);
+  ctx.restore(); return true;
+}
+// sequenza tipo: esce, ruggisce, carica, balza, colpisce, (speciale), sprofonda
+function monSeq(t, T, special) {
+  const k = t / T;
+  return k < .1 ? 0 : k < .28 ? 1 : k < .4 ? 2 : k < .48 ? 3 : k < .78 ? (special && k > .58 ? 5 : 4) : k < .88 ? 1 : 7;
+}

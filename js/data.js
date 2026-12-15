@@ -215,4 +215,5 @@ const DIFFICULTY={
   normal:{name:'NORMALE',  block:.3,  aa:.25, punish:.28, combo:2, react:20, aggro:.45, fireball:.35},
   hard:  {name:'DIFFICILE',block:.55, aa:.55, punish:.6,  combo:4, react:12, aggro:.58, fireball:.48},
   expert:{name:'CAMPIONE', block:.8,  aa:.8,  punish:.88, combo:5, react:7,  aggro:.72, fireball:.6},
+  master:{name:'ESPERTO',  block:.96, aa:.95, punish:.98, combo:6, react:3,  aggro:.8,  fireball:.66},
 };
