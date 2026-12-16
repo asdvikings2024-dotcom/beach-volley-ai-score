@@ -214,7 +214,7 @@ drawTagWorld = function () {
   for (const A of hy) {
     const f = A.mate, k = A.t, AN = ANIM[f.c.id] || {}, set = AN.super ? 'super' : AN.fireball ? 'fireball' : null;
     const alpha = Math.min(1, (k + 1) / 6, (70 - k) / 10);
-    const look = set ? { anim: { set, i: Math.min(AN[set].length - 1, k < 8 ? 0 : k < 14 ? 1 : 2) } } : { pose: 0 };
+    const look = set ? { anim: { set, i: AN[set].length >= 8 ? (k < 8 ? 0 : k < 14 ? 3 : 4) : Math.min(AN[set].length - 1, k < 8 ? 0 : k < 14 ? 1 : 2) } } : { pose: 0 };
     const y = A.y - (k < 8 ? Math.sin(k / 8 * Math.PI) * 60 : 0);
     drawFighterImage(f, look, .35 * alpha, A.x - A.face * 24, y, A.face, 'lighter');
     drawFighterImage(f, look, alpha, A.x, y, A.face);

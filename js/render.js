@@ -138,7 +138,7 @@ function animLook(f,L){
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
-    case 'superRush': if(A.super)use('super',f.rushHits?(f.rushHits%2?2:1):1); break;
+    case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
       if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
       const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
@@ -159,6 +159,9 @@ function animLook(f,L){
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
       if(m.key==='throw'&&seq('throw',0,0,0))break;
       if(m.super&&A.super){
+        if(A.super.length>=8){const k=Math.min(3,Math.floor(t/Math.max(1,m.su)*4));   // concentrazione, carica, grido, scatto
+          if(m.superRush){use('super',t<m.su?k:3);break}
+          use('super',t<m.su?k:t<m.su+m.ac?4:t<m.su+m.ac+10?(t<m.su+m.ac+5?5:6):7);break}
         if(m.superRush){use('super',t<m.su?0:3);break}
         if(seq('super',0,2,t<m.su+m.ac+12?2:3))break;
       }
@@ -175,7 +178,7 @@ function animLook(f,L){
     case 'hitstun': {const HS=f.vis.gut?A.hitB:A.hitH; if(HS&&HS.length>=5&&f.stun<900){use(f.vis.gut?'hitB':'hitH',f.stun<=4?4:f.stun<=10?3:f.t<3?1:2);L.rot=0;break}} if(f.stun<=4&&f.stun<900)use('hit',2);else{const g=f.vis.gut;use('hit',g?(f.t<3?0:1):0);L.rot=(g?.07:-.09)*Math.min(1,f.vis.hit/6+.3)*(f.vis.hitK+.4)} break;
     case 'dizzy': if(A.hitB&&A.hitB.length>=5){use('hitB',f.t<6?3:2);break} use('hit',f.t<6?2:1); break;
     case 'taunt': if(A.taunt)use('taunt',f.t<12?0:f.t<44?1:2); else use('win',f.t<12?0:1); break;
-    case 'powerup': if(A.super)use('super',0); else use('win',1); break;
+    case 'powerup': if(A.super)use('super',A.super.length>=8?(Math.floor(f.t/10)%2?1:2):0); else use('win',1); break;
     case 'launched':{
       const F=A.fall; if(!F)break;
       if(f.out){use('fall',1);L.rot=-f.t*.09;break}
