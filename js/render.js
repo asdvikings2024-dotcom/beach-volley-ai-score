@@ -134,7 +134,7 @@ function animLook(f,L){
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
       if(f.state==='crouch'){if(A.crouch)use('crouch',f.t<3?0:1);break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;
-    case 'blockstun': if(A.block)use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0); break;
+    case 'blockstun': if(A.block){if(A.block.length>=6)use('block',f.crouching?(f.t<3?4:f.stun>3?5:3):(f.t<3?1:f.stun>3?1:2));else use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0)} break;
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
@@ -143,8 +143,8 @@ function animLook(f,L){
       if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
       const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
-    case 'land': if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
-    case 'air': use('jump',f.vy<-7?1:f.vy<5?2:3); break;
+    case 'land': if(A.jump&&A.jump.length>=6&&f.t<4)use('jump',5); else if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
+    case 'air': if(A.jump&&A.jump.length>=6)use('jump',f.vy<-9?1:f.vy<-3?2:f.vy<3?3:4); else use('jump',f.vy<-7?1:f.vy<5?2:3); break;
     case 'attack':{
       if(!m)break;
       if(m.techSet&&A[m.techSet]){const S=m.techSet,n=A[S].length,acts=m.acts||[m.act??3],first=acts[0],last=acts[acts.length-1];
@@ -409,9 +409,20 @@ function drawSigTrail(id,x,y,dir,len,al,ang){const S=IMG.sig&&IMG.sig[id];if(!S|
 function drawSigImpact(id,x,y,size,al,rot){const S=IMG.sig&&IMG.sig[id];if(!S||!S.i)return false;const im=S.i,w=size,h=size*im.height/im.width;
   ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true}
 function drawSigFx(){if(!G.sigFx)return;for(const s of G.sigFx){const k=s.t/s.life,pop=k<.15?.5+k/.15*.6:1.1+k*.25;drawSigImpact(s.id,sx(s.x),s.y,s.size*pop,k<.6?1:1-(k-.6)/.4,s.rot)}}
+// colpi di energia disegnati (fuoco, energia blu, palla di fuoco, fulmine viola, energia verde)
+const FXP={img:null,ok:false};
+function fxpLoad(){if(FXP.img)return;FXP.img=new Image();FXP.img.onload=()=>FXP.ok=true;FXP.img.src='assets/ui/fxproj.webp?v=2'}
+function fxpRow(p){if(p.super)return 2;const col=(p.owner&&p.owner.c.color)||'#ff8b3d';const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(col);if(!m)return 0;
+  const r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16),mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<40)return 1;
+  let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;if(h<0)h+=360;
+  return h<55||h>=335?0:h<160?4:h<255?1:3}
+function drawFxProj(p,x,y,flip){fxpLoad();if(!FXP.ok)return false;const t=p.t||0,fr=t<3?0:t<6?1:t<9?2:(Math.floor(t/4)%2?3:4),row=fxpRow(p);
+  const w=p.size*(p.super?4.4:3.3),h=w/2;ctx.save();ctx.translate(x,y);ctx.scale(flip<0?-1:1,1);
+  ctx.drawImage(FXP.img,fr*256,row*128,256,128,-w*.84,-h/2,w,h);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;ctx.drawImage(FXP.img,fr*256,row*128,256,128,-w*.84,-h/2,w,h);ctx.restore();return true}
 function drawProjectile(p){
   if(p.fx==='none')return;
-  const x=sx(p.x),y=p.y,flip=Math.sign(p.vx);
+  const x=sx(p.x),y=p.y,flip=Math.sign(p.vx)||1;
+  if(drawFxProj(p,x,y,flip))return;
   if(p.owner&&drawSigTrail(p.owner.c.id,x+flip*p.size*.4,y,flip,(p.super?620:420)*(p.size/90),1)){if(p.super)kiCell(1,x,y,p.size*.8,G.frame*.2,1,.55);return}
   if(p.fx===0){ // cometa
     kiCell(0,x-flip*p.size*.25,y,p.size*1.6,0,flip,.95);
