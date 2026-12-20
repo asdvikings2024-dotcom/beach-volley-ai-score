@@ -309,8 +309,8 @@ function setupTouch(){
     const k=el.dataset.btn;
     const keys=k==='DR'?['HP','HK']:k==='TE'?['HK']:[k];   // DRIVE = PF+CF insieme; TECNICA = CF con la tecnica (← per la seconda)
     if(k==='GU'){el.addEventListener('touchstart',e=>{e.preventDefault();window.GUARD_ON=1;el.classList.add('on')},{passive:false});const offG=e=>{e.preventDefault();window.GUARD_ON=0;el.classList.remove('on')};el.addEventListener('touchend',offG,{passive:false});el.addEventListener('touchcancel',offG,{passive:false});return}
-    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;for(const q of keys){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
-    const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;el.classList.remove('on')};
+    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;if(k==='LK'&&document.body.classList.contains('tsimple')&&(TOUCH.l||TOUCH.r)&&!TOUCH.d)ks=['HK'];el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+    const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;TOUCH.HK=k==='LK'?0:TOUCH.HK;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
 }
@@ -696,7 +696,7 @@ let acc=0,lastT=0;
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
-  acc+=dt*(APP.speed||.84);let steps=0;
+  acc+=dt*(APP.speed||1);let steps=0;
   while(acc>=1/60&&steps<4){acc-=1/60;steps++;lerpSnap();fixedStep()}
   padPoll();
   if(G.phase!=='menu'){const a=Math.min(1,acc*60);lerpApply(a);try{render()}finally{lerpRestore()}}
@@ -859,9 +859,9 @@ async function boot(){
   await loadAll();spiritLoad();loadAnimBg();
   await splashWait();
   $('#loading').classList.remove('active');show('title');
-  try{APP.speed=+localStorage.getItem('kotc-speed3')||.84}catch(e){APP.speed=.84}
+  try{APP.speed=+localStorage.getItem('kotc-speed4')||1}catch(e){APP.speed=1}
   document.querySelectorAll('[data-speed]').forEach(b=>{b.classList.toggle('sel',+b.dataset.speed===APP.speed);b.onclick=()=>{APP.speed=+b.dataset.speed;
-    try{localStorage.setItem('kotc-speed3',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
+    try{localStorage.setItem('kotc-speed4',APP.speed)}catch(e){}document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('sel',x===b))}});
   document.querySelectorAll('[data-diff]').forEach(b=>{b.classList.toggle('sel',b.dataset.diff===APP.diff);b.onclick=()=>{APP.diff=b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b))}});
   $('#b-arcade').onclick=()=>{initAudio();openSelect('arcade')};
   $('#b-versus').onclick=()=>{initAudio();show('vs-menu');updatePadInfo()};
@@ -1006,3 +1006,6 @@ function firstTimeTip(){
 {const rb=document.getElementById('rot-back');if(rb)rb.onclick=()=>{try{initAudio()}catch(e){}
   if(!APP.screen&&G.phase!=='menu'){pause(true);return}   // in partita: si apre la pausa (lì c'è MENU)
   try{if(typeof stopDemo==='function')stopDemo()}catch(e){}APP.selecting=0;if(APP.screen!=='pause')show('title')}}
+// tasti semplici (6) o completi (tutti); di base semplici
+{const setT=s=>{document.body.classList.toggle('tsimple',s);try{localStorage.setItem('kotc-tasti',s?'s':'f')}catch(e){}document.querySelectorAll('.tasti-toggle').forEach(b=>b.textContent=s?'TASTI: SEMPLICI':'TASTI: COMPLETI')};
+ let s=true;try{s=localStorage.getItem('kotc-tasti')!=='f'}catch(e){}setT(s);document.querySelectorAll('.tasti-toggle').forEach(b=>b.onclick=()=>setT(!document.body.classList.contains('tsimple')))}

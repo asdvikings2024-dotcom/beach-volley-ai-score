@@ -140,6 +140,8 @@ function animLook(f,L){
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
+      // indietro: stessa camminata in guardia ma al contrario e più lenta (come Street Fighter)
+      if(!fwd&&A.walk){const n=A.walk.length;use('walk',n-1-Math.floor(G.frame/7)%n);L.lift=0;break}
       if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
       const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
