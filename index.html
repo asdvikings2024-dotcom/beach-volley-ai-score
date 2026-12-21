@@ -14,7 +14,7 @@
 <title>King of the Court — Street Edition</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <style>
-@font-face{font-family:'KOTC';src:url(assets/ui/fonts/Knewave.woff) format('woff')}@font-face{font-family:'KOTCDRIP';src:url(assets/ui/fonts/RubikWetPaint.woff) format('woff')}@font-face{font-family:'KOTCTAG';src:url(assets/ui/fonts/SedgwickAveDisplay.woff) format('woff')}@font-face{font-family:'KOTCDIRT';src:url(assets/ui/fonts/RubikDirt.woff) format('woff')}
+@font-face{font-family:'KOTCX';src:url(assets/ui/fonts/Anton.woff) format('woff');font-display:swap}@font-face{font-family:'KOTC';src:url(assets/ui/fonts/Knewave.woff) format('woff')}@font-face{font-family:'KOTCDRIP';src:url(assets/ui/fonts/RubikWetPaint.woff) format('woff')}@font-face{font-family:'KOTCTAG';src:url(assets/ui/fonts/SedgwickAveDisplay.woff) format('woff')}@font-face{font-family:'KOTCDIRT';src:url(assets/ui/fonts/RubikDirt.woff) format('woff')}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* scritte piccole: corsivo spesso e pulito, leggibile sul telefono */
 :root{--fclean:"Arial Black","Helvetica Neue",Arial,system-ui,sans-serif}
@@ -528,29 +528,30 @@ body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btn
 body.tsimple:not(.volley) #t-btns [data-btn=LP]::after{content:'PUGNO'}body.tsimple:not(.volley) #t-btns [data-btn=HP]::after{content:'FORTE'}body.tsimple:not(.volley) #t-btns [data-btn=SP]::after{content:'SPECIALE'}body.tsimple:not(.volley) #t-btns [data-btn=LK]::after{content:'CALCIO'}
 body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19px);font-weight:900;letter-spacing:.02em}
 </style>
+<link rel="stylesheet" href="stage.css?v=1298">
 </head>
 <body data-scr="loading">
 <canvas id="game" aria-label="Arena di combattimento"></canvas>
 
 <section id="loading" class="screen active"><div id="ld-cover"></div><img id="ld-logo" src="assets/ui/logo_kotc2.webp" alt="King of the Court · Street Edition"><div id="ld-sweep"></div><canvas id="ld-sparks"></canvas><div id="ld-flash"></div><div id="press-start">PREMI START</div><div class="bar"><div id="load-bar"></div></div></section>
 
-<section id="title" class="screen">
+<section id="title" class="screen stg-scr"><div class="stg"><img class="stg-bg" src="assets/ui/st_title.webp" alt="">
   <canvas id="title-fig" aria-hidden="true"></canvas>
   <div id="t-logo"><img class="t-logo-img" src="assets/ui/logo_kotc2.webp" alt="King of the Court · Street Edition"><div id="crown-tag" style="display:none">👑 RE DEL COURT</div><div id="f-daily"></div></div>
   <div class="title-wrap">
     <div class="menu tmenu">
-      <button id="b-arcade" class="primary">ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
-      <button id="b-versus">VERSUS · SFIDE<small>2 giocatori, contro la CPU, sopravvivenza.</small></button>
-      <button id="b-tag">TAG TEAM · 2 CONTRO 2<small>Scegli due lottatori, cambiali al volo, aiuti e super di squadra.</small></button>
-      <button id="b-rumble">ROYAL RUMBLE · RING<small>8 lottatori, 4 sul ring: butta tutti fuori dalle corde.</small></button>
-      <button id="b-volley">BEACH VOLLEY<small>Un gioco a parte: partita 2 vs 2, 1 vs 1 e tornei.</small></button>
-      <button id="b-training">ALLENAMENTO<small>Libero, tutorial guidato e prove combo.</small></button>
-      <button id="b-help">COMANDI E MOSSE<small>Tastiera, joypad, touch e lista mosse.</small></button>
+      <button id="b-arcade" class="primary"><i class="ico" style="--ico:url(assets/ui/ico/arcade.webp)"></i>ARCADE · STORIA<small>Rivale, boss e finale diversi per ogni lottatore.</small></button>
+      <button id="b-versus"><i class="ico" style="--ico:url(assets/ui/ico/versus.webp)"></i>VERSUS · SFIDE<small>2 giocatori, contro la CPU, sopravvivenza.</small></button>
+      <button id="b-tag"><i class="ico" style="--ico:url(assets/ui/ico/tag.webp)"></i>TAG TEAM · 2 CONTRO 2<small>Scegli due lottatori, cambiali al volo, aiuti e super di squadra.</small></button>
+      <button id="b-rumble"><i class="ico" style="--ico:url(assets/ui/ico/rumble.webp)"></i>ROYAL RUMBLE · RING<small>8 lottatori, 4 sul ring: butta tutti fuori dalle corde.</small></button>
+      <button id="b-volley"><i class="ico" style="--ico:url(assets/ui/ico/volley.webp)"></i>BEACH VOLLEY<small>Un gioco a parte: partita 2 vs 2, 1 vs 1 e tornei.</small></button>
+      <button id="b-training"><i class="ico" style="--ico:url(assets/ui/ico/train.webp)"></i>ALLENAMENTO<small>Libero, tutorial guidato e prove combo.</small></button>
+      <button id="b-help"><i class="ico" style="--ico:url(assets/ui/ico/help.webp)"></i>COMANDI E MOSSE<small>Tastiera, joypad, touch e lista mosse.</small></button>
     </div>
   </div>
   <div id="t-opts">
-    <button id="to-diff" title="Difficoltà">DIFFICOLTÀ: <b>NORMALE</b></button>
-    <button id="to-speed" title="Velocità">VELOCITÀ: <b>CLASSICA</b></button>
+    <button id="to-diff" title="Difficoltà"><i class="ico" style="--ico:url(assets/ui/ico/diff.webp)"></i>DIFFICOLTÀ: <b>NORMALE</b></button>
+    <button id="to-speed" title="Velocità"><i class="ico" style="--ico:url(assets/ui/ico/speed.webp)"></i>VELOCITÀ: <b>CLASSICA</b></button>
     <button id="to-music" class="ic" title="Musica">🔊</button>
     <button id="to-set" class="ic" title="Impostazioni">⚙</button>
     <button id="to-trophy" class="ic" title="Medaglie e classifiche">🏆</button>
@@ -559,18 +560,19 @@ body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19p
     <button id="to-full" class="ic" title="Schermo intero">⛶</button>
   </div>
   <div id="t-sponsor"><b>SPONSOR UFFICIALI</b><div class="sp-track"><div class="sp-row"><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i><span class="spl" style="width:73.0px;background-position:-0.0px 0;transform:rotate(-4deg)"></span><i>★</i><span class="spl" style="width:46.0px;background-position:-76.5px 0;transform:rotate(3deg)"></span><i>★</i><span class="spl" style="width:39.2px;background-position:-126.1px 0;transform:rotate(-2deg)"></span><i>★</i><span class="spl" style="width:134.4px;background-position:-168.9px 0;transform:rotate(2deg)"></span><i>★</i><span class="spl" style="width:59.3px;background-position:-306.9px 0;transform:rotate(-3deg)"></span><i>★</i><span class="spl" style="width:77.3px;background-position:-369.8px 0;transform:rotate(4deg)"></span><i>★</i></div></div></div>
-  <div id="t-confirm"><kbd>⏎</kbd> CONFERMA</div>
+  <div id="t-confirm" role="button" tabindex="-1"><kbd>⏎</kbd> CONFERMA</div>
+
+</div>
   <div id="t-settings"><div class="panel menu"><h2>IMPOSTAZIONI</h2>
     <div class="diff"><button data-diff="easy">FACILE</button><button data-diff="normal">NORMALE</button><button data-diff="hard">DIFFICILE</button><button data-diff="expert">CAMPIONE</button><button data-diff="master" class="d-master">ESPERTO ☠</button></div>
     <div class="diff speed"><button data-speed="0.85">LENTA</button><button data-speed="1">CLASSICA</button><button data-speed="1.15">TURBO</button></div>
     <div class="small-row"><button class="music-toggle">♪ MUSICA ON</button><button class="voice-toggle">VOCE ON</button><button class="fx-toggle">EFFETTI: MASSIMI</button><button class="touch-toggle">TASTI A SCHERMO</button><button class="tasti-toggle">TASTI: SEMPLICI</button><button id="b-records">RECORD</button><button id="b-medals">🏅 MEDAGLIE</button><button id="b-account" style="display:none">👤 ACCEDI</button><button id="b-leader" style="display:none">🏆 CLASSIFICHE</button><button id="b-full">⛶ SCHERMO INTERO</button></div>
     <p id="fx-note" class="fx-note"></p>
     <button id="ts-close" class="primary">CHIUDI</button>
-  </div></div>
-</section>
+  </div></div></section>
 
-<section id="select" class="screen">
-  <div class="sel-face l" id="sface-l" aria-hidden="true"><img alt=""><b></b></div>
+<section id="select" class="screen stg-scr"><div class="stg"><img class="stg-bg" src="assets/ui/st_sel.webp" alt=""><button class="stg-back" id="sel-back" aria-label="Indietro">INDIETRO</button>
+  <div class="sel-face l" id="sface-l" aria-hidden="true"><img alt=""><b></b><em></em></div>
   <div class="sel-face r" id="sface-r" aria-hidden="true"><img alt=""><b></b></div>
   <canvas id="sel-fig" aria-hidden="true"></canvas>
   <h2 id="select-title">SCEGLI</h2>
@@ -580,7 +582,7 @@ body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19p
   <div id="sel-nav"><button id="sel-prev" aria-label="precedente">‹</button><button id="sel-ok">SCEGLI ▸</button><button id="sel-next" aria-label="successivo">›</button></div>
   <div id="arena-pick"><button id="ar-prev">‹</button><span id="ar-name"></span><button id="ar-next">›</button></div>
   <div class="hint">frecce per scegliere · INVIO o PUGNO per confermare · ESC per tornare · su telefono tocca due volte</div>
-</section>
+</div></section>
 
 <section id="vs" class="screen">
   <div class="side l"><img class="vs-mon" id="vs-lm" alt=""><div class="vs-card"><div class="vs-back"><span>👑</span></div><img id="vs-l" alt=""></div><div class="name"><span id="vs-ln"></span><q id="vs-lq"></q></div></div>
@@ -588,15 +590,20 @@ body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19p
   <div class="big">VS</div><div id="vs-info"></div>
 </section>
 
-<section id="vs-menu" class="screen"><div class="panel menu"><h2>VERSUS · SFIDE</h2>
-  <button data-vs="cpu" class="primary">CONTRO LA CPU<small>Scegli tu lottatore, avversario e arena. Giochi con tutti i tasti.</small></button>
-  <button data-vs="two">2 GIOCATORI<small>Stessa tastiera (W A S D contro frecce) o con i joypad.</small></button>
-  <button data-vs="tagcpu">TAG TEAM 2 CONTRO 2<small>Scegli due lottatori: cambiali durante l’incontro e chiama il compagno in aiuto.</small></button>
-  <button data-vs="tag2">TAG TEAM · 2 GIOCATORI<small>Due squadre da due, ognuno col suo joypad o metà tastiera.</small></button>
-  <button data-vs="tourney">TORNEO<small>Da 4 a 8 giocatori, umani o CPU, con il tabellone a eliminazione.</small></button>
-  <button data-vs="net">TRA DUE TELEFONI<small>Ognuno sul suo telefono o tablet, collegati tra loro. Stesso Wi-Fi o hotspot.</small></button>
-  <button data-vs="survival">SOPRAVVIVENZA<small>Una sola barra di vita: quanti avversari riesci a battere?</small></button>
-  <button class="back">INDIETRO</button><div id="pad-info" class="hint" style="text-align:center;margin-top:6px"></div></div></section>
+<section id="vs-menu" class="screen stg-scr"><div class="stg"><img class="stg-bg" src="assets/ui/st_vs.webp" alt=""><h2 class="stg-h">VERSUS · SFIDE</h2>
+  <div class="vs-cards">
+  <button data-vs="cpu" class="primary"><i class="ico" style="--ico:url(assets/ui/ico/cpu.webp)"></i><span class="vc-t">CONTRO LA CPU<small>Scegli tu lottatore, avversario e arena. Giochi con tutti i tasti.</small></span></button>
+  <button data-vs="two"><i class="ico" style="--ico:url(assets/ui/ico/two.webp)"></i><span class="vc-t">2 GIOCATORI<small>Stessa tastiera (W A S D contro frecce) o con i joypad.</small></span></button>
+  <button data-vs="tagcpu"><i class="ico" style="--ico:url(assets/ui/ico/tagcpu.webp)"></i><span class="vc-t">TAG TEAM · 2 CONTRO 2<small>Scegli due lottatori: cambiali durante l’incontro e chiama il compagno in aiuto.</small></span></button>
+  <button data-vs="tag2"><i class="ico" style="--ico:url(assets/ui/ico/tag2.webp)"></i><span class="vc-t">TAG TEAM · 2 GIOCATORI<small>Due squadre da due, ognuno col suo joypad o metà tastiera.</small></span></button>
+  <button data-vs="tourney"><i class="ico" style="--ico:url(assets/ui/ico/tourney.webp)"></i><span class="vc-t">TORNEO<small>Da 4 a 8 giocatori, umani o CPU, con il tabellone a eliminazione.</small></span></button>
+  <button data-vs="net"><i class="ico" style="--ico:url(assets/ui/ico/net.webp)"></i><span class="vc-t">TRA DUE TELEFONI<small>Ognuno sul suo telefono o tablet, collegati tra loro. Stesso Wi-Fi o hotspot.</small></span></button>
+  <button data-vs="survival"><i class="ico" style="--ico:url(assets/ui/ico/survival.webp)"></i><span class="vc-t">SOPRAVVIVENZA<small>Una sola barra di vita: quanti avversari riesci a battere?</small></span></button>
+  <div class="vs-pad"><i class="ico" style="--ico:url(assets/ui/ico/pad.webp)"></i><b>JOYPAD</b><span id="pad-info"></span></div>
+  </div>
+  <button class="stg-ok" aria-label="Conferma">CONFERMA</button>
+  <button class="back stg-back" aria-label="Indietro">INDIETRO</button>
+</div></section>
 
 <section id="vb-menu" class="screen"><div class="panel menu"><h2>BEACH VOLLEY</h2>
   <div id="vb-prog"></div>
@@ -677,33 +684,33 @@ body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19p
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1297"></script>
-<script src="js/engine.js?v=1297"></script>
-<script src="js/ai.js?v=1297"></script>
-<script src="js/look.js?v=1297"></script><script src="js/render.js?v=1297"></script>
-<script src="js/fx.js?v=1297"></script>
-<script src="js/vfx.js?v=1297"></script>
-<script src="js/spirit.js?v=1297"></script>
-<script src="js/streethud.js?v=1297"></script>
-<script src="js/fatality.js?v=1297"></script>
-<script src="js/vbbox.js?v=1297"></script>
-<script src="js/hyper.js?v=1297"></script>
-<script src="js/king.js?v=1297"></script>
-<script src="js/assist.js?v=1297"></script>
-<script src="js/volley.js?v=1297"></script>
-<script src="js/crowd.js?v=1297"></script>
-<script src="js/arenafx.js?v=1297"></script>
-<script src="js/replay.js?v=1297"></script>
-<script src="js/tag.js?v=1297"></script>
-<script src="js/tourney.js?v=1297"></script>
-<script src="js/rumble.js?v=1297"></script>
-<script src="js/story.js?v=1297"></script>
-<script src="js/modes.js?v=1297"></script>
-<script src="js/medals.js?v=1297"></script>
-<script src="js/firebase-config.js?v=1297"></script>
-<script src="js/online.js?v=1297"></script>
-<script src="js/pad.js?v=1297"></script>
-<script src="js/net.js?v=1297"></script>
-<script src="js/main.js?v=1297"></script>
+<script src="js/data.js?v=1298"></script>
+<script src="js/engine.js?v=1298"></script>
+<script src="js/ai.js?v=1298"></script>
+<script src="js/look.js?v=1298"></script><script src="js/render.js?v=1298"></script>
+<script src="js/fx.js?v=1298"></script>
+<script src="js/vfx.js?v=1298"></script>
+<script src="js/spirit.js?v=1298"></script>
+<script src="js/streethud.js?v=1298"></script>
+<script src="js/fatality.js?v=1298"></script>
+<script src="js/vbbox.js?v=1298"></script>
+<script src="js/hyper.js?v=1298"></script>
+<script src="js/king.js?v=1298"></script>
+<script src="js/assist.js?v=1298"></script>
+<script src="js/volley.js?v=1298"></script>
+<script src="js/crowd.js?v=1298"></script>
+<script src="js/arenafx.js?v=1298"></script>
+<script src="js/replay.js?v=1298"></script>
+<script src="js/tag.js?v=1298"></script>
+<script src="js/tourney.js?v=1298"></script>
+<script src="js/rumble.js?v=1298"></script>
+<script src="js/story.js?v=1298"></script>
+<script src="js/modes.js?v=1298"></script>
+<script src="js/medals.js?v=1298"></script>
+<script src="js/firebase-config.js?v=1298"></script>
+<script src="js/online.js?v=1298"></script>
+<script src="js/pad.js?v=1298"></script>
+<script src="js/net.js?v=1298"></script>
+<script src="js/main.js?v=1298"></script>
 </body>
 </html>

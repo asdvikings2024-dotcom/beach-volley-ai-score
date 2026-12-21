@@ -336,7 +336,7 @@ function buildSelect(){
   const grid=$('#roster');grid.innerHTML='';
   CHARS.forEach((c,i)=>{
     const el=document.createElement('button');el.className='card';el.dataset.i=i;el.style.setProperty('--c',c.color);
-    el.innerHTML=`<img src="assets/chars/${c.id}/card.webp" alt="${c.name}"><b>${c.name}</b><span class="tag"></span>`;
+    el.innerHTML=`<img src="assets/chars/${c.id}/portrait.webp" alt="${c.name}"><b style="--nl:${c.name.length}">${c.name}</b><span class="tag"></span>`;
     el.onclick=()=>{initAudio();
       if(APP.dual){const D=APP.dual,pl=D.ready[0]?1:0;if(D.ready[pl])return;if(D.cur[pl]===i)dualAct(pl,'ok');else{D.cur[pl]=i;APP.cursor=i;APP.dualLast=pl;highlight();sfx('menu_move',1,.5)}return}
       if(APP.cursor===i){pick()}else{APP.cursor=i;highlight();sfx('menu_move',1,.5)}};
@@ -376,10 +376,11 @@ function dossier(i){
   const S=c.stats||{v:5,p:5,r:5},pw=S.p/2,sp=S.v/2,df=S.r/2,LV=typeof charLevel==='function'?charLevel(c.id):1,lvR=typeof charRec==='function'?charRec(c.id):{xp:0},lvTxt=`<small class="lvl">LIVELLO ${LV}${LV<10?` · ${lvR.xp}/${chNeed(LV)} XP`:' · MAX'}</small>`;
   const list=Object.values(s).map(x=>x.name).concat([c.super.name+' (SUPER)']);
   if(APP.mode==='volley'&&typeof VB_ST!=='undefined'){const v=VB_ST[c.id]||[3,3,3,3],g=VB_SIG[c.id]||['SCHIACCIATA'];
-    return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>Beach volley</small>${lvTxt}
+    return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><div class="dh"><h3 style="color:${c.color}">${c.name}</h3><small class="sty">Beach volley</small></div>${lvTxt}
     ${st('POTENZA',v[0])}${st('SALTO',v[1])}${st('DIFESA',v[2])}${st('MURO',v[3])}<ul><li>Schiacciata firmata: <b>${g[0]}</b></li></ul><button id="pal-btn" class="locked" style="display:none"></button></div>`}
-  return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><h3 style="color:${c.color}">${c.name}</h3><small>${c.style}</small>${lvTxt}
-    ${st('POTENZA',pw,S.p)}${st('VELOCITÀ',sp,S.v)}${st('RESISTENZA',df,S.r)}<ul>${list.map(n=>`<li>${n}</li>`).join('')}</ul>
+  const sty=String(c.style||'').split('·'),sty2=(sty[sty.length-1]||'').trim();
+  return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><div class="dh"><h3 style="color:${c.color}">${c.name}</h3><small class="sty">${sty2}</small></div>${lvTxt}
+    ${st('POTENZA',pw,S.p)}${st('VELOCITÀ',sp,S.v)}${st('RESISTENZA',df,S.r)}<ul>${Object.values(s).map(x=>`<li>${x.name}</li>`).join('')}<li>${c.super.name} · <em>SUPER</em></li></ul>
     <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?PAL_NAME[APP.altPick]+' · cambia':'COLORE 2 🔒 finisci la Storia'}</button>
     ${SAVE.best[c.id]?`<small class="best">Record: ${SAVE.best[c.id].toLocaleString('it-IT')}${SAVE.story[c.id]?' · Storia ✔':''}</small>`:''}</div>`;
 }
@@ -390,8 +391,9 @@ function selFaces(){
   else if(APP.selecting>0){L=APP.p1;R=APP.cursor}else L=APP.cursor;
   for(const [k,i] of [['l',L],['r',R]]){const el=$('#sface-'+k);if(!el)continue;
     if(i==null||!CHARS[i]){el.classList.remove('on');el.dataset.i='';continue}
-    const c=CHARS[i];if(el.dataset.i!==String(i)){el.dataset.i=i;el.querySelector('img').src=`assets/chars/${c.id}/face.webp`;el.querySelector('b').textContent=c.name;el.style.setProperty('--fc',c.color);
+    const c=CHARS[i];if(el.dataset.i!==String(i)){el.dataset.i=i;el.querySelector('img').src=`assets/chars/${c.id}/face.webp`;el.querySelector('b').textContent=c.name;el.style.setProperty('--fc',c.color);el.style.setProperty('--nl',Math.max(5,c.name.length));
       el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    {const em=el.querySelector('em');if(em)em.textContent=APP.mode==='volley'?'Beach volley':String(c.style||'').split('·')[0].trim()}
     el.classList.add('on')}
 }
 function highlight(){try{selFaces()}catch(e){}
@@ -405,6 +407,7 @@ function highlight(){try{selFaces()}catch(e){}
   d.querySelector('img').style.filter=PAL_FILTER[APP.altPick]||'';
   $('#pal-btn').onclick=e=>{e.stopPropagation();const o=palOptions(CHARS[APP.cursor].id);if(o.length>1){APP.altPick=o[(o.indexOf(APP.altPick)+1)%o.length];highlight();sfx('menu_move',1.3,.5)}};
   const two=APP.mode==='versus'&&APP.vsKind==='two';
+  {const ok=$('#sel-ok'),fin=APP.selecting>0||APP.mode==='arcade'||(APP.mode==='training'&&APP.trainKind!=='free')||(APP.mode==='versus'&&['survival','net'].includes(APP.vsKind));if(ok)ok.textContent=fin?'ENTRA IN ARENA':'CONFERMA'}
   if(APP.dual)return dualHighlight();
   if(APP.tagSel)return tagSelHighlight();
   if(APP.mode==='rumble'&&(APP.rumbleN||1)>1){document.querySelectorAll('.card').forEach((el,i)=>{el.querySelector('.tag').textContent=APP.rumblePicks.map((c,k)=>c===i?'G'+(k+1):'').filter(Boolean).join(' · ')});
@@ -998,7 +1001,7 @@ function firstTimeTip(){
   o.querySelector('#tut-no').onclick=()=>o.remove();
 }
 // sottomenu: titolo e info a sinistra, pulsanti in colonna a destra (come il menu principale)
-;['vs-menu','vb-menu','train-menu','rumble-menu'].forEach(id=>{const sec=document.getElementById(id);if(!sec)return;const p=sec.querySelector('.panel');if(!p||p.querySelector('.sm-list'))return;sec.classList.add('sm');
+;['vb-menu','train-menu','rumble-menu'].forEach(id=>{const sec=document.getElementById(id);if(!sec)return;const p=sec.querySelector('.panel');if(!p||p.querySelector('.sm-list'))return;sec.classList.add('sm');
   const side=document.createElement('div'),list=document.createElement('div');side.className='sm-side';list.className='sm-list';
   [...p.children].forEach(el=>{if(el.tagName==='BUTTON'&&!el.classList.contains('back'))list.appendChild(el);else side.appendChild(el)});
   const back=side.querySelector('.back');if(back)side.appendChild(back);p.appendChild(side);p.appendChild(list)});
@@ -1009,3 +1012,15 @@ function firstTimeTip(){
 // tasti semplici (6) o completi (tutti); di base semplici
 {const setT=s=>{document.body.classList.toggle('tsimple',s);try{localStorage.setItem('kotc-tasti',s?'s':'f')}catch(e){}document.querySelectorAll('.tasti-toggle').forEach(b=>b.textContent=s?'TASTI: SEMPLICI':'TASTI: COMPLETI')};
  let s=true;try{s=localStorage.getItem('kotc-tasti')!=='f'}catch(e){}setT(s);document.querySelectorAll('.tasti-toggle').forEach(b=>b.onclick=()=>setT(!document.body.classList.contains('tsimple')))}
+
+// ---- menu "da copertina": scena 1672×941 che si adatta allo schermo ----
+{const fit=()=>{const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;
+   document.documentElement.style.setProperty('--k',Math.min(w/1672,h/941).toFixed(4));
+   document.body.classList.add('stg-on');document.body.classList.toggle('tport',matchMedia('(orientation:portrait) and (max-width:820px)').matches)};
+ fit();addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+ const act=(sel,def)=>{const a=document.activeElement;const bs=[...document.querySelectorAll(sel)];(bs.includes(a)?a:(bs.find(b=>b.matches(':hover'))||document.querySelector(def)))?.click()};
+ const tc=document.getElementById('t-confirm');if(tc)tc.addEventListener('click',()=>{try{initAudio()}catch(e){}act('#title .tmenu button','#title .tmenu button.primary')});
+ const vo=document.querySelector('#vs-menu .stg-ok');if(vo){let last=null;document.querySelectorAll('#vs-menu .vs-cards button').forEach(b=>b.addEventListener('focus',()=>last=b));
+   vo.addEventListener('click',()=>{try{initAudio()}catch(e){}(last||document.querySelector('#vs-menu .vs-cards button.primary')).click()})}
+ const sb=document.getElementById('sel-back');if(sb)sb.onclick=()=>{try{initAudio()}catch(e){}if(typeof NET!=='undefined'&&NET.on)return;if(APP.dual)APP.dual=null;APP.selecting=0;show('title')};
+}

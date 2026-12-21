@@ -1,0 +1,220 @@
+/* ==== Menu "da copertina": ogni schermata è una scena 1672×941 che si adatta allo schermo ====
+   Sfondi presi dai disegni (st_*.webp); i pulsanti veri stanno sopra, nelle stesse posizioni. */
+.stg{display:contents}
+.stg-bg,.stg-ok,.stg-back,.stg-h{display:none}
+.ico{display:inline-block;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+
+body.stg-on .stg-scr:not(#title),body.stg-on:not(.tport) #title{display:none;align-items:stretch!important;justify-content:stretch!important;padding:0!important;overflow:hidden!important;background:#0c0716!important}
+body.stg-on .stg-scr.active:not(#title),body.stg-on:not(.tport) #title.active{display:block!important}
+body.stg-on .stg-scr:not(#title)::before,body.stg-on:not(.tport) #title::before{content:'';position:absolute;inset:-30px;background:var(--sbg) center/cover;filter:blur(22px) brightness(.45) saturate(1.2);z-index:0}
+body.stg-on #title{--sbg:url(assets/ui/st_title.webp)}body.stg-on #vs-menu{--sbg:url(assets/ui/st_vs.webp)}body.stg-on #select{--sbg:url(assets/ui/st_sel.webp)}
+body.stg-on .stg{display:block;position:absolute;left:50%;top:50%;width:1672px;height:941px;transform:translate(-50%,-50%) scale(var(--k,.5));transform-origin:50% 50%;z-index:1;
+  font-family:'KOTCX',Impact,sans-serif;font-style:italic;color:#fff;box-shadow:0 0 80px rgba(0,0,0,.8)}
+body.stg-on .stg-bg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+body.stg-on .stg-h{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.stg-on[data-scr="vs-menu"] #home-btn,body.stg-on[data-scr="select"] #home-btn{display:none!important}
+/* pulsanti disegnati (INDIETRO, CONFERMA): zone cliccabili con bagliore */
+body.stg-on .stg-back,body.stg-on .stg-ok{display:block;position:absolute;background:transparent!important;border:0!important;box-shadow:none;color:transparent!important;font-size:0!important;padding:0!important;margin:0!important;cursor:pointer;transform:skewX(-14deg);border-radius:4px;min-width:0!important;min-height:0!important;clip-path:none!important}
+body.stg-on .stg-back{left:8px;top:20px;width:198px;height:58px}
+body.stg-on .stg-ok{left:1196px;top:800px;width:446px;height:88px}
+body.stg-on .stg-back:hover,body.stg-on .stg-back:focus-visible{box-shadow:0 0 0 3px #ffcf2e,0 0 24px #ffcf2e;outline:none}
+body.stg-on .stg-ok:hover,body.stg-on .stg-ok:focus-visible{box-shadow:0 0 0 4px #fff,0 0 34px #2ee8ff;outline:none}
+body.stg-on .stg-ok:active,body.stg-on .stg-back:active{background:rgba(255,255,255,.18)!important}
+
+/* ================= MENU PRINCIPALE ================= */
+body.stg-on:not(.tport) #title-fig,body.stg-on:not(.tport) #title .t-logo-img{display:none!important}
+body.stg-on:not(.tport) #t-logo{position:static!important}
+body.stg-on:not(.tport) #crown-tag{position:absolute;left:150px;top:196px;z-index:3}
+body.stg-on:not(.tport) #crown-tag{font:400 28px 'KOTCX',Impact;font-style:italic;background:#ffcf2e;color:#000;padding:4px 14px;transform:skewX(-12deg)}
+body.stg-on:not(.tport) #title .title-wrap{position:absolute!important;left:850px!important;top:178px!important;right:auto!important;width:712px!important;display:block!important;margin:0!important}
+body.stg-on:not(.tport) #title .tmenu{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;margin:0!important;padding:0!important;max-width:none!important}
+body.stg-on:not(.tport) #title .tmenu button{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
+  height:60px!important;min-height:0!important;width:680px!important;margin:0 0 0 18px!important;padding:0 120px 0 176px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  clip-path:polygon(3.4% 0,100% 0,96.6% 100%,0 100%)!important;transform:none!important;transition:height .16s,transform .16s,background .16s!important;
+  background:linear-gradient(100deg,#e3173d 0 30px,#3a1d4a 30px 33px,rgba(30,16,46,.96) 33px,rgba(14,9,24,.96))!important;
+  color:#fff!important;font:400 46px/1 'KOTCX',Impact,sans-serif!important;font-style:italic!important;letter-spacing:.01em!important;text-align:left!important;text-shadow:3px 3px 0 rgba(0,0,0,.55)!important;text-transform:uppercase;white-space:nowrap!important}
+body.stg-on:not(.tport) #title .tmenu button .ico{position:absolute;left:52px;top:50%;width:72px;height:46px;transform:translateY(-50%)}
+body.stg-on:not(.tport) #title .tmenu button::before{content:''!important;display:block!important;position:absolute!important;left:146px!important;top:18%!important;bottom:18%!important;width:3px!important;height:auto!important;background:currentColor!important;opacity:.85;transform:skewX(-14deg)!important;border:0!important}
+body.stg-on:not(.tport) #title .tmenu button::after{right:62px!important;width:46px!important;height:22px!important;background:repeating-linear-gradient(90deg,#e3173d 0 9px,transparent 9px 16px)!important}
+body.stg-on:not(.tport) #title .tmenu button small{display:none!important;font:900 22px/1.1 var(--fclean)!important;font-style:italic!important;margin-top:4px!important;text-transform:uppercase;letter-spacing:.01em!important;color:#1a1a1a!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.stg-on:not(.tport) #title .tmenu button:hover,body.stg-on:not(.tport) #title .tmenu button:focus,body.stg-on:not(.tport) #title .tmenu:not(:hover):not(:focus-within) button.primary{
+  height:92px!important;width:712px!important;margin-left:0!important;background:linear-gradient(100deg,#e3173d 0 30px,#1a1a1a 30px 33px,#ffe04a 33px,#ffc21a 70%,#ffb000)!important;color:#0b0b0d!important;
+  font-size:58px!important;text-shadow:none!important;outline:none!important;box-shadow:none!important}
+body.stg-on:not(.tport) #title .tmenu button:hover small,body.stg-on:not(.tport) #title .tmenu button:focus small,body.stg-on:not(.tport) #title .tmenu:not(:hover):not(:focus-within) button.primary small{display:block!important}
+body.stg-on:not(.tport) #title .tmenu button:hover .ico,body.stg-on:not(.tport) #title .tmenu button:focus .ico,body.stg-on:not(.tport) #title .tmenu:not(:hover):not(:focus-within) button.primary .ico{width:86px;height:64px}
+/* sfida del giorno */
+body.stg-on:not(.tport) #title #f-daily{position:absolute!important;left:24px!important;top:724px!important;right:auto!important;bottom:auto!important;width:500px!important;height:118px!important;max-width:none!important;margin:0!important;
+  padding:12px 40px 10px 52px!important;box-sizing:border-box;display:block!important;font-size:26px!important;line-height:1.1!important;border:0!important;border-radius:0!important;
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:linear-gradient(#ffcf2e,#ffcf2e) 0 0/100% 3px no-repeat,linear-gradient(100deg,rgba(40,14,34,.96),rgba(16,8,22,.96))!important;box-shadow:none!important;transform:none!important}
+body.stg-on:not(.tport) #title #f-daily::after{content:'';position:absolute;left:3%;top:0;bottom:0;width:6px;background:#e3173d;transform:skewX(-14deg)}
+body.stg-on:not(.tport) #title #f-daily .fd-h{font:400 30px/1 'KOTCX',Impact!important;font-style:italic!important;color:#ffcf2e!important;letter-spacing:.02em}
+body.stg-on:not(.tport) #title #f-daily .fd-h span{font:400 24px/1 'KOTCX',Impact!important;font-style:italic!important;padding:3px 12px!important;transform:skewX(-10deg);border-radius:3px!important}
+body.stg-on:not(.tport) #title #f-daily .fd-t{font:400 30px/1.05 'KOTCX',Impact!important;font-style:italic!important;text-transform:uppercase;margin:6px 0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.stg-on:not(.tport) #title #f-daily .fd-d{display:none!important}
+body.stg-on:not(.tport) #title #f-daily .fd-bar{height:24px!important;margin:0!important;border:2px solid #cfd6e6!important;border-radius:14px!important}
+body.stg-on:not(.tport) #title #f-daily .fd-bar b{font:400 19px/20px 'KOTCX',Impact!important;font-style:italic!important}
+/* difficoltà / velocità / icone */
+body.stg-on:not(.tport) #t-opts{display:contents!important}
+body.stg-on:not(.tport) #t-opts button{position:absolute!important;display:flex;align-items:center;justify-content:center;gap:12px;height:54px!important;padding:0 18px!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(100deg,rgba(34,16,44,.97),rgba(14,9,22,.97))!important;color:#fff!important;font:400 27px/1 'KOTCX',Impact,sans-serif!important;font-style:italic!important;letter-spacing:.02em!important;
+  clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);box-shadow:inset 0 -3px 0 #e3173d!important;z-index:3}
+body.stg-on:not(.tport) #t-opts button b{font:400 28px/1 'KOTCX',Impact!important;font-style:italic!important;color:#ffcf2e!important}
+body.stg-on:not(.tport) #t-opts button .ico{width:30px;height:30px;flex:0 0 auto}
+body.stg-on:not(.tport) #t-opts #to-diff{left:566px;top:782px;width:340px}
+body.stg-on:not(.tport) #t-opts #to-speed{left:914px;top:782px;width:352px;display:flex!important}
+body.stg-on:not(.tport) #t-opts #to-diff{display:flex!important}
+body.stg-on:not(.tport) #t-opts .ic{top:6px!important;width:60px;padding:0!important;font-size:30px!important;clip-path:none;box-shadow:inset 0 -3px 0 #ffcf2e!important}
+body.stg-on:not(.tport) #t-opts #to-music{left:1416px}body.stg-on:not(.tport) #t-opts #to-set{left:1478px}body.stg-on:not(.tport) #t-opts #to-trophy{left:1540px}body.stg-on:not(.tport) #t-opts #to-full{left:1602px}
+body.stg-on:not(.tport) #t-opts #to-acc{left:1150px;top:6px;width:258px;box-shadow:inset 0 -3px 0 #ffcf2e!important;white-space:nowrap;overflow:hidden}
+body.stg-on:not(.tport) #t-opts #to-admin{left:1000px;top:6px;width:146px;font-size:22px!important}
+body.stg-on:not(.tport) #t-opts button:hover,body.stg-on:not(.tport) #t-opts button:focus{background:linear-gradient(100deg,#ffe04a,#ffb000)!important;color:#000!important;outline:none}
+body.stg-on:not(.tport) #t-opts button:hover b,body.stg-on:not(.tport) #t-opts button:focus b{color:#c8102e!important}
+/* CONFERMA */
+body.stg-on:not(.tport) #t-confirm,body.stg-on.touch:not(.tport) #t-confirm{display:flex!important;align-items:center;justify-content:center;position:absolute!important;left:1282px!important;top:752px!important;right:auto!important;bottom:auto!important;width:372px;height:84px;
+  background:linear-gradient(100deg,#7ff6ff,#22d8f0)!important;color:#05070c!important;font:400 58px/1 'KOTCX',Impact!important;font-style:italic!important;letter-spacing:.02em;cursor:pointer;
+  clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);box-shadow:none;z-index:3;transition:filter .15s}
+body.stg-on:not(.tport) #t-confirm::before{content:'»';margin-right:18px}
+body.stg-on:not(.tport) #t-confirm kbd{display:none}
+body.stg-on:not(.tport) #t-confirm:hover{filter:brightness(1.12) drop-shadow(0 0 14px #2ee8ff)}
+/* sponsor */
+body.stg-on:not(.tport) #t-sponsor{position:absolute!important;left:0!important;right:auto!important;top:858px!important;bottom:auto!important;width:1672px!important;height:83px!important;display:flex!important;align-items:center;gap:0;
+  background:linear-gradient(#ffcf2e,#ffcf2e) 0 0/100% 3px no-repeat,linear-gradient(90deg,#0b0712,#120a1c 50%,#0b0712)!important;border:0!important;padding:0 30px 0 40px;box-sizing:border-box;z-index:2}
+body.stg-on:not(.tport) #t-sponsor>b{position:static!important;clip-path:none!important;background:none!important;color:#d9d3e6!important;font:400 26px/1 'KOTCX',Impact!important;font-style:italic!important;letter-spacing:.04em;padding:0 22px 0 0!important;height:auto!important;white-space:nowrap}
+body.stg-on:not(.tport) #t-sponsor>b::after{content:'/';color:#e3173d;margin-left:22px}
+body.stg-on:not(.tport) #t-sponsor .sp-track{flex:1;-webkit-mask:none!important;mask:none!important;overflow:visible!important}
+body.stg-on:not(.tport) #t-sponsor .sp-row{animation:none!important;display:flex!important;justify-content:space-between;align-items:center;width:100%;padding:0!important;gap:0!important}
+body.stg-on:not(.tport) #t-sponsor .spl{zoom:1!important;transform:none!important;height:46px!important;scale:1.4}
+body.stg-on:not(.tport) #t-sponsor .spl:nth-of-type(n+7),body.stg-on:not(.tport) #t-sponsor .sp-row i:nth-of-type(n+6){display:none!important}
+body.stg-on:not(.tport) #t-sponsor .sp-row i{font-size:0!important;width:3px;height:40px;background:#e3173d;transform:skewX(-14deg);color:transparent}
+
+/* ================= VERSUS · SFIDE ================= */
+body.stg-on #vs-menu .vs-cards{position:absolute;left:520px;top:168px;width:1134px;display:grid;grid-template-columns:552px 552px;grid-auto-rows:145px;column-gap:26px;row-gap:18px}
+body.stg-on #vs-menu .vs-cards button{position:relative;display:block;width:100%;height:100%;margin:0!important;padding:0!important;min-height:0!important;border:3px solid #d9a63a!important;border-radius:4px!important;
+  background:linear-gradient(110deg,rgba(38,18,54,.97),rgba(16,9,28,.97) 60%,rgba(24,10,30,.97))!important;color:#fff!important;transform:skewX(-6deg)!important;clip-path:none!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;
+  font:400 40px/1 'KOTCX',Impact,sans-serif!important;font-style:italic!important;text-align:left!important;transition:transform .14s,box-shadow .14s,background .14s!important;overflow:hidden;text-shadow:none!important;letter-spacing:.005em!important}
+body.stg-on #vs-menu .vs-cards button:nth-child(odd){margin-left:22px!important;width:calc(100% - 22px)}
+body.stg-on #vs-menu .vs-cards button:nth-child(3){margin-left:12px!important;width:calc(100% - 12px)}
+body.stg-on #vs-menu .vs-cards button:nth-child(5){margin-left:2px!important;width:calc(100% - 2px)}
+body.stg-on #vs-menu .vs-cards button:nth-child(7){margin-left:-6px!important;width:calc(100% + 6px)}
+body.stg-on #vs-menu .vs-cards button::before{content:'';position:absolute;left:162px;top:22px;bottom:22px;width:5px;background:#e3173d;transform:skewX(-8deg);display:block!important}
+body.stg-on #vs-menu .vs-cards button::after{content:'';position:absolute;right:-10px;top:-10px;width:70px;height:46px;background:linear-gradient(135deg,transparent 30%,#e3173d 31% 55%,transparent 56% 62%,#e3173d 63% 70%,transparent 71%);display:block!important;transform:none!important}
+body.stg-on #vs-menu .vs-cards button .ico{position:absolute;left:22px;top:50%;width:124px;height:90px;transform:translateY(-50%) skewX(6deg)}
+body.stg-on #vs-menu .vc-t{position:absolute;left:186px;right:24px;top:50%;transform:translateY(-50%) skewX(6deg);display:block;text-transform:uppercase;white-space:nowrap}
+body.stg-on #vs-menu .vc-t small{display:block!important;margin-top:8px!important;font:700 19px/1.18 var(--fclean)!important;font-style:italic!important;letter-spacing:0!important;color:#e9e4f2!important;white-space:normal;text-transform:none;max-height:3.6em;overflow:hidden}
+body.stg-on #vs-menu [data-vs=tagcpu] .vc-t,body.stg-on #vs-menu [data-vs=tag2] .vc-t{font-size:35px}
+body.stg-on #vs-menu .vs-cards button:hover,body.stg-on #vs-menu .vs-cards button:focus,body.stg-on #vs-menu .vs-cards:not(:hover):not(:focus-within) button.primary{
+  background:linear-gradient(100deg,#ffe04a,#ffc21a 60%,#ffb000)!important;color:#0b0b0d!important;border-color:#7ff6ff!important;box-shadow:0 0 0 2px #2ee8ff,0 0 28px #2ee8ff!important;outline:none!important;overflow:visible}
+body.stg-on #vs-menu .vs-cards button:hover .vc-t small,body.stg-on #vs-menu .vs-cards button:focus .vc-t small,body.stg-on #vs-menu .vs-cards:not(:hover):not(:focus-within) button.primary .vc-t small{color:#2a1f00!important}
+body.stg-on #vs-menu .vs-cards button:hover::after,body.stg-on #vs-menu .vs-cards button:focus::after,body.stg-on #vs-menu .vs-cards:not(:hover):not(:focus-within) button.primary::after{
+  content:'SELEZIONATO';right:-3px;top:-3px;width:auto;height:auto;padding:4px 14px 4px 22px;background:#2ee8ff;color:#05070c;font:400 24px/1 'KOTCX',Impact;font-style:italic;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+body.stg-on #vs-menu .vs-pad{align-self:start;margin-top:38px;height:68px;display:flex;align-items:center;gap:20px;padding:0 24px;border:2px solid rgba(255,255,255,.65);border-radius:4px;transform:skewX(-6deg);
+  background:rgba(14,8,22,.85);font:400 34px/1 'KOTCX',Impact;font-style:italic;color:#fff;overflow:hidden}
+body.stg-on #vs-menu .vs-pad>*{transform:skewX(6deg)}
+body.stg-on #vs-menu .vs-pad .ico{position:static;width:72px;height:46px;flex:0 0 auto}
+body.stg-on #vs-menu .vs-pad b{font-weight:400;padding-left:20px;border-left:3px solid #fff}
+body.stg-on #vs-menu .vs-pad b::after{content:' /';color:#fff}
+body.stg-on #vs-menu #pad-info{display:block;margin:0!important;font:700 22px/1.15 var(--fclean)!important;font-style:italic!important;color:#fff!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+
+/* ================= SCEGLI IL LOTTATORE ================= */
+body.stg-on #select #sel-fig,body.stg-on #select .sel-face.r,body.stg-on #select #arenas,body.stg-on #select .hint,body.stg-on #select #sel-prev,body.stg-on #select #sel-next{display:none!important}
+body.stg-on #select .sel-face.l{display:block!important;position:absolute!important;left:0!important;top:118px!important;width:575px!important;height:823px!important;bottom:auto!important;opacity:1!important;z-index:2!important;overflow:visible!important;pointer-events:none}
+body.stg-on #select .sel-face.l::after{display:none!important}
+body.stg-on #select .sel-face.l::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(8,4,14,.9) 86%),radial-gradient(ellipse at 40% 30%,color-mix(in srgb,var(--fc,#2ee8ff) 30%,transparent),transparent 62%);
+  clip-path:polygon(0 0,100% 0,86% 100%,0 100%);z-index:1}
+body.stg-on #select .sel-face.l img{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:40% 12%;opacity:1!important;transform:none!important;
+  clip-path:polygon(0 0,100% 0,86% 100%,0 100%);filter:saturate(1.1) contrast(1.05)!important;animation:none}
+body.stg-on #select .sel-face.l.pop img{animation:stgPop .3s cubic-bezier(.2,1.4,.4,1)!important}
+@keyframes stgPop{from{opacity:.2;transform:translateX(-40px)}to{opacity:1;transform:none}}
+body.stg-on #select .sel-face.l b{display:block!important;position:absolute;top:auto!important;left:34px;bottom:118px;z-index:2;font:400 128px/.9 'KOTCX',Impact;font-style:italic;color:var(--fc,#2ee8ff);text-transform:uppercase;white-space:nowrap;transform:rotate(-7deg);transform-origin:left bottom;
+  -webkit-text-stroke:5px #05070c;paint-order:stroke fill;text-shadow:6px 7px 0 #05070c,0 0 30px color-mix(in srgb,var(--fc,#2ee8ff) 60%,transparent);max-width:520px;font-size:clamp(70px,calc(1040px / var(--nl,6)),128px)}
+body.stg-on #select .sel-face.l em{position:absolute;left:96px;bottom:46px;z-index:2;padding:8px 24px 6px 18px;background:#e3173d;color:#fff;font:400 38px/1 'KOTCX',Impact;font-style:italic;text-transform:uppercase;transform:rotate(-7deg);
+  clip-path:polygon(2% 8%,100% 0,97% 92%,0 100%);white-space:nowrap}
+body.stg-on #select #select-title{position:absolute!important;left:608px!important;top:20px!important;width:770px;height:96px;margin:0!important;display:flex;align-items:center;padding-left:44px;box-sizing:border-box;
+  font:400 76px/1 'KOTCX',Impact!important;font-style:italic!important;color:#fff8ec;text-transform:uppercase;white-space:nowrap;transform:none!important;text-shadow:4px 5px 0 rgba(0,0,0,.6)!important;letter-spacing:.005em!important;z-index:2}
+body.stg-on #select #select-title::before{content:'';position:absolute;left:40px;right:0;top:56%;height:44%;z-index:-1;background:linear-gradient(90deg,#e3173d,#ff2a5c 70%,transparent);clip-path:polygon(0 30%,4% 0,100% 18%,96% 100%,2% 88%);opacity:.95}
+body.stg-on #select #select-title::after{content:'';position:absolute;left:0;top:12%;width:8px;height:76%;background:#ffcf2e;transform:skewX(-20deg)}
+body.stg-on #select #roster{position:absolute!important;left:580px!important;top:137px!important;right:auto!important;bottom:auto!important;width:978px!important;height:460px!important;display:grid!important;grid-template-columns:repeat(6,148px)!important;grid-auto-rows:146px!important;
+  gap:11px 18px!important;padding:0!important;margin:0!important;overflow:visible!important;background:none!important;z-index:2}
+body.stg-on #select #roster .card{position:relative!important;width:148px!important;height:146px!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:3px solid #c99a35!important;border-radius:3px!important;overflow:hidden!important;
+  background:#2a0d14!important;transform:none!important;box-shadow:0 4px 12px rgba(0,0,0,.5)!important;transition:transform .12s,box-shadow .12s!important;clip-path:none!important;flex:none!important}
+body.stg-on #select #roster .card img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 12%!important;filter:none!important;opacity:1!important;transform:none!important}
+body.stg-on #select #roster .card b{display:block!important;position:absolute!important;left:-2px!important;right:-2px!important;bottom:-2px!important;height:38px;padding:0 4px!important;box-sizing:border-box;background:linear-gradient(#c99a35,#c99a35) 0 0/100% 2px no-repeat,linear-gradient(180deg,#1b1424,#07050b)!important;
+  font:400 25px/38px 'KOTCX',Impact!important;font-size:clamp(17px,calc(310px / var(--nl,8)),25px)!important;font-style:italic!important;color:#fff!important;text-align:center!important;text-transform:uppercase;white-space:nowrap;overflow:hidden;letter-spacing:.01em!important;text-shadow:none!important;transform:none!important}
+body.stg-on #select #roster .card .tag{position:absolute!important;left:0!important;top:0!important;right:auto!important;background:#2ee8ff;color:#05070c;font:400 24px/1 'KOTCX',Impact;font-style:italic;padding:3px 10px 3px 6px;clip-path:polygon(0 0,100% 0,82% 100%,0 100%);z-index:2}
+body.stg-on #select #roster .card .tag:empty{display:none}
+body.stg-on #select #roster .card.cur,body.stg-on #select #roster .card:hover{border-color:#2ee8ff!important;box-shadow:0 0 0 2px #2ee8ff,0 0 26px #2ee8ff!important;transform:scale(1.05)!important;z-index:3}
+body.stg-on #select #roster .card.cur::before{content:'1P';position:absolute;left:0;top:0;z-index:2;background:#2ee8ff;color:#05070c;font:400 26px/1 'KOTCX',Impact;font-style:italic;padding:3px 12px 3px 6px;clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+body.stg-on #select #roster .card.cur2{border-color:#ff3355!important;box-shadow:0 0 0 2px #ff3355,0 0 26px #ff3355!important}
+body.stg-on #select #roster .card.cur2::after{content:'2P';position:absolute;right:0;top:0;z-index:2;background:#ff3355;color:#fff;font:400 26px/1 'KOTCX',Impact;font-style:italic;padding:3px 6px 3px 12px;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+body.stg-on #select #roster .card:has(.tag:not(:empty))::before{display:none}
+/* scheda */
+body.stg-on #select #dossier{position:absolute!important;left:528px!important;top:624px!important;width:1100px!important;height:262px!important;margin:0!important;padding:0!important;display:block!important;box-sizing:border-box;
+  background:linear-gradient(110deg,rgba(36,16,50,.96),rgba(14,8,24,.96))!important;border:3px solid #c99a35!important;border-radius:3px;transform:skewX(-8deg)!important;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+body.stg-on #select #dossier>img{display:none!important}
+body.stg-on #select #dossier>div{position:absolute;inset:0;display:block!important;transform:skewX(8deg);padding:0!important}
+body.stg-on #select #dossier .dh{position:absolute;left:52px;top:14px;display:flex;align-items:center;gap:22px;white-space:nowrap}
+body.stg-on #select #dossier h3{margin:0!important;font:400 66px/1 'KOTCX',Impact!important;font-style:italic!important;color:var(--c)!important;text-transform:uppercase;-webkit-text-stroke:3px #05070c;paint-order:stroke fill;text-shadow:4px 4px 0 #05070c!important;transform:none!important}
+body.stg-on #select #dossier .dh small.sty{display:block!important;margin:0!important;padding:6px 18px 4px 14px;background:#e3173d;color:#fff!important;font:400 30px/1 'KOTCX',Impact!important;font-style:italic!important;text-transform:uppercase;letter-spacing:.01em;clip-path:polygon(4% 0,100% 6%,96% 100%,0 92%);border-left:4px solid #fff}
+body.stg-on #select #dossier small.lvl{position:absolute;left:400px;top:214px;margin:0!important;font:400 20px/1 'KOTCX',Impact!important;font-style:italic!important;color:#ffcf2e!important;letter-spacing:.03em;white-space:nowrap}
+body.stg-on #select #dossier .best{display:none!important}
+body.stg-on #select #dossier .stat{position:absolute;left:44px;width:520px;display:grid!important;grid-template-columns:150px 1fr 46px;align-items:center;gap:14px;margin:0!important;max-width:none!important}
+body.stg-on #select #dossier .stat:nth-of-type(2){top:86px}body.stg-on #select #dossier .stat:nth-of-type(3){top:118px}body.stg-on #select #dossier .stat:nth-of-type(4){top:150px}body.stg-on #select #dossier .stat:nth-of-type(5){top:182px}
+body.stg-on #select #dossier .stat span{font:400 24px/1 'KOTCX',Impact!important;font-style:italic!important;color:#fff!important;letter-spacing:.02em}
+body.stg-on #select #dossier .stat i{display:block!important;height:18px!important;margin:0!important;background:linear-gradient(90deg,#2ee8ff calc(var(--v) * 20%),rgba(255,255,255,.14) 0)!important;transform:skewX(-20deg);border:0!important;border-radius:0!important;box-shadow:none!important}
+body.stg-on #select #dossier .stat i::after,body.stg-on #select #dossier .stat i::before{display:none!important}
+body.stg-on #select #dossier .stat b{font:400 28px/1 'KOTCX',Impact!important;font-style:italic!important;color:#fff!important;text-align:right}
+body.stg-on #select #dossier ul{display:block!important;position:absolute;left:640px;right:24px;top:18px;margin:0!important;padding:0 0 0 30px!important;list-style:none;border-left:3px solid rgba(227,23,61,.85);font:400 31px/36px 'KOTCX',Impact!important;font-style:italic!important;color:#fff;text-transform:uppercase}
+body.stg-on #select #dossier li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.stg-on #select #dossier li::before{content:'›  '!important;color:#e3173d!important;font-size:1.05em}
+body.stg-on #select #dossier li em{font-style:italic;color:#ff3355}
+body.stg-on #select #dossier #pal-btn{position:absolute!important;left:22px;top:200px;width:360px;height:50px;margin:0!important;padding:0 16px!important;display:block!important;box-sizing:border-box;border:2px solid #c99a35!important;border-radius:2px!important;
+  background:rgba(8,5,14,.9)!important;color:#fff!important;font:400 24px/46px 'KOTCX',Impact!important;font-style:italic!important;letter-spacing:.02em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:skewX(-8deg);cursor:pointer}
+body.stg-on #select #dossier #pal-btn::before{content:'‹';color:#ffcf2e;position:absolute;left:12px}body.stg-on #select #dossier #pal-btn::after{content:'›';color:#ffcf2e;position:absolute;right:12px}
+body.stg-on #select #dossier #pal-btn.locked{color:#aab!important;font-size:20px!important}
+body.stg-on #select #dossier #pal-btn.locked::before,body.stg-on #select #dossier #pal-btn.locked::after{display:none}
+body.stg-on #select #dossier #pal-btn:not(.locked):hover{border-color:#2ee8ff!important}
+/* arena + ENTRA IN ARENA */
+body.stg-on #select #arena-pick{display:flex!important;position:absolute!important;left:806px!important;top:899px!important;width:auto;height:0;z-index:3}
+body.stg-on #select #arena-pick{left:600px!important;top:894px!important;align-items:center;gap:0;height:42px;max-width:none!important}
+body.stg-on #select #arena-pick button{width:44px!important;height:40px!important;padding:0!important;font:400 30px/1 'KOTCX',Impact!important;background:#ffcf2e!important;color:#000!important;border:0!important;border-radius:0!important;transform:skewX(-10deg)}
+body.stg-on #select #arena-pick span{flex:none!important;padding:0 18px;height:40px;line-height:40px!important;background:rgba(8,5,14,.92);font:400 24px/40px 'KOTCX',Impact!important;font-style:italic!important;color:#ffcf2e!important;letter-spacing:.03em!important;white-space:nowrap;text-shadow:none!important;transform:skewX(-10deg)}
+body.stg-on #select #arena-pick span::before{content:'ARENA · '!important;color:#fff!important}
+body.stg-on #select #sel-nav{display:block!important;position:static!important;margin:0!important}
+body.stg-on #select #sel-ok{display:flex!important;align-items:center;justify-content:center;position:absolute!important;left:1150px!important;top:792px!important;width:488px!important;height:94px!important;margin:0!important;padding:0 40px 0 0!important;z-index:4;
+  background:linear-gradient(100deg,#ffe04a,#ffc21a 60%,#ffb000)!important;color:#0b0b0d!important;border:0!important;border-radius:0!important;font:400 62px/1 'KOTCX',Impact!important;font-style:italic!important;letter-spacing:.01em!important;
+  clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);transform:none!important;text-shadow:none!important;box-shadow:none!important;transition:filter .15s}
+body.stg-on #select #sel-ok::after{content:'';position:absolute;right:36px;top:24%;width:34px;height:52%;background:repeating-linear-gradient(90deg,#e3173d 0 8px,transparent 8px 14px);transform:skewX(-22deg)}
+body.stg-on #select #sel-ok:hover,body.stg-on #select #sel-ok:focus{filter:brightness(1.1) drop-shadow(0 0 16px #ffcf2e);outline:none}
+body.stg-on #select #sel-back{left:8px;top:20px}
+body.stg-on #select .stg-bg{z-index:0}
+body.stg-on:not(.tport) #title .tmenu #b-tag{font-size:42px!important}
+body.stg-on:not(.tport) #title .tmenu #b-tag:hover,body.stg-on:not(.tport) #title .tmenu #b-tag:focus{font-size:47px!important}
+/* telefono in verticale: il menu principale resta quello verticale */
+body.tport #title .stg{display:contents!important}
+body.tport #title .stg-bg{display:none!important}
+
+/* ================= sottomenu (Allenamento, Royal Rumble, Beach Volley): stesso stile ================= */
+body.stg-on #train-menu,body.stg-on #rumble-menu{background:linear-gradient(90deg,rgba(12,7,22,0) 0,rgba(12,7,22,.15) 28%,rgba(12,7,22,.82) 42%,rgba(12,7,22,.9)),url(assets/ui/st_sub.webp) left center/cover!important}
+body.stg-on #vb-menu{background:linear-gradient(90deg,rgba(12,7,22,.1) 0,rgba(12,7,22,.55) 32%,rgba(12,7,22,.9) 46%),url(assets/arenas/beach.webp) center/cover!important}
+body.stg-on .screen.sm .sm-side h2{font:400 clamp(40px,6.4vw,96px)/.95 'KOTCX',Impact,sans-serif!important;font-style:italic!important;color:#fff8ec!important;text-shadow:4px 5px 0 rgba(0,0,0,.6)!important;letter-spacing:.005em!important;
+  position:relative;padding-bottom:.12em;text-transform:uppercase}
+body.stg-on .screen.sm .sm-side h2::after{content:'';position:absolute;left:0;right:8%;bottom:0;height:.22em;background:linear-gradient(90deg,#e3173d,#ff2a5c 70%,transparent);clip-path:polygon(0 30%,4% 0,100% 18%,96% 100%,2% 88%);z-index:-1}
+body.stg-on #train-menu .sm-side h2,body.stg-on #rumble-menu .sm-side h2{display:none}
+body.stg-on #train-menu .sm-list::before,body.stg-on #rumble-menu .sm-list::before{grid-column:1/-1;font:400 clamp(36px,5vw,76px)/1 'KOTCX',Impact,sans-serif;font-style:italic;color:#fff8ec;text-shadow:4px 5px 0 rgba(0,0,0,.6);margin:0 0 6px;
+  background:linear-gradient(90deg,#e3173d,#ff2a5c 70%,transparent) 0 88%/90% .24em no-repeat}
+body.stg-on #train-menu .sm-list::before{content:'ALLENAMENTO'}body.stg-on #rumble-menu .sm-list::before{content:'ROYAL RUMBLE'}
+body.stg-on #train-menu .sm-side,body.stg-on #rumble-menu .sm-side{flex-basis:40%}
+body.stg-on .screen.sm .sm-list{gap:clamp(8px,1.5vh,16px);padding-right:clamp(14px,2vw,30px)}
+body.stg-on .screen.sm .sm-list button{clip-path:none!important;transform:skewX(-6deg)!important;border:3px solid #d9a63a!important;border-radius:4px!important;
+  background:linear-gradient(110deg,rgba(38,18,54,.97),rgba(16,9,28,.97) 60%,rgba(24,10,30,.97))!important;box-shadow:0 6px 18px rgba(0,0,0,.45);
+  font:400 clamp(18px,2.2vw,34px)/1.02 'KOTCX',Impact,sans-serif!important;font-style:italic!important;letter-spacing:.005em!important;text-transform:uppercase;padding:clamp(8px,1.5vh,16px) 12% clamp(8px,1.5vh,16px) clamp(22px,2.6vw,40px)!important;overflow:hidden}
+body.stg-on .screen.sm .sm-list button::before{left:clamp(9px,1.1vw,16px)!important;top:20%!important;bottom:20%!important;width:4px!important;background:#e3173d!important}
+body.stg-on .screen.sm .sm-list button::after{right:-8px!important;top:-8px!important;width:54px!important;height:34px!important;transform:none!important;background:linear-gradient(135deg,transparent 30%,#e3173d 31% 55%,transparent 56% 62%,#e3173d 63% 70%,transparent 71%)!important}
+body.stg-on .screen.sm .sm-list button small{font:700 clamp(10px,1.05vw,16px)/1.2 var(--fclean)!important;font-style:italic!important;text-transform:none;color:#e9e4f2!important}
+body.stg-on .screen.sm .sm-list button:hover,body.stg-on .screen.sm .sm-list button:focus,body.stg-on .screen.sm .sm-list button.on{background:linear-gradient(100deg,#ffe04a,#ffc21a 60%,#ffb000)!important;color:#0b0b0d!important;border-color:#7ff6ff!important;box-shadow:0 0 0 2px #2ee8ff,0 0 22px #2ee8ff!important}
+body.stg-on .screen.sm .sm-list button:hover small,body.stg-on .screen.sm .sm-list button:focus small{color:#2a1f00!important}
+body.stg-on .screen.sm .sm-side .back{font:400 clamp(16px,1.8vw,26px)/1 'KOTCX',Impact,sans-serif!important;font-style:italic!important;background:rgba(10,6,18,.9)!important;border:2px solid #e3173d!important;color:#fff!important;transform:skewX(-14deg)!important;clip-path:none!important;padding:10px 26px!important}
+body.stg-on .screen.sm .sm-side .back::before{content:'‹ ';color:#ffcf2e}
+body.stg-on .screen.sm .sm-side .back:hover,body.stg-on .screen.sm .sm-side .back:focus{background:#ffcf2e!important;color:#000!important}
+body.stg-on[data-scr="train-menu"] #home-btn,body.stg-on[data-scr="rumble-menu"] #home-btn,body.stg-on[data-scr="vb-menu"] #home-btn{display:none!important}
+body.stg-on .screen.sm>.panel.menu{padding-top:max(26px,env(safe-area-inset-top))!important}
