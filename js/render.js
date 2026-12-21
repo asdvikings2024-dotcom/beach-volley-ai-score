@@ -535,7 +535,7 @@ function drawTimeOfDay(off,bw){
 }
 function drawStage(){
   if(G.arena==='ring')return drawRingBack();
-  const im=IMG.arena[G.arena];
+  const im=typeof lookArena==='function'&&!fxLite()?lookArena(IMG.arena[G.arena],G.arena):IMG.arena[G.arena];if(typeof lookArena==='function'&&fxLite())lookArena(IMG.arena[G.arena],G.arena);
   ctx.fillStyle='#0a0d16';ctx.fillRect(0,0,W,H);
   if(im){
     const bh=Math.max(780,(W+40)*im.height/im.width),bw=im.width*bh/im.height,slack=bw-W;
@@ -770,6 +770,7 @@ function renderInner(){
   drawAmbientFront();drawWeatherFront();drawSummonFront();
   drawTexts();
   ctx.restore();
+  if(typeof lookGrade==='function')lookGrade();
   drawFatalFront();
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
   drawSuperCutin();if(typeof drawHyperFront==='function')drawHyperFront();if(typeof drawTagHero==='function'&&G.tag)drawTagHero();

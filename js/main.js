@@ -42,7 +42,7 @@ function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.le
 // Telefoni e tablet: atlanti a metà risoluzione (1/4 della memoria) e solo quelli dei lottatori in campo.
 // Con gli atlanti interi (1,4 GB di memoria) Safari e i browser di Instagram/WhatsApp chiudevano la pagina.
 const ANIM_LITE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=2)}catch(e){return true}})();
-const ANIM_VER={},ANIM_HALF={},ANIM_MK=.7;   // atlanti telefono al 70% (prima 50%: personaggi sfocati)
+const ANIM_VER={},ANIM_HALF={},ANIM_MK=.85;   // atlanti telefono al 70% (prima 50%: personaggi sfocati)
 function loadAnim(id){
   if(!ANIM[id])return Promise.resolve();
   if(!ANIM_VER[id])ANIM_VER[id]=animVer(id);

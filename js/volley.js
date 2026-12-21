@@ -1296,7 +1296,7 @@ function drawVolleyInner(){
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash/14})`;ctx.fillRect(0,0,W,H)}
   if(VB.phase==='intro'){vbDrawIntro();return}
   if(VB.phase==='kwait'){vbDrawKwait();return}
-  vbDrawCrack();if(typeof vbBoxOverlay==='function')vbBoxOverlay();drawVolleyHud();vbDrawPointCut();vbDrawCutin();vbDrawSpecial();vbDrawCall();if(typeof drawBanner==='function')drawBanner();
+  if(typeof lookGrade==='function')lookGrade();vbDrawCrack();if(typeof vbBoxOverlay==='function')vbBoxOverlay();drawVolleyHud();vbDrawPointCut();vbDrawCutin();vbDrawSpecial();vbDrawCall();if(typeof drawBanner==='function')drawBanner();
   if(VB.phase==='over'&&VB.pt>150)vbDrawWinners();
   if(VB.net&&NET.on){txt('ONLINE · PING '+Math.round(NET.ping)+' ms',W-12,H-44,14,NET.ping>120?'#ff4d6d':'#9fe8ff','right',3,'#000',FTAG);
     if(NET.remotePause&&!G.paused)txt('PAUSA DELL\'AMICO',W/2,H/2,44,'#ffcf2e','center',6,'#000',FDRIP);else if(NET.stallT>30&&NET.live)txt('IN ATTESA DELL\'AMICO…',W/2,H/2,36,'#fff','center',6,'#000',FDRIP)}
