@@ -29,7 +29,7 @@ print('tenute',len(v[:3]))
 E
     ;;
   *)
-    git pull -q origin king-of-the-court; git log --oneline -1
+    git fetch -q --depth 1 origin king-of-the-court && git reset -q --hard FETCH_HEAD && git reflog expire --expire=now --all && git gc -q --prune=now; git log --oneline -1   # solo l'ultima versione: il disco di Cloud Shell non si riempie
     curl -s -X PUT -H "Authorization: Bearer $T" "$D/.settings/rules.json" --data-binary @database.rules.json; echo " <- regole"
     firebase deploy --only hosting,firestore:rules --project $P 2>&1 | tail -3
     ;;
