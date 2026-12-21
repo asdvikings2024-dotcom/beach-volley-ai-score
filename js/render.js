@@ -141,6 +141,7 @@ function animLook(f,L){
     case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
       // indietro: stessa camminata in guardia ma al contrario e più lenta (come Street Fighter)
+      if(!fwd&&A.walkB&&A.walkB.length>=8){use('walkB',Math.floor(G.frame/6)%8);L.lift=0;break}   // indietro in guardia (tavola I)
       if(!fwd&&A.walk){const n=A.walk.length;use('walk',n-1-Math.floor(G.frame/7)%n);L.lift=0;break}
       if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
       const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
@@ -158,6 +159,7 @@ function animLook(f,L){
       if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:(A.HK&&A.HK.length>=6)?'HK':'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=n>=6&&S==='HK'?(m.key==='jLK'?2:3):mk>=0?mk:Math.min(n-1,2);
         use(S,t<m.su?Math.max(0,act-1):t<m.su+m.ac?act:Math.min(n-1,act+1));L.rot=(m.key==='jHK'?-.18:-.08)*(t<m.su+m.ac?1:.5);break}}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
+      if((m.key==='cLK'||m.key==='cHK')&&A[m.key]&&A[m.key].length>=6){const S=m.key;use(S,t<m.su?Math.min(2,Math.floor(t/Math.max(1,m.su)*3)):t<m.su+m.ac?3:t<m.su+m.ac+m.rc*.5?4:5);break}
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
       if(m.key==='throw'&&seq('throw',0,0,0))break;
       if(m.super&&A.super){
@@ -182,6 +184,7 @@ function animLook(f,L){
     case 'taunt': if(A.taunt)use('taunt',f.t<12?0:f.t<44?1:2); else use('win',f.t<12?0:1); break;
     case 'powerup': if(A.super)use('super',A.super.length>=8?(Math.floor(f.t/10)%2?1:2):0); else use('win',1); break;
     case 'launched':{
+      if(A.koA&&A.koA.length>=6){if(f.out){use('koA',2);L.rot=-f.t*.09;break}use('koA',f.bounced?4:f.t<4?0:f.vy<0?1:2);break}
       const F=A.fall; if(!F)break;
       if(f.out){use('fall',1);L.rot=-f.t*.09;break}
       // in volo: la posa più "distesa" tra le prime due, mai una posa raccolta; dopo il rimbalzo: quasi a terra
@@ -192,8 +195,8 @@ function animLook(f,L){
       if(!f.bounced&&f.t>=6&&flat(1)<.95)L.rot=-clamp((f.t-6)*.02,0,.35);
       break}
     case 'dash': if(A.dash&&(f.dashDir>0||f.rush)){use('dash',f.t<2?1:f.t<(f.rush?16:9)?2:3);break} if(A.walkB&&f.dashDir<0){use('walkB',Math.min(A.walkB.length-1,f.t>>2));break} break;
-    case 'knockdown': case 'ko': case 'defeated': if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
-    case 'wakeup': if(f.rolled&&A.roll){use('roll',f.t<8?2:3);break} if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
+    case 'knockdown': case 'ko': case 'defeated': if(A.koA&&A.koA.length>=6&&!(f.quickRise&&A.roll&&f.state==='knockdown')){if(f.state==='knockdown')use('koA',f.t<5?3:5);else use('koB',0);break} if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
+    case 'wakeup': if(A.koB&&A.koB.length>=6&&!(f.rolled&&A.roll)){use('koB',Math.min(5,1+Math.floor(f.t/3)));break} if(f.rolled&&A.roll){use('roll',f.t<8?2:3);break} if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
     case 'win':{const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
   }
 }
@@ -437,8 +440,15 @@ function drawProjectile(p){
   } else if(p.fx===3){ kiCell(3,x,y,p.size*1.2,p.t*.3,1,.95);kiCell(3,x-flip*30,y,p.size*.8,-p.t*.2,1,.5)
   } else { kiCell(1,x,y,p.size*1.05*(1+Math.sin(p.t*.4)*.05),p.t*.12,1,.95) }
 }
+// foglio effetti disegnati: 0 scintilla, 1 esplosione, 2 sabbia, 3 onda d'urto (6 fotogrammi ciascuno)
+const FXH={img:null,ok:false};
+function fxhLoad(){if(FXH.img)return;FXH.img=new Image();FXH.img.onload=()=>FXH.ok=true;FXH.img.src='assets/ui/fxhit.webp?v=1'}
+function fxhDraw(row,k,x,y,w,base){fxhLoad();if(!FXH.ok)return false;const fr=Math.min(5,Math.floor(k*6)),h=w/2;ctx.drawImage(FXH.img,fr*256,row*128,256,128,x-w/2,base?y-h*.88:y-h/2,w,h);return true}
 function drawSpark(s){
   const k=s.t/s.life, x=sx(s.x), y=s.y;
+  if(s.kind==='light'||s.kind==='heavy'||s.kind==='super'||s.kind==='dustfx'){ctx.save();
+    const ok=s.kind==='light'?fxhDraw(0,k,x,y,230):s.kind==='heavy'?fxhDraw(1,k,x,y,300):s.kind==='super'?fxhDraw(1,k,x,y,420):fxhDraw(2,k,x,y,s.r,true);
+    ctx.restore();if(ok)return;if(s.kind==='dustfx')return}
   ctx.save();
   if(s.kind==='ember'){const k2=s.t/s.life;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-k2)*.9;ctx.fillStyle=k2<.4?'#ffd36b':'#ff4d2a';ctx.beginPath();ctx.arc(sx(s.x+s.vx*s.t),s.y+s.vy*s.t,s.r*(1-k2*.5),0,7);ctx.fill();ctx.restore();return}
   if(s.kind==='dust'){ctx.globalAlpha=(1-k)*.5;ctx.fillStyle='#d9c3a0';ctx.beginPath();ctx.arc(x+s.vx*s.t,y+s.vy*s.t,s.r*(1+k),0,7);ctx.fill();ctx.restore();return}
@@ -498,7 +508,7 @@ function drawImpactFrame(){
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(i%2)*.12,r0=20+k*40,r1=r0+(I.big?260:170)*(1-k*.6)*(.6+.4*((i*37)%10)/10);
       ctx.strokeStyle=i%3?`rgba(255,255,255,${.85*(1-k)})`:I.col;ctx.globalAlpha=1-k;ctx.lineWidth=(i%3?3:6)*(1-k)+1;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke()}
     ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle='#fff';ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(x,y,30+k*(I.big?150:100),0,7);ctx.stroke();ctx.restore()}}
-  const R=G.shock;if(R){R.t++;if(R.t>24){G.shock=null}else{const k=R.t/24;ctx.save();ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=R.col;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,40+k*240,10+k*30,0,0,7);ctx.stroke();
+  const R=G.shock;if(R){R.t++;if(R.t>24){G.shock=null}else{const k=R.t/24;ctx.save();fxhDraw(3,k,sx(R.x),FLOOR+6,520);ctx.restore();ctx.save();ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=R.col;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,40+k*240,10+k*30,0,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(R.x),FLOOR+4,30+k*180,7+k*22,0,0,7);ctx.stroke();ctx.restore()}}
 }
 // ora vera del giocatore sull'arena: alba, tramonto, notte con luci

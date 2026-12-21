@@ -937,7 +937,7 @@ function rumbleEliminate(f,by,dir,how){
 // ------------------------------------------------------------
 function addSpark(x,y,kind){G.sparks.push({x,y,z:G.curZ||0,kind,t:0,life:kind==='super'?22:kind==='heavy'?16:kind==='block'?12:11,rot:Math.random()*6.28,seed:Math.random()})}
 function stepDust(f){if(f.y<FLOOR-2||(G.sparks.length>140))return;for(let i=0;i<4;i++)G.sparks.push({x:f.x+(Math.random()-.5)*40-f.vx*3,y:FLOOR,z:G.curZ||0,kind:'dust',t:0,life:18,vx:-f.vx*.25+(Math.random()-.5)*1.5,vy:-Math.random()*1.4,r:6+Math.random()*8})}
-function addDust(x,y,s){for(let i=0;i<8;i++)G.sparks.push({x:x+(Math.random()-.5)*60*s,y,z:G.curZ||0,kind:'dust',t:0,life:24,vx:(Math.random()-.5)*5*s,vy:-Math.random()*2.5*s,r:10+Math.random()*16*s})}
+function addDust(x,y,s){if(s>=1.6)G.sparks.push({x,y,z:G.curZ||0,kind:'dustfx',t:0,life:30,r:200*Math.min(1.6,s/1.6)});for(let i=0;i<8;i++)G.sparks.push({x:x+(Math.random()-.5)*60*s,y,z:G.curZ||0,kind:'dust',t:0,life:24,vx:(Math.random()-.5)*5*s,vy:-Math.random()*2.5*s,r:10+Math.random()*16*s})}
 function addText(txt,x,y,color){G.texts.push({txt,x,y,z:G.curZ||0,color,t:0,life:50})}
 
 // ------------------------------------------------------------
