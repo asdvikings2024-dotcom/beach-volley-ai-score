@@ -295,7 +295,6 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   if(L.spin){ctx.translate(0,-h*.5);ctx.scale(Math.cos(G.frame*.5)>0?1:-1,1);ctx.translate(0,h*.5)}
   bodyScale(ctx,f);{const g=auraGrow(f);if(g)ctx.scale(1+.17*g,1+.13*g)}
   ctx.scale(L.sxk||1,L.sy||1);
-  if(!mode&&alpha>.6&&APP.fx!=='off'){try{const o=outlineOf(src,r,w,h);ctx.drawImage(o.c,-anc*w+(L.dx||0)*f.sz-o.p,-h-o.p,w+o.p*2,h+o.p*2)}catch(e){}}
   if(r)ctx.drawImage(src,r[0],r[1],r[2],r[3],-anc*w+(L.dx||0)*f.sz,-h,w,h);
   else ctx.drawImage(src,-anc*w+(L.dx||0)*f.sz,-h,w,h);
   ctx.restore();
@@ -435,7 +434,20 @@ function drawSigImpact(id,x,y,size,al,rot){const S=IMG.sig&&IMG.sig[id];if(!S||!
 function drawSigFx(){if(!G.sigFx)return;for(const s of G.sigFx){const k=s.t/s.life,pop=k<.15?.5+k/.15*.6:1.1+k*.25;drawSigImpact(s.id,sx(s.x),s.y,s.size*pop,k<.6?1:1-(k-.6)/.4,s.rot)}}
 // colpi di energia disegnati (fuoco, energia blu, palla di fuoco, fulmine viola, energia verde)
 const FXP={img:null,ok:false};
-function fxpLoad(){if(FXP.img)return;FXP.img=new Image();FXP.img.onload=()=>FXP.ok=true;FXP.img.src='assets/ui/fxproj.webp?v=3'}
+// contorno degli effetti: bordo scuro netto attorno all'energia, così non sembra un adesivo sfocato
+function fxOutline(img,cols){try{const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+  // contorno di luce: alone sfumato del colore dell'energia attorno alla forma (non un bordo disegnato)
+  const m=document.createElement('canvas');m.width=W;m.height=H;const mq=m.getContext('2d');mq.drawImage(img,0,0);const d=mq.getImageData(0,0,W,H),a=d.data;
+  for(let i=0;i<a.length;i+=4){const v=a[i+3]>60?255:0;a[i]=a[i+1]=a[i+2]=0;a[i+3]=v}mq.putImageData(d,0,0);
+  const RH=128;
+  for(let r=0;r*RH<H;r++){const col=cols[r];if(!col)continue;
+    const g=document.createElement('canvas');g.width=W;g.height=RH;const gq=g.getContext('2d');
+    for(const [rad,al] of [[16,.10],[11,.16],[7,.24],[4,.34],[2,.45]]){gq.globalAlpha=al;for(let k=0;k<12;k++){const t=k/12*Math.PI*2;gq.drawImage(m,0,r*RH,W,RH,Math.cos(t)*rad,Math.sin(t)*rad,W,RH)}}
+    gq.globalAlpha=1;gq.globalCompositeOperation='source-in';gq.fillStyle=col;gq.fillRect(0,0,W,RH);
+    gq.globalCompositeOperation='destination-out';gq.globalAlpha=.85;gq.drawImage(m,0,r*RH,W,RH,0,0,W,RH);
+    q.drawImage(g,0,r*RH)}
+  q.drawImage(img,0,0);return c}catch(e){return img}}
+function fxpLoad(){if(FXP.img)return;const im=new Image();FXP.img=im;im.onload=()=>{FXP.img=fxOutline(im,['rgba(255,150,50,.9)','rgba(90,180,255,.9)','rgba(255,120,40,.9)','rgba(185,110,255,.9)','rgba(90,255,150,.9)']);FXP.ok=true};im.src='assets/ui/fxproj.webp?v=3'}
 function fxpRow(p){if(p.super)return 2;const col=(p.owner&&p.owner.c.color)||'#ff8b3d';const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(col);if(!m)return 0;
   const r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16),mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<40)return 1;
   let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;if(h<0)h+=360;
@@ -463,7 +475,7 @@ function drawProjectile(p){
 }
 // foglio effetti disegnati: 0 scintilla, 1 esplosione, 2 sabbia, 3 onda d'urto (6 fotogrammi ciascuno)
 const FXH={img:null,ok:false};
-function fxhLoad(){if(FXH.img)return;FXH.img=new Image();FXH.img.onload=()=>FXH.ok=true;FXH.img.src='assets/ui/fxhit.webp?v=2'}
+function fxhLoad(){if(FXH.img)return;const im=new Image();FXH.img=im;im.onload=()=>{FXH.img=fxOutline(im,['rgba(255,220,120,.85)','rgba(255,140,50,.85)',null,'rgba(110,190,255,.85)']);FXH.ok=true};im.src='assets/ui/fxhit.webp?v=2'}
 function fxhDraw(row,k,x,y,w,base){fxhLoad();if(!FXH.ok)return false;const fr=Math.min(5,Math.floor(k*6)),h=w/2;ctx.drawImage(FXH.img,fr*384,row*128,384,128,x-w*.75,base?y-h*.88:y-h/2,w*1.5,h);return true}
 function drawSpark(s){
   const k=s.t/s.life, x=sx(s.x), y=s.y;
