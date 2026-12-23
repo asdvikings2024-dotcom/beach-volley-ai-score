@@ -84,9 +84,9 @@ const AUDIO={ctx:null,buf:{},music:null};
 // file audio: quelli con le varianti suonano ogni volta in modo un po' diverso
 const SFX_FILES=['block','body','breath','glove','heavy','step','whoosh','super','punch_l1','punch_l2','punch_l3','punch_h1','punch_h2','punch_h3',
   'body1','body2','swing_l1','swing_l2','swing_h1','swing_h2','block1','block2','counter','ko','fall','jump','land','dash','fireball','explode',
-  'gong','menu_move','menu_ok','menu_back','cheer','ooh','victory'];
-const SFX_VARS={glove:['punch_l1','punch_l2','punch_l3'],heavy:['punch_h1','punch_h2','punch_h3'],body:['body1','body2'],
-  block:['block1','block2'],whoosh:['swing_l1','swing_l2'],whooshH:['swing_h1','swing_h2'],crowd:['cheer']};
+  'gong','menu_move','menu_ok','menu_back','cheer','ooh','victory','punch_x','kick_x','block_x','swing_x','charge','proj','ko_sting','bell'];
+const SFX_VARS={glove:['punch_l1','punch_l2','punch_l3'],heavy:['punch_h1','punch_h2','punch_h3','punch_x','kick_x'],body:['body1','body2'],
+  block:['block1','block2','block_x'],whoosh:['swing_l1','swing_l2'],whooshH:['swing_h1','swing_h2','swing_x'],crowd:['cheer'],fireball:['fireball','proj']};
 const SFX_LAST={};
 function initAudio(){
   if(AUDIO.ctx){if(AUDIO.ctx.state==='suspended')AUDIO.ctx.resume();return}
@@ -161,11 +161,12 @@ function pickVoice(){
 // Annunciatore: voce del dispositivo, più grave e lenta, con un colpo sotto le frasi forti
 // voci registrate (facoltative): se in assets/voice c'è il file, si sente quello al posto della voce del dispositivo
 const VOICE_FILES={'round one':'round1','round two':'round2','round three':'round3','final round':'final','fight!':'fight','k.o.!':'ko','k.o.... perfect!':'perfect',
-  'you win!':'youwin','you lose':'youlose','time!':'time','royal rumble!':'rumble','player one wins':'p1wins','player two wins':'p2wins','last chance!':'lastchance','winner!':'winner'};
+  'you win!':'youwin','you lose':'youlose','time!':'time','royal rumble!':'rumble','ready? fight!':'ready','player one wins':'p1wins','player two wins':'p2wins','last chance!':'lastchance','winner!':'winner'};
 function loadVoices(){for(const k of new Set(Object.values(VOICE_FILES)))fetch(`assets/voice/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AUDIO.ctx.decodeAudioData(b)).then(d=>AUDIO.buf['vo_'+k]=d).catch(()=>{})}
 function annCall(t,col,side){G.ann={t,col,side,at:G.frame};say(t.replace(/!$/,'!').toLowerCase())}
 function say(text){
   const vf=VOICE_FILES[text.toLowerCase()];
+  if(APP.voice&&vf==='perfect'&&AUDIO.buf.vo_ko&&AUDIO.buf.vo_perfect){sfx('vo_ko',1,1);setTimeout(()=>sfx('vo_perfect',1,1),950);return}
   if(APP.voice&&vf&&AUDIO.buf['vo_'+vf]){sfx('vo_'+vf,1,1);return}
   if(!APP.voice||!window.speechSynthesis)return;
   try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
@@ -192,6 +193,7 @@ const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'tramonto-di-piombo',shore:'lu
 function fightTrack(){
   if(G.rumble)return 'royal-rumble';
   if(G.round===3&&!G.training)return 'ultimo-round';
+  if(APP.mode==='arcade'||(APP.mode==='versus'&&['survival','cpu'].includes(APP.vsKind)))return 'tema-arcade';
   return ARENA_MUSIC[G.arena]||'sabbia-rovente';
 }
 function menuMusic(){if(!APP.demo&&APP.started)playMusic('vs-schermo-titoli')}
@@ -561,7 +563,7 @@ function startRound(){
   if(survivalOn()&&APP.survHP!=null){const f=G.fighters[0];f.hp=f.red=Math.round(APP.survHP);f.meter=APP.survMeter||0}
   G.koWinner=undefined;G.koFx=null;  G.proj=[];G.sparks=[];G.texts=[];G.cam.x=(STAGE_W-W)/2;G.timer=99;G.timerTick=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.events=[];
   if(G.training){G.phase='fight';return}
-  G.firstHit=false;G.phase='intro';G.phaseT=0;sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
+  G.firstHit=false;G.phase='intro';G.phaseT=0;if(AUDIO.buf&&AUDIO.buf.bell)sfx('bell',G.round===3?.9:1,.8);else sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
   say(G.round===3?'Final round':'Round '+['one','two','three'][G.round-1]);
   if(G.round===3){sfx('crowd',.9,.7);playMusic(fightTrack())}
 }
@@ -570,7 +572,7 @@ function handleEvents(){
   for(const e of G.events){
     vfxEvent(e);spiritEvent(e);crowdEvent(e);medalEvent(e);afxEvent(e);
     if(e.type==='sfx')sfx(e.name,e.rate,e.vol);
-    if(e.type==='super'){sfx('super',1,1);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
+    if(e.type==='super'){sfx('charge',1,.9);sfx('super',1,.7);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
     if(e.type==='elim')rumbleOnElim(e);
     if(e.type==='aura'){const f=G.fighters.find(g=>g.side===e.who);sfx('super',.8,1);sfx('breath',.8,.8);sfx('explode',.7,.6);sfx('crowd',1.1,.5);ambientFlashes(14);buzz(e.who,200,1)}
     if(e.type==='auraEnd'){sfx('whoosh',.6,.5)}
@@ -599,7 +601,7 @@ function handleEvents(){
     }
     if(e.type==='ko'&&G.phase==='fight'&&G.tag&&tagOnKO(e)){}
     else if(e.type==='ko'&&G.phase==='fight'){fatalCheck(e);replayOnKO();G.phase='ko';G.phaseT=0;G.koWinner=e.winner;
-      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('K.O.',perfect?'PERFECT':'',FATAL?42:150,'#ff3355');sfx('ko',1,1);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
+      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('K.O.',perfect?'PERFECT':'',FATAL?42:150,'#ff3355');sfx('ko',1,1);sfx('ko_sting',1,.85);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
   }
   G.events.length=0;
 }
