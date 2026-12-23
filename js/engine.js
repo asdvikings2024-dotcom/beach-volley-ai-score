@@ -3,6 +3,8 @@
 //  Logica a passo fisso: 60 aggiornamenti al secondo.
 // ============================================================
 const W=1280,H=720,FLOOR=618,STAGE_W=1800,GRAV=.95;
+// schermo intero: sui telefoni più lunghi del 16:9 la scena si allarga ai lati di OX (solo disegno, il gioco resta uguale)
+let OX=0;
 const ZDEPTH=240,ZHIT=36; // profondità del ring 2.5D
 const zNear=(a,b)=>!G.ring||Math.abs((a.z||0)-(b.z||0))<ZHIT;
 const DIRS_BACK=[1,4,7];
@@ -442,8 +444,9 @@ function land(f,o){
   f.superJump=false;
 }
 function incomingThreat(o,f){
-  if(o.state==='attack'&&o.t<o.move.su+(o.move.ac||0)+2&&dist(o,f)<360*o.sz)return true;
-  return G.proj.some(p=>p.owner===o&&Math.abs(p.x-f.x)<360&&Math.sign(p.vx)===Math.sign(f.x-p.x));
+  // ci si ferma in guardia solo se il colpo sta davvero per arrivare (vicino), altrimenti si continua a indietreggiare
+  if(o.state==='attack'&&o.t>=o.move.su-6&&o.t<o.move.su+(o.move.ac||0)+2&&dist(o,f)<215*o.sz)return true;
+  return G.proj.some(p=>p.owner===o&&Math.abs(p.x-f.x)<170&&Math.sign(p.vx)===Math.sign(f.x-p.x));
 }
 
 function updateAttack(f,o){

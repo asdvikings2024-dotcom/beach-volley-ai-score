@@ -25,7 +25,7 @@ function hyperStep() {
 function drawHyperBack() {
   if (HY.k <= 0 || !HY.f) return;
   const f = HY.f, col = f.c.color || '#ffcf2e', k = HY.k, T = G.frame, dir = f.face || 1;
-  ctx.save(); ctx.setTransform(RS, 0, 0, RS, 0, 0);
+  ctx.save(); ctx.setTransform(RS, 0, 0, RS, RS * OX, 0);
   ctx.globalAlpha = .55 * k; ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .55 * k; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .7 * k; ctx.fillRect(0, 0, W, H);
@@ -66,5 +66,5 @@ function drawHyperBeams() {
 // lampo e zoom sul colpo finale
 function hyperZoom() { return HY.punch > 0 ? { k: 1 + .16 * Math.min(1, HY.punch / 10), x: sx(HY.px), y: HY.py } : null }
 function drawHyperFront() {
-  if (HY.punch > 18) { ctx.save(); ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = `rgba(255,255,255,${(HY.punch - 18) / 5})`; ctx.fillRect(0, 0, W, H); ctx.restore() }
+  if (HY.punch > 18) { ctx.save(); ctx.setTransform(RS, 0, 0, RS, RS * OX, 0); ctx.fillStyle = `rgba(255,255,255,${(HY.punch - 18) / 5})`; ctx.fillRect(0, 0, W, H); ctx.restore() }
 }

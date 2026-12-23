@@ -520,15 +520,15 @@ body.touch #t-confirm{display:none}
 @media (orientation:portrait){.screen.sm>.panel.menu{flex-direction:column!important;overflow:auto!important}.sm-side{flex:none}.sm-list{overflow:visible}}
 
 /* ---- tasti semplici sul telefono (stile Street Fighter "moderno"): 6 tasti grandi ---- */
-body.tsimple:not(.volley) #t-btns{--b:clamp(70px,15vmin,122px)}
-body.tsimple:not(.volley):not(.tag) #t-btns .t-as,body.tsimple:not(.volley) #t-btns [data-btn=HK],body.tsimple:not(.volley) #t-btns #t-jump,body.tsimple:not(.volley) #t-btns #t-tech,body.tsimple:not(.volley) #t-btns .t-ex{display:none!important}
-body.tsimple:not(.volley) #t-btns [data-btn=LP]{order:1}body.tsimple:not(.volley) #t-btns [data-btn=HP]{order:2}body.tsimple:not(.volley) #t-btns [data-btn=SP]{order:3}
-body.tsimple:not(.volley) #t-btns [data-btn=LK]{order:4}body.tsimple:not(.volley) #t-btns #t-guard{order:5;position:static!important;width:auto!important;height:auto!important;border-radius:50%!important}body.tsimple:not(.volley) #t-btns [data-btn=SU]{order:6}
-body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btns [data-btn=HP],body.tsimple:not(.volley) #t-btns [data-btn=SP],body.tsimple:not(.volley) #t-btns [data-btn=LK]{font-size:0!important}
-body.tsimple:not(.volley) #t-btns [data-btn=LP]::after{content:'PUGNO'}body.tsimple:not(.volley) #t-btns [data-btn=HP]::after{content:'FORTE'}body.tsimple:not(.volley) #t-btns [data-btn=SP]::after{content:'SPECIALE'}body.tsimple:not(.volley) #t-btns [data-btn=LK]::after{content:'CALCIO'}
+body.tsimple:not(.volley) #t-btns{--b:clamp(64px,13.6vmin,112px);grid-template-columns:repeat(4,var(--b))}
+body.tsimple:not(.volley):not(.tag) #t-btns .t-as,body.tsimple:not(.volley) #t-btns #t-jump,body.tsimple:not(.volley) #t-btns #t-tech,body.tsimple:not(.volley) #t-btns .t-ex{display:none!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]{order:1}body.tsimple:not(.volley) #t-btns [data-btn=HP]{order:2}body.tsimple:not(.volley) #t-btns [data-btn=SP]{order:3}body.tsimple:not(.volley) #t-btns [data-btn=SU]{order:4;grid-row:span 2;align-self:center;width:var(--b)!important;height:var(--b)!important;min-height:var(--b)!important;border-radius:50%!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LK]{order:5}body.tsimple:not(.volley) #t-btns [data-btn=HK]{order:6}body.tsimple:not(.volley) #t-btns #t-guard{order:7;position:static!important;width:auto!important;height:auto!important;border-radius:50%!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btns [data-btn=HP],body.tsimple:not(.volley) #t-btns [data-btn=SP],body.tsimple:not(.volley) #t-btns [data-btn=LK],body.tsimple:not(.volley) #t-btns [data-btn=HK]{font-size:0!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]::after{content:'PUGNO'}body.tsimple:not(.volley) #t-btns [data-btn=HP]::after{content:'P. FORTE'}body.tsimple:not(.volley) #t-btns [data-btn=SP]::after{content:'SPECIALE'}body.tsimple:not(.volley) #t-btns [data-btn=LK]::after{content:'CALCIO'}body.tsimple:not(.volley) #t-btns [data-btn=HK]::after{content:'C. FORTE'}
 body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19px);font-weight:900;letter-spacing:.02em}
 </style>
-<link rel="stylesheet" href="stage.css?v=1300">
+<link rel="stylesheet" href="stage.css?v=1301">
 </head>
 <body data-scr="loading">
 <canvas id="game" aria-label="Arena di combattimento"></canvas>
@@ -684,33 +684,33 @@ body.tsimple:not(.volley) #t-btns button::after{font-size:clamp(12px,2.2vmin,19p
 </div>
 
 <script>(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPad|iPhone|Android/i.test(navigator.userAgent);if(t)document.body.classList.add('touch')})()</script>
-<script src="js/data.js?v=1300"></script>
-<script src="js/engine.js?v=1300"></script>
-<script src="js/ai.js?v=1300"></script>
-<script src="js/look.js?v=1300"></script><script src="js/render.js?v=1300"></script>
-<script src="js/fx.js?v=1300"></script>
-<script src="js/vfx.js?v=1300"></script>
-<script src="js/spirit.js?v=1300"></script>
-<script src="js/streethud.js?v=1300"></script>
-<script src="js/fatality.js?v=1300"></script>
-<script src="js/vbbox.js?v=1300"></script>
-<script src="js/hyper.js?v=1300"></script>
-<script src="js/king.js?v=1300"></script>
-<script src="js/assist.js?v=1300"></script>
-<script src="js/volley.js?v=1300"></script>
-<script src="js/crowd.js?v=1300"></script>
-<script src="js/arenafx.js?v=1300"></script>
-<script src="js/replay.js?v=1300"></script>
-<script src="js/tag.js?v=1300"></script>
-<script src="js/tourney.js?v=1300"></script>
-<script src="js/rumble.js?v=1300"></script>
-<script src="js/story.js?v=1300"></script>
-<script src="js/modes.js?v=1300"></script>
-<script src="js/medals.js?v=1300"></script>
-<script src="js/firebase-config.js?v=1300"></script>
-<script src="js/online.js?v=1300"></script>
-<script src="js/pad.js?v=1300"></script>
-<script src="js/net.js?v=1300"></script>
-<script src="js/main.js?v=1300"></script>
+<script src="js/data.js?v=1301"></script>
+<script src="js/engine.js?v=1301"></script>
+<script src="js/ai.js?v=1301"></script>
+<script src="js/look.js?v=1301"></script><script src="js/render.js?v=1301"></script>
+<script src="js/fx.js?v=1301"></script>
+<script src="js/vfx.js?v=1301"></script>
+<script src="js/spirit.js?v=1301"></script>
+<script src="js/streethud.js?v=1301"></script>
+<script src="js/fatality.js?v=1301"></script>
+<script src="js/vbbox.js?v=1301"></script>
+<script src="js/hyper.js?v=1301"></script>
+<script src="js/king.js?v=1301"></script>
+<script src="js/assist.js?v=1301"></script>
+<script src="js/volley.js?v=1301"></script>
+<script src="js/crowd.js?v=1301"></script>
+<script src="js/arenafx.js?v=1301"></script>
+<script src="js/replay.js?v=1301"></script>
+<script src="js/tag.js?v=1301"></script>
+<script src="js/tourney.js?v=1301"></script>
+<script src="js/rumble.js?v=1301"></script>
+<script src="js/story.js?v=1301"></script>
+<script src="js/modes.js?v=1301"></script>
+<script src="js/medals.js?v=1301"></script>
+<script src="js/firebase-config.js?v=1301"></script>
+<script src="js/online.js?v=1301"></script>
+<script src="js/pad.js?v=1301"></script>
+<script src="js/net.js?v=1301"></script>
+<script src="js/main.js?v=1301"></script>
 </body>
 </html>

@@ -545,7 +545,10 @@ function drawStage(){
   if(im){
     const bh=Math.max(780,(W+40)*im.height/im.width),bw=im.width*bh/im.height,slack=bw-W;
     const off=-(G.cam.x/(STAGE_W-W))*slack;
-    ctx.drawImage(im,off,-58+(ARENA_Y[G.arena]||0),bw,bh);
+    const by=-58+(ARENA_Y[G.arena]||0);ctx.drawImage(im,off,by,bw,bh);
+    if(OX>0){ // lati extra dello schermo intero: l'arena continua specchiata
+      if(off>-OX){ctx.save();ctx.translate(off,0);ctx.scale(-1,1);ctx.drawImage(im,0,by,bw,bh);ctx.restore()}
+      if(off+bw<W+OX){ctx.save();ctx.translate(off+2*bw,0);ctx.scale(-1,1);ctx.drawImage(im,0,by,bw,bh);ctx.restore()}}
     drawArenaBanners(off,-58+(ARENA_Y[G.arena]||0),bw/720);
     drawTimeOfDay(off,bw);
   }
@@ -726,9 +729,10 @@ function drawSuperCutin(){
 //  Frame completo
 // ------------------------------------------------------------
 const ZOOM={k:1,x:W/2,y:H*.6};
-function render(){if(VB.on&&APP.mode==='volley')return drawVolley();withReplay(renderInner);drawReplayOverlay()}
+let _fitVB=null;
+function render(){{const v=!!(VB.on);if(v!==_fitVB){_fitVB=v;if(window.fitGame)fitGame()}}if(VB.on&&APP.mode==='volley')return drawVolley();withReplay(renderInner);drawReplayOverlay()}
 function renderInner(){
-  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.setTransform(RS,0,0,RS,RS*OX,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   // zoom: sulle super verso chi la lancia, al K.O. verso chi cade
   let tk=1,tx=W/2,ty=H*.6;
   if(G.freeze>0&&G.freezeBy){tk=1.22;tx=sx(G.freezeBy.x);ty=G.freezeBy.y-G.freezeBy.c.h*.5}

@@ -29,7 +29,7 @@ function crumbleStep(){
 // chiamata dal renderer subito dopo lo sfondo
 function drawCrumble(){
   const C=CRUMBLE;if(!C)return;
-  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);
+  ctx.save();ctx.setTransform(RS,0,0,RS,RS*OX,0);
   if(C.need){const c=document.createElement('canvas');c.width=ctx.canvas.width;c.height=ctx.canvas.height;c.getContext('2d').drawImage(ctx.canvas,0,0);C.snap=c;C.need=false}
   const S=C.snap,heal=C.heal?Math.max(0,(C.t-(C.life-40))/40):0;
   // il vuoto dietro: magma e buio
@@ -38,13 +38,13 @@ function drawCrumble(){
   ctx.clip(holes);ctx.globalAlpha=1-heal;ctx.fillStyle=g;ctx.fillRect(0,-80,W,FLOOR+80);
   for(let i=0;i<60;i++){const x=(i*97+C.t*2)%W,y=FLOOR-((i*53+C.t*3)%FLOOR),s=2+(i%4);ctx.fillStyle=i%3?'#ff7a1a':'#ffd23a';ctx.fillRect(x,y,s,s)}
   for(let i=0;i<4;i++){const lx=(i*331+C.t*.7)%W;const lg=ctx.createLinearGradient(lx-40,0,lx+40,0);lg.addColorStop(0,'rgba(255,60,0,0)');lg.addColorStop(.5,'rgba(255,90,10,.35)');lg.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=lg;ctx.fillRect(lx-40,0,80,FLOOR)}
-  if(heal>0){ctx.globalAlpha=heal;ctx.drawImage(S,0,0,S.width,S.height,0,0,W,H)}
+  if(heal>0){ctx.globalAlpha=heal;ctx.drawImage(S,0,0,S.width,S.height,-OX,0,W+2*OX,H)}
   ctx.restore();
   // pezzi che cadono, con bordo incandescente
   for(const t of C.tiles){if(!t.falls||C.t<t.delay||heal>0)continue;
     ctx.save();ctx.translate(t.cx+t.x,t.cy+t.y);ctx.rotate(t.rot);ctx.translate(-t.cx,-t.cy);
     ctx.beginPath();t.poly.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
-    ctx.save();ctx.clip();ctx.drawImage(S,0,0,S.width,S.height,0,0,W,H);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill();ctx.restore();
+    ctx.save();ctx.clip();ctx.drawImage(S,0,0,S.width,S.height,-OX,0,W+2*OX,H);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill();ctx.restore();
     ctx.strokeStyle='#ff6a1a';ctx.lineWidth=3;ctx.shadowColor='#ff3a0a';ctx.shadowBlur=12;ctx.stroke();ctx.restore()}
   // crepe che si allargano dai pezzi ancora fermi
   ctx.strokeStyle=`rgba(255,120,30,${(1-heal)*.85})`;ctx.lineWidth=2;ctx.shadowColor='#ff3a0a';ctx.shadowBlur=8;

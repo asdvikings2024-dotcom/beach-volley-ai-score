@@ -24,7 +24,7 @@ function lookArena(im,key){
 // effetto cinema e luce dell'arena su tutta la scena (lottatori compresi): una sola passata a tutto schermo
 function lookGrade(key){
   const T=LOOK.tint[key||G.arena];if(!T||(typeof APP!=='undefined'&&APP.fx==='off'))return;
-  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);
+  ctx.save();ctx.setTransform(RS,0,0,RS,RS*OX,0);
   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=T.dark?.34:.26;ctx.fillStyle=T.c;ctx.fillRect(0,0,W,H);
   // luce calda dall'alto e contrasto (bordi scuri)
   ctx.globalCompositeOperation='screen';ctx.globalAlpha=T.dark?.08:.1;

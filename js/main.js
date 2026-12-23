@@ -311,7 +311,7 @@ function setupTouch(){
     const k=el.dataset.btn;
     const keys=k==='DR'?['HP','HK']:k==='TE'?['HK']:[k];   // DRIVE = PF+CF insieme; TECNICA = CF con la tecnica (← per la seconda)
     if(k==='GU'){el.addEventListener('touchstart',e=>{e.preventDefault();window.GUARD_ON=1;el.classList.add('on')},{passive:false});const offG=e=>{e.preventDefault();window.GUARD_ON=0;el.classList.remove('on')};el.addEventListener('touchend',offG,{passive:false});el.addEventListener('touchcancel',offG,{passive:false});return}
-    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;if(k==='LK'&&document.body.classList.contains('tsimple')&&(TOUCH.l||TOUCH.r)&&!TOUCH.d)ks=['HK'];el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
     const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;TOUCH.HK=k==='LK'?0:TOUCH.HK;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
@@ -847,9 +847,14 @@ async function boot(){
   const cv=$('#game');ctx=cv.getContext('2d');
   // disegna alla risoluzione reale dello schermo (più nitido su schermi grandi e retina)
   const fit=()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
-    const shown=Math.min(r.width,r.height*W/H)*dpr;RS=Math.max(1,Math.min(fxLite()?1.5:2.25,Math.round(shown/W*4)/4));
-    if(cv.width!==Math.round(W*RS)){cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}};
-  fit();addEventListener('resize',fit);
+    // schermo intero: la scena si allarga fino ai bordi (max 25% in più); il beach volley resta 16:9
+    const asp=r.height>0?r.width/r.height:W/H,wide=!(typeof VB!=='undefined'&&VB.on)&&asp>W/H+.02;
+    const LW=wide?Math.min(W*1.25,Math.round(H*asp)):W;OX=(LW-W)/2;
+    const shown=Math.min(r.width,r.height*LW/H)*dpr;RS=Math.max(1,Math.min(fxLite()?1.5:2.25,Math.round(shown/LW*4)/4));
+    const cw=Math.round(LW*RS),ch=Math.round(H*RS);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}};
+  fit();addEventListener('resize',fit);setInterval(fit,1000);window.fitGame=fit;
+  // i riquadri a tutto schermo (sfondi, lampi, oscuramenti) coprono anche i lati extra
+  for(const fn of ['fillRect','clearRect']){const o=ctx[fn].bind(ctx);ctx[fn]=function(x,y,w,h){if(OX>0&&x<=0&&x+w>=W){w+=x+OX*2-x;x=-OX;w=Math.max(w,W+OX*2)}return o(x,y,w,h)}}
   APP.diff='normal';APP.voice=true;
   splashSparks();pwaSetup();arenaUnlockSync();onlineInit();if(typeof netCheckLink==='function')netCheckLink();
   $('#b-account').onclick=()=>{initAudio();accountOpen()};$('#to-acc').onclick=()=>{initAudio();accountOpen()};$('#to-admin').onclick=()=>{initAudio();accountOpen();setTimeout(()=>{if(typeof adminOpen==='function')adminOpen()},60)};

@@ -428,7 +428,7 @@ function addVbFx(x,y,col,n){for(let i=0;i<n;i++)VBFX.push({x,y,vx:(Math.random()
 // granelli vicini alla telecamera: partono dai tuffi, dagli atterraggi e dai colpi forti
 function vbGrains(x,n,pow){if(fxLite())return;const G2=VB.grains||(VB.grains=[]);for(let i=0;i<n;i++)G2.push({x:x+(Math.random()-.5)*160,y:H+10,vx:(Math.random()-.5)*6*pow,vy:-(6+Math.random()*9)*pow,r:5+Math.random()*12,t:0,life:50+Math.random()*30})}
 function vbGrade(){
-  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);
+  ctx.save();ctx.setTransform(RS,0,0,RS,RS*OX,0);
   if(!fxLite()){
     // bagliore del sole in alto a sinistra con riflessi
     const sx=W*.12+Math.sin(G.frame*.004)*20,sy=40,pulse=.85+.15*Math.sin(G.frame*.03);
@@ -1159,7 +1159,7 @@ function drawVolley(){
   ctx.restore();
 }
 function drawVolleyInner(){
-  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.setTransform(RS,0,0,RS,RS*OX,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   // telecamera: spinta sui colpi forti, zoom sulla super
   let tk=1,tx=W/2,ty=H*.6;
   if(VB.rpDraw&&VB.ball){tk=1.42;tx=VB.ball.x;ty=Math.min(VB.ball.y+60,FLOOR-150)}
