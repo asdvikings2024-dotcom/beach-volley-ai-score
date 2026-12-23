@@ -224,12 +224,17 @@ function palImg(im,pal){
         p[i]=40+l*120;p[i+1]=10+l*40;p[i+2]=70+l*170;
       } else {
         let [h,sa,v]=rgb2hsv(r,g,b);
+        // pelle, capelli castani, barba, catenine d'oro: arancio-marroni, restano naturali
+        const warm=h>=4&&h<=52&&v>.12;
+        if(pal==='gold'||pal[0]==='h'){
+          if(warm||sa<.3)continue; // pelle intatta; neri, grigi e bianchi intatti
+          if(pal==='gold'){[p[i],p[i+1],p[i+2]]=hsv2rgb(44+(v-.5)*10,Math.min(.95,.55+sa*.4),Math.min(1,.28+v*.85));continue}
+          h=(h+(+pal.slice(1)))%360;
+          // il nuovo colore non deve finire nella zona della pelle (sembrerebbe un altro incarnato)
+          if(h>=4&&h<=52)h=h<28?350:62;
+          [p[i],p[i+1],p[i+2]]=hsv2rgb(h,Math.min(1,sa*1.08),v);continue}
         const skin=h>=8&&h<=42&&sa>.18&&sa<.72&&v>.35;
         if(skin)continue;
-        if(pal==='gold'){ // costume d'oro: tutto ciò che non è pelle diventa oro
-          if(sa<.28||h<55||h>340)continue;[p[i],p[i+1],p[i+2]]=hsv2rgb(46,.8,Math.min(1,.3+v*.9));continue}
-        if(pal[0]==='h'){ // costume: colori dei vestiti ruotati, neri e bianchi intatti
-          if(sa<.42||h<58&&sa<.8&&v>.25)continue;h=(h+(+pal.slice(1)))%360;[p[i],p[i+1],p[i+2]]=hsv2rgb(h,Math.min(1,sa*1.1),v);continue}
         if(sa<.22&&v<.35){ // nero/grigio scuro dei vestiti -> blu notte
           [p[i],p[i+1],p[i+2]]=hsv2rgb(215,.55,Math.max(.12,v*1.1));continue}
         if(sa<.15)continue; // bianchi e grigi

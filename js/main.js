@@ -383,7 +383,7 @@ function dossier(i){
   const sty=String(c.style||'').split('·'),sty2=(sty[sty.length-1]||'').trim();
   return `<img src="assets/chars/${c.id}/portrait.webp" alt=""><div><div class="dh"><h3 style="color:${c.color}">${c.name}</h3><small class="sty">${sty2}</small></div>${lvTxt}
     ${st('POTENZA',pw,S.p)}${st('VELOCITÀ',sp,S.v)}${st('RESISTENZA',df,S.r)}<ul>${Object.values(s).map(x=>`<li>${x.name}</li>`).join('')}<li>${c.super.name} · <em>SUPER</em></li></ul>
-    <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?PAL_NAME[APP.altPick]+' · cambia':'COLORE 2 🔒 finisci la Storia'}</button>
+    <button id="pal-btn" class="${palOptions(c.id).length>1?'':'locked'}">${palOptions(c.id).length>1?'DIVISA: '+PAL_NAME[APP.altPick]:'DIVISA ORIGINALE · '+(palNextLock(c.id)?palNextLock(c.id)[0]+' 🔒 LIV. '+palNextLock(c.id)[1]:'')}</button>
     ${SAVE.best[c.id]?`<small class="best">Record: ${SAVE.best[c.id].toLocaleString('it-IT')}${SAVE.story[c.id]?' · Storia ✔':''}</small>`:''}</div>`;
 }
 function selFaces(){
@@ -406,7 +406,8 @@ function highlight(){try{selFaces()}catch(e){}
   const d=$('#dossier');d.innerHTML=dossier(APP.cursor);d.style.setProperty('--c',CHARS[APP.cursor].color);$('#select').style.setProperty('--selc',CHARS[APP.cursor].color);
   const cur=document.querySelectorAll('#roster .card')[APP.cursor];if(cur&&innerHeight<=500)cur.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   if(!palOptions(CHARS[APP.cursor].id).includes(APP.altPick))APP.altPick=false;
-  d.querySelector('img').style.filter=PAL_FILTER[APP.altPick]||'';
+  palApply(d.querySelector('img'),`assets/chars/${CHARS[APP.cursor].id}/portrait.webp`,APP.altPick);
+  {const fi=document.querySelector('#sface-l img'),cc=CHARS[APP.cursor];if(fi&&cc&&!APP.dual)palApply(fi,`assets/chars/${cc.id}/face.webp`,APP.altPick)}
   $('#pal-btn').onclick=e=>{e.stopPropagation();const o=palOptions(CHARS[APP.cursor].id);if(o.length>1){APP.altPick=o[(o.indexOf(APP.altPick)+1)%o.length];highlight();sfx('menu_move',1.3,.5)}};
   const two=APP.mode==='versus'&&APP.vsKind==='two';
   {const ok=$('#sel-ok'),fin=APP.selecting>0||APP.mode==='arcade'||(APP.mode==='training'&&APP.trainKind!=='free')||(APP.mode==='versus'&&['survival','net'].includes(APP.vsKind));if(ok)ok.textContent=fin?'ENTRA IN ARENA':'CONFERMA'}
@@ -539,8 +540,7 @@ function startMatchNow(p1,p2){
   const [f1,f2]=G.fighters;
   $('#vs-ln').textContent=G.tag?tagTeamName(0):f1.c.name;$('#vs-rn').textContent=G.tag?tagTeamName(1):f2.c.name;
   $('#vs-lq').textContent='«'+CHARS[p1].quote+'»';$('#vs-rq').textContent=kind==='secret'?'«...»':'«'+CHARS[p2].quote+'»';
-  $('#vs-l').style.filter=PAL_FILTER[f1.pal]||'';
-  $('#vs-r').style.filter=f2.pal==='shadow'?'brightness(.45) saturate(2.4) hue-rotate(230deg) contrast(1.3)':f2.pal==='alt'?'hue-rotate(150deg)':'';
+  palApply($('#vs-l'),`assets/chars/${CHARS[p1].id}/card.webp`,f1.pal);palApply($('#vs-r'),`assets/chars/${CHARS[p2].id}/card.webp`,f2.pal);
   const label=kind==='rival'?'RIVALE · ':kind==='boss'?'BOSS FINALE · ':kind==='secret'?'??? · ':'';
   $('#vs-info').textContent=APP.mode==='arcade'?`${label}INCONTRO ${APP.step+1} / ${APP.ladder.length} · ${ARENA_NAMES[G.arena]}`:ARENA_NAMES[G.arena];
   tmControls();medalPlayed();

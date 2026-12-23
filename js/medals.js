@@ -118,9 +118,22 @@ function medalMatchEnd(w) {
 }
 function medalPlayed() { for (const f of G.fighters) if (f.control === 'human') SAVE.played[f.c.id] = true; saveGame() }
 // colori disponibili per un lottatore (normale, 2, ombra)
-function palOptions(id) { const o = [false]; if (SAVE.alt[id] || SAVE.allAlt) o.push('alt'); if (SAVE.shadowPal) o.push('shadow'); return o }
+// divise alternative: si sbloccano salendo di livello con quel lottatore (stesso vestito, nuovi colori; la pelle resta com'è)
+const DIVISE = [['TRAMONTO', 2, 'h40'], ['OCEANO', 3, 'h180'], ['GIUNGLA', 4, 'h100'], ['VIOLA', 5, 'h260'], ['ORO', 7, 'gold']];
+function palOptions(id) { const o = [false], lv = charLevel(id); for (const d of DIVISE) if (lv >= d[1]) o.push(d[2]); if (SAVE.alt[id] || SAVE.allAlt) o.push('alt'); if (SAVE.shadowPal) o.push('shadow'); return o }
+function palNextLock(id) { const lv = charLevel(id); return DIVISE.find(d => d[1] > lv) || null }
 const PAL_FILTER = { alt: 'hue-rotate(150deg)', shadow: 'brightness(.45) saturate(2.4) hue-rotate(230deg) contrast(1.3)' };
-const PAL_NAME = { false: 'COLORE 1', alt: 'COLORE 2', shadow: 'OMBRA' };
+const PAL_NAME = { false: 'ORIGINALE', alt: 'COLORE 2', shadow: 'OMBRA', h40: 'TRAMONTO', h180: 'OCEANO', h100: 'GIUNGLA', h260: 'VIOLA', gold: 'ORO' };
+// immagine (ritratto, scheda) con i colori della divisa: stessa ricolorazione dei lottatori in gioco
+const PAL_SRC = {};
+function palApply(img, src, pal) {
+  if (!img) return; img.style.filter = '';
+  if (!pal || typeof palImg !== 'function') { if (img.getAttribute('src') !== src) img.src = src; return }
+  const k = src + '|' + pal; img.dataset.palKey = k;
+  if (PAL_SRC[k]) { img.src = PAL_SRC[k]; return }
+  if (img.getAttribute('src') !== src) img.src = src;
+  const im = new Image(); im.onload = () => { try { const c = palImg(im, pal); PAL_SRC[k] = c.toDataURL ? c.toDataURL('image/webp', .9) : src } catch (e) { PAL_SRC[k] = src } if (img.dataset.palKey === k) img.src = PAL_SRC[k] }; im.src = src
+}
 function medalTitle() {
   const t = $('#crown-tag'); if (t) t.style.display = SAVE.crown ? '' : 'none';
   const fd = $('#f-daily'); if (fd && typeof CHARS !== 'undefined') { const D = fDaily(), t = F_DAILY[D.i]; fd.className = D.done ? 'ok' : ''; const n = Math.min(D.n, t[2]); fd.innerHTML = '<div class="fd-h">🔥 SFIDA DEL GIORNO <span>' + (D.done ? '✔ FATTA' : '+150 XP') + '</span></div><div class="fd-t">' + fDailyName(D) + '</div><div class="fd-d">' + (F_DAILY_HOW[t[1]] || '') + '</div><div class="fd-bar"><i style="width:' + (n / t[2] * 100) + '%"></i><b>' + n + ' / ' + t[2] + '</b></div>' }
@@ -143,6 +156,6 @@ function charLevel(id) { return (SAVE.chLvl && SAVE.chLvl[id] && SAVE.chLvl[id].
 function charXP(id, n) {
   const R = charRec(id); if (R.lvl >= CH_MAX) return; R.xp += n; let up = false;
   while (R.lvl < CH_MAX && R.xp >= chNeed(R.lvl)) { R.xp -= chNeed(R.lvl); R.lvl++; up = true }
-  if (up) { const c = CHARS.find(x => x.id === id); setTimeout(() => { toast((c ? c.name : id) + ' SALE AL LIVELLO ' + R.lvl + '!' + (R.lvl === CH_MAX ? ' MASSIMO!' : ''), 2600); sfx('super', 1.3, .5) }, 600) }
+  if (up) { const c = CHARS.find(x => x.id === id), dv = DIVISE.find(d => d[1] === R.lvl); setTimeout(() => { toast((c ? c.name : id) + ' SALE AL LIVELLO ' + R.lvl + '!' + (R.lvl === CH_MAX ? ' MASSIMO!' : '') + (dv ? ' · NUOVA DIVISA: ' + dv[0] : ''), 3200); sfx('super', 1.3, .5) }, 600) }
   try { saveGame() } catch (e) {}
 }
