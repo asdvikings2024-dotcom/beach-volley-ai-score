@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "KORE TRACK BV",
+  "short_name": "KORE TRACK",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1a28",
+  "theme_color": "#0e1a28",
+  "icons": [
+    {
+      "src": "kore-icon-192-v47.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kore-logo-v47.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
