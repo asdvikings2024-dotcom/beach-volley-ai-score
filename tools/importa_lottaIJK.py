@@ -24,7 +24,9 @@ for cid in only:
     k = cur[cid]['idle'][0]['k']
     I = rows_of(D + F[cid] + '_I.png', [8, 8]); J = rows_of(D + F[cid] + '_J.png', [6, 6]); K = rows_of(D + F[cid] + '_K.png', [6, 6])
     gi = I[0][0]['h']; gk = K[1][5]['h']
-    cr = Image.open(f'{out}/crouch_0.webp').height if os.path.exists(f'{out}/crouch_0.webp') else None
+    # altezza dell'accucciato VERO (pose 1-3, non la 0 che è a metà discesa), alla scala del gioco
+    _cs = [Image.open(f'{out}/crouch_{i}.webp').height for i in (1, 2, 3) if os.path.exists(f'{out}/crouch_{i}.webp')]
+    cr = sorted(_cs)[len(_cs)//2] if _cs else None
     gj = (J[0][0]['h'] * ref / cr) if cr else J[0][0]['h'] / .62   # accucciato: stessa altezza della posa accucciata attuale
     Dd = I; E = J; Ff = K; g0 = gi
     jobs = [('walk', I[0], gi), ('walkB', I[1], gi), ('cLK', J[0], gj), ('cHK', J[1], gj), ('koA', K[0], gk), ('koB', K[1], gk)]
