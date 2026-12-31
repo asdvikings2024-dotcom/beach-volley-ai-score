@@ -187,7 +187,11 @@ function animLook(f,L){
       if(f.throwMove&&f.throwMove.command&&A.sp_grab&&A.sp_grab.length>=8){const T=30;use('sp_grab',f.t<T*.25?2:f.t<T*.5?3:f.t<T*.75?4:f.t<T+3?5:6);break}
       if(A.throw&&A.throw.length>=8){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',f.throwMove&&f.throwMove.command?(t<T?2+Math.min(2,Math.floor(t/T*3)):Math.min(7,5+Math.floor((t-T)/6))):seqT(t,[0,0,6,10,12,6,6,99]));break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
-    case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
+    case 'thrown':{const g=G.fighters.find(o=>o!==f&&o.state==='throwing'),tm=g&&g.throwMove;
+      if(tm&&!tm.command&&!tm.grabPath){const t2=g.t;   // presa normale: testa indietro quando afferra, piegato quando tira, poi spinto
+        if(t2<16&&A.hitH&&A.hitH.length>=5){use('hitH',t2<6?1:2);L.rot=t2<6?0:.06}else if(A.koA&&A.koA.length>=6){use('koA',0);L.rot=0}else use('hit',1);
+        if(t2<3)L.dx=(L.dx||0)+((G.frame&2)?4:-4);break}
+      if(A.hit){use('hit',1);L.rot=f.rot||-.2} break}
     case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
       // indietro: stessa camminata in guardia ma al contrario e più lenta (come Street Fighter)

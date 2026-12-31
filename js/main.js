@@ -311,8 +311,11 @@ function setupTouch(){
     const k=el.dataset.btn;
     const keys=k==='DR'?['HP','HK']:k==='TE'?['HK']:[k];   // DRIVE = PF+CF insieme; TECNICA = CF con la tecnica (← per la seconda)
     if(k==='GU'){el.addEventListener('touchstart',e=>{e.preventDefault();window.GUARD_ON=1;el.classList.add('on')},{passive:false});const offG=e=>{e.preventDefault();window.GUARD_ON=0;el.classList.remove('on')};el.addEventListener('touchend',offG,{passive:false});el.addEventListener('touchcancel',offG,{passive:false});return}
-    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
-    const off=e=>{e.preventDefault();for(const q of keys)TOUCH[q]=0;TOUCH.HK=k==='LK'?0:TOUCH.HK;el.classList.remove('on')};
+    el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;
+      // tasti semplici: PUGNO e CALCIO diventano FORTI se tieni la levetta verso l'avversario (meno tasti sullo schermo)
+      if((k==='LP'||k==='LK')&&document.body.classList.contains('tsimple')&&!document.body.classList.contains('volley')){const me=G.fighters&&G.fighters.find(x=>x.side===0&&x.control==='human');
+        if(me&&(me.face>0?TOUCH.r:TOUCH.l))ks=[k==='LP'?'HP':'HK']}el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+    const off=e=>{e.preventDefault();for(const q of (el._ks||keys))TOUCH[q]=0;TOUCH.HK=k==='LK'?0:TOUCH.HK;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
 }

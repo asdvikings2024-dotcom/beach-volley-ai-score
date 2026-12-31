@@ -725,6 +725,9 @@ function startThrow(a,d,m){
   d.state='thrown';d.t=0;d.move=null;d.vx=0;d.vy=0;d.combo=0;d.lastHitBy=a;if(G.ring)d.z=a.z;
   emit('sfx',{name:'glove',rate:.7});G.hitstop=6;
 }
+// distanza delle mani di chi afferra (dalla posa della presa disegnata): così l'avversario resta davvero tra le sue mani
+function grabReach(a,i){try{const A=ANIM[a.c.id],d=A&&A.throw&&A.throw[i];if(!d||d.hr==null||typeof charScale!=='function')return 95*(a.sz||1);
+  return Math.max(40,(d.hr-d.a)*d.r[2]*d.k*charScale(a)*(a.sz||1))}catch(e){return 95*(a.sz||1)}}
 function updateThrow(a,d){
   const m=a.throwMove,t=a.t,cmd=m.command;
   if(m.grabPath)return techThrow(a,d,m);
@@ -734,7 +737,10 @@ function updateThrow(a,d){
       a.state='idle';d.state='idle';a.push=-a.face*14;d.push=a.face*14;G.hitstop=8;
       addSpark((a.x+d.x)/2,a.y-a.c.h*.6,'block');addText('LIBERATO!',d.x,d.y-d.c.h-30,'#9fe8ff');emit('sfx',{name:'block',rate:.8,vol:1});return;
     }
-    if(t<22){d.x=a.x+a.face*95*a.sz;d.y=FLOOR;}
+    if(t===1)emit('sfx',{name:'body',rate:1.15,vol:.7});
+    if(t<22){   // chi è preso resta attaccato alle mani: afferra, viene tirato a sé e sollevato, poi spinto via
+      const i=t<6?2:t<16?3:4,tx=a.x+a.face*(grabReach(a,i)+d.c.h*.1*(d.sz||1)),lift=t<6?0:t<16?(t-6)*1.6:16+(t-16)*2.5;
+      d.x+=(tx-d.x)*(t<2?1:.45);d.y=FLOOR-lift;}
     if(t===22){
       d.state='launched';d.vy=-11;d.vx=a.face*6.5;d.y=FLOOR-2;d.combo=1;
       const dmg=Math.round(m.dmg*a.c.dmg);d.hp-=dmg;d.redDelay=40;G.shake=8;G.hitstop=8;

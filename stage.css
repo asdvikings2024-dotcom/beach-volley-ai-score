@@ -221,3 +221,14 @@ body.stg-on .screen.sm>.panel.menu{padding-top:max(26px,env(safe-area-inset-top)
 
 /* la scena non deve mai scorrere: su iPhone il pulsante col focus faceva scorrere la schermata e la scena finiva a sinistra */
 body.stg-on .stg-scr{overflow:clip!important}
+
+/* tasti semplici sul telefono: solo 4 grandi + SUPER, ben distanziati (i forti: levetta verso l'avversario + tasto) */
+body.tsimple:not(.volley) #t-btns{--b:clamp(70px,17vmin,124px)!important;grid-template-columns:repeat(2,var(--b)) calc(var(--b)*.9)!important;grid-template-rows:repeat(2,var(--b))!important;gap:clamp(16px,4vmin,30px)!important}
+body.tsimple:not(.volley) #t-btns [data-btn=HP],body.tsimple:not(.volley) #t-btns [data-btn=HK]{display:none!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]{order:1!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LK]{order:2!important}
+body.tsimple:not(.volley) #t-btns [data-btn=SU]{order:3!important;grid-row:span 2!important;width:calc(var(--b)*.9)!important;height:calc(var(--b)*.9)!important;min-height:0!important}
+body.tsimple:not(.volley) #t-btns [data-btn=SP]{order:4!important}
+body.tsimple:not(.volley) #t-btns #t-guard{order:5!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]::before,body.tsimple:not(.volley) #t-btns [data-btn=LK]::before{content:'→ FORTE';position:absolute;left:0;right:0;bottom:14%;font:900 clamp(8px,1.5vmin,12px)/1 system-ui;letter-spacing:.04em;opacity:.7;text-align:center}
+body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btns [data-btn=LK]{position:relative}
