@@ -614,8 +614,9 @@ function phaseStep(){
       if(ty==='slide'&&G.phaseT===1)sfx('dash',1,.6);
       if(ty==='spin'&&G.phaseT===1)sfx('whoosh',1,.6);
       if(ty==='pose'&&G.phaseT===16)sfx('crowd',1.1,.35)}
-    if(G.phaseT===70){setBanner('FIGHT!','',45,'#ffcf2e');sfx('super',1.3,.6);say('Fight!')}
-    if(G.phaseT>=88){G.phase='fight'}
+    const LONGI=G.round===1&&!G.rumble&&!G.tag&&!G.training,FT=LONGI?118:70;
+    if(G.phaseT===FT){setBanner('FIGHT!','',45,'#ffcf2e');sfx('super',1.3,.6);say('Fight!')}
+    if(G.phaseT>=FT+18){G.phase='fight'}
   } else if(G.phase==='fight'&&!G.training&&!G.rumble){
     if(G.hitstop===0&&G.freeze===0&&++G.timerTick>=60){G.timerTick=0;G.timer--;
       if(G.timer<=0){G.phase='ko';G.phaseT=0;const [a,b]=G.fighters,ra=a.hp/a.c.hp,rb=b.hp/b.c.hp;

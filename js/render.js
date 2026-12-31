@@ -94,6 +94,8 @@ function lookExtras(f,L){
   const io=introOffset(f);f.vis.io=io;
   if(io){
     const e=G.phaseT;L.rot=0;
+    const IA={walk:52,slide:30,drop:34,pounce:36,spin:40,pose:0}[io.type]||0;
+    if(A&&A.intro&&A.intro.length>=8&&e>=IA&&io.k>=1){const sc=Math.max(.55,Math.min(1,(116-IA)/105));set('intro',seqT((e-IA)/sc,[8,9,10,12,26,22,10,8]));return}
     if(io.type==='walk'&&io.k<1){const n=A&&A.walk?A.walk.length:4;set('walk',Math.floor(e/6)%n)}
     else if(io.type==='slide'&&io.k<1){set('crouch',2)||set('jump',0);L.rot=.05*f.face}
     else if(io.type==='drop'){if(io.k<1)set('jump',3);else if(e<46){set('crouch',1)||set('jump',0);L.sy=.9+.1*(e-34)/12}else if(e<70)set('win',1)}
@@ -115,9 +117,11 @@ function lookExtras(f,L){
   // stordito: barcolla
   if(f.state==='dizzy'){L.rot=Math.sin(G.frame*.09)*.12;L.dx=Math.sin(G.frame*.09+1)*10}
   // vittoria: piccolo saltello di gioia a tempo
-  if(f.state==='win'&&f.t>=40){const p=((f.t-40)%26)/26;L.lift=(L.lift||0)+Math.max(0,Math.sin(p*Math.PI))*(p<.5?14:0);if(p<.08)L.sy=(L.sy||1)*.95}
+  if(f.state==='win'&&f.t>=40&&!f._w2){const p=((f.t-40)%26)/26;L.lift=(L.lift||0)+Math.max(0,Math.sin(p*Math.PI))*(p<.5?14:0);if(p<.08)L.sy=(L.sy||1)*.95}
 }
 // fotogrammi da quando è iniziato un certo stato (camminata, accucciata): il contatore del motore non sempre riparte
+// sequenza con tempi diversi per posa (le pose forti restano di più): restituisce l'indice per il tick e
+function seqT(e,durs){let s=0;for(let i=0;i<durs.length;i++){s+=durs[i];if(e<s)return i}return durs.length-1}
 function runT(f,k){const R=f._run||(f._run={}),r=R[k];if(!r||G.frame-r.last>3||G.frame<r.s){R[k]={s:G.frame,last:G.frame};return 0}r.last=G.frame;return G.frame-r.s}
 // ---- naturalezza (stile Street Fighter): passaggi, peso, giro, vibrazione all'impatto ----
 // il busto non si teletrasporta fra un disegno e l'altro: la testa scivola verso la nuova posizione in pochi tick
@@ -181,6 +185,7 @@ function animLook(f,L){
     case 'blockstun': if(A.block){if(A.block.length>=6)use('block',f.crouching?(f.t<3?4:f.stun>3?5:3):(f.t<3?1:f.stun>3?1:2));else use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0)} break;
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
       if(f.throwMove&&f.throwMove.command&&A.sp_grab&&A.sp_grab.length>=8){const T=30;use('sp_grab',f.t<T*.25?2:f.t<T*.5?3:f.t<T*.75?4:f.t<T+3?5:6);break}
+      if(A.throw&&A.throw.length>=8){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',f.throwMove&&f.throwMove.command?(t<T?2+Math.min(2,Math.floor(t/T*3)):Math.min(7,5+Math.floor((t-T)/6))):seqT(t,[0,0,6,10,12,6,6,99]));break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
@@ -201,12 +206,13 @@ function animLook(f,L){
           if(m.hop||m.hopGrab)L.lift=(L.lift||0)+Math.sin((t-m.su)/m.ac*Math.PI)*(m.hopGrab?70:45)}
         else{const r=(t-m.su-m.ac)/Math.max(1,m.rc);use(S,m.grabPath?(r<.6?1:n-1):Math.min(n-1,last+1+Math.floor(r*(n-1-last))))}
         break}
-      if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:(A.HK&&A.HK.length>=6)?'HK':'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=n>=6&&S==='HK'?(m.key==='jLK'?2:3):mk>=0?mk:Math.min(n-1,2);
+      if(m.air&&/^j[LH][PK]$/.test(m.key)){const JS=/P$/.test(m.key)?'jP':'jK';if(A[JS]&&A[JS].length>=6){const a=t-m.su;use(JS,t<m.su?Math.min(1,Math.floor(t/Math.max(1,m.su)*2)):a<m.ac*.65?2:a<m.ac?3:Math.min(5,4+Math.floor((a-m.ac)/Math.max(1,m.rc)*2)));break}const S={jLP:'LP',jHP:'HP',jLK:(A.HK&&A.HK.length>=6)?'HK':'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=n>=6&&S==='HK'?(m.key==='jLK'?2:3):mk>=0?mk:Math.min(n-1,2);
         use(S,t<m.su?Math.max(0,act-1):t<m.su+m.ac?act:Math.min(n-1,act+1));L.rot=(m.key==='jHK'?-.18:-.08)*(t<m.su+m.ac?1:.5);break}}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
       if((m.key==='cLK'||m.key==='cHK')&&A[m.key]&&A[m.key].length>=8){phase(m.key,3);break}
       if((m.key==='cLK'||m.key==='cHK')&&A[m.key]&&A[m.key].length>=6){const S=m.key;use(S,t<m.su?Math.min(2,Math.floor(t/Math.max(1,m.su)*3)):t<m.su+m.ac?3:t<m.su+m.ac+m.rc*.5?4:5);break}
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
+      if(m.key==='throw'&&A.throw&&A.throw.length>=8){use('throw',t<m.su?1:t<m.su+m.ac?2:(t-m.su-m.ac)<m.rc*.5?6:7);break}
       if(m.key==='throw'&&seq('throw',0,0,0))break;
       if(m.super&&A.super){
         if(A.super.length>=8){const k=Math.min(3,Math.floor(t/Math.max(1,m.su)*4));   // concentrazione, carica, grido, scatto
@@ -254,7 +260,9 @@ function animLook(f,L){
     case 'dash': if(A.dash&&(f.dashDir>0||f.rush)){use('dash',f.t<2?1:f.t<(f.rush?16:9)?2:3);break} if(A.walkB&&f.dashDir<0){use('walkB',Math.min(A.walkB.length-1,f.t>>2));break} break;
     case 'knockdown': case 'ko': case 'defeated': if(A.koA&&A.koA.length>=6&&!(f.quickRise&&A.roll&&f.state==='knockdown')){if(f.state==='knockdown')use('koA',f.t<5?3:5);else use('koB',0);break} if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
     case 'wakeup': if(A.koB&&A.koB.length>=6&&!(f.rolled&&A.roll)){use('koB',Math.min(5,1+Math.floor(f.t/3)));break} if(f.rolled&&A.roll){use('roll',f.t<8?2:3);break} if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
-    case 'win':{const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
+    case 'win':{if(f._w2r!==G.round){f._w2r=G.round;f._w2=!!(A.win2&&A.win2.length>=8&&Math.random()<.5)}
+      if(f._w2){use('win2',seqT(f.t,[8,9,10,12,40,26,16,999]));break}
+      const n=A.win.length;if(f.t<8)use('win',0);else if(f.t<40)use('win',Math.min(1,n-1));else use('win',n-1-(Math.floor((f.t-40)/26)%2&&n>2?1:0));break}
   }
 }
 // ------------------------------------------------------------

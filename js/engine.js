@@ -258,9 +258,9 @@ function doJump(f,dir,sup){
 }
 function launchJump(f){
   const d=f.jumpDir, fx=(d===9?1:d===7?-1:0);
-  f.vy=f.superJump?-22.5:-17.5;
+  f.vy=f.superJump?-26:-20.5;   // salti più alti e più lunghi in aria (circa 0,7 s), come nei picchiaduro arcade
   if(f.superJump){const o=f.target||f;f.vx=clamp((o.x-f.x)/30,-6,6);}
-  else f.vx=fx*f.face*f.c.jumpX;
+  else f.vx=fx*f.face*f.c.jumpX*.87;   // stessa distanza di prima: più tempo in aria, passo più corto
   f.jumpStart=G.frame;
   f.y=FLOOR-1;f.state='air';f.t=0;f.vis.squash=-6;emit('sfx',{name:'jump',rate:1,vol:.45});
 }
@@ -734,15 +734,15 @@ function updateThrow(a,d){
       a.state='idle';d.state='idle';a.push=-a.face*14;d.push=a.face*14;G.hitstop=8;
       addSpark((a.x+d.x)/2,a.y-a.c.h*.6,'block');addText('LIBERATO!',d.x,d.y-d.c.h-30,'#9fe8ff');emit('sfx',{name:'block',rate:.8,vol:1});return;
     }
-    if(t<14){d.x=a.x+a.face*95*a.sz;d.y=FLOOR;}
-    if(t===14){
+    if(t<22){d.x=a.x+a.face*95*a.sz;d.y=FLOOR;}
+    if(t===22){
       d.state='launched';d.vy=-11;d.vx=a.face*6.5;d.y=FLOOR-2;d.combo=1;
       const dmg=Math.round(m.dmg*a.c.dmg);d.hp-=dmg;d.redDelay=40;G.shake=8;G.hitstop=8;
       addSpark(d.x,d.y-d.c.h*.6,'heavy');emit('sfx',{name:'heavy',rate:.75});emit('slam',{x:d.x,col:a.c.color,z:d.z||0});
       a.meter=Math.min(3000,a.meter+60);
       if(d.hp<=0)koHit(a,d,{x:d.x,y:d.y-200},m);
     }
-    if(t>=30){a.state='idle';a.vx=0}
+    if(t>=44){a.state='idle';a.vx=0}
   } else {
     // presa di comando: solleva e schianta
     if(t<30){const k=Math.min(1,t/16);d.x=a.x+a.face*(80-60*k)*a.sz;d.y=FLOOR-k*a.c.h*.95;d.rot=-a.face*Math.PI*k}
