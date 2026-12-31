@@ -38,11 +38,11 @@ async function loadAll(){
 // Non si aspettano all'avvio: si scaricano uno alla volta in sottofondo,
 // e prima di un incontro si aspettano solo quelli dei lottatori in campo.
 const ANIM_P={},ANIM_DONE={};
-function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function animVer(id){const t=JSON.stringify(ANIM[id]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'m62'}
 // Telefoni e tablet: atlanti a metà risoluzione (1/4 della memoria) e solo quelli dei lottatori in campo.
 // Con gli atlanti interi (1,4 GB di memoria) Safari e i browser di Instagram/WhatsApp chiudevano la pagina.
 const ANIM_LITE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=2)}catch(e){return true}})();
-const ANIM_VER={},ANIM_HALF={},ANIM_MK=.85;   // atlanti telefono al 70% (prima 50%: personaggi sfocati)
+const ANIM_VER={},ANIM_HALF={},ANIM_MK=.62;   // atlanti telefono al 62%: metà memoria rispetto all' 85% (con le tavole nuove l'iPhone rallentava)
 function loadAnim(id){
   if(!ANIM[id])return Promise.resolve();
   if(!ANIM_VER[id])ANIM_VER[id]=animVer(id);
@@ -1023,9 +1023,11 @@ function firstTimeTip(){
 
 // ---- menu "da copertina": scena 1672×941 che si adatta allo schermo ----
 {const fit=()=>{const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;
-   document.documentElement.style.setProperty('--k',Math.min(w/1672,h/941).toFixed(4));
+   const R=document.documentElement.style;R.setProperty('--k',Math.min(w/1672,h/941).toFixed(4));
+   // centro della parte di schermo visibile (Safari su iPhone: notch e barre laterali spostavano la scena a sinistra)
+   R.setProperty('--cx',((vv?vv.offsetLeft:0)+w/2).toFixed(1)+'px');R.setProperty('--cy',((vv?vv.offsetTop:0)+h/2).toFixed(1)+'px');
    document.body.classList.add('stg-on');document.body.classList.toggle('tport',matchMedia('(orientation:portrait) and (max-width:820px)').matches)};
- fit();addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+ fit();addEventListener('resize',fit);window.visualViewport&&(visualViewport.addEventListener('resize',fit),visualViewport.addEventListener('scroll',fit));setTimeout(fit,600);addEventListener('orientationchange',()=>setTimeout(fit,200));
  const act=(sel,def)=>{const a=document.activeElement;const bs=[...document.querySelectorAll(sel)];(bs.includes(a)?a:(bs.find(b=>b.matches(':hover'))||document.querySelector(def)))?.click()};
  const tc=document.getElementById('t-confirm');if(tc)tc.addEventListener('click',()=>{try{initAudio()}catch(e){}act('#title .tmenu button','#title .tmenu button.primary')});
  const vo=document.querySelector('#vs-menu .stg-ok');if(vo){let last=null;document.querySelectorAll('#vs-menu .vs-cards button').forEach(b=>b.addEventListener('focus',()=>last=b));

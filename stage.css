@@ -8,7 +8,7 @@ body.stg-on .stg-scr:not(#title),body.stg-on:not(.tport) #title{display:none;ali
 body.stg-on .stg-scr.active:not(#title),body.stg-on:not(.tport) #title.active{display:block!important}
 body.stg-on .stg-scr:not(#title)::before,body.stg-on:not(.tport) #title::before{content:'';position:absolute;inset:-30px;background:var(--sbg) center/cover;filter:blur(22px) brightness(.45) saturate(1.2);z-index:0}
 body.stg-on #title{--sbg:url(assets/ui/st_title.webp)}body.stg-on #vs-menu{--sbg:url(assets/ui/st_vs.webp)}body.stg-on #select{--sbg:url(assets/ui/st_sel.webp)}
-body.stg-on .stg{display:block;position:absolute;left:50%;top:50%;width:1672px;height:941px;transform:translate(-50%,-50%) scale(var(--k,.5));transform-origin:50% 50%;z-index:1;
+body.stg-on .stg{display:block;position:fixed;left:var(--cx,50%);top:var(--cy,50%);width:1672px;height:941px;transform:translate(-50%,-50%) scale(var(--k,.5));transform-origin:50% 50%;z-index:1;
   font-family:'KOTCX',Impact,sans-serif;font-style:italic;color:#fff;box-shadow:0 0 80px rgba(0,0,0,.8)}
 body.stg-on .stg-bg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 body.stg-on .stg-h{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
