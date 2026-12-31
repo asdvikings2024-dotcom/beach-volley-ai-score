@@ -1022,12 +1022,15 @@ function firstTimeTip(){
  let s=true;try{s=localStorage.getItem('kotc-tasti')!=='f'}catch(e){}setT(s);document.querySelectorAll('.tasti-toggle').forEach(b=>b.onclick=()=>setT(!document.body.classList.contains('tsimple')))}
 
 // ---- menu "da copertina": scena 1672×941 che si adatta allo schermo ----
-{const fit=()=>{const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;
-   const R=document.documentElement.style;R.setProperty('--k',Math.min(w/1672,h/941).toFixed(4));
-   // centro della parte di schermo visibile (Safari su iPhone: notch e barre laterali spostavano la scena a sinistra)
-   R.setProperty('--cx',((vv?vv.offsetLeft:0)+w/2).toFixed(1)+'px');R.setProperty('--cy',((vv?vv.offsetTop:0)+h/2).toFixed(1)+'px');
+{const fit=()=>{
+   // misura lo schermo dal contenitore vero della scena (su iPhone, dopo aver girato il telefono, visualViewport/innerWidth
+   // restavano a volte con le misure vecchie e la scena finiva spostata a sinistra)
+   const vv=window.visualViewport,scr=document.querySelector('.stg-scr.active')||document.querySelector('.stg-scr'),rc=scr&&scr.getBoundingClientRect();
+   let w=rc&&rc.width>50?rc.width:Math.max(innerWidth,document.documentElement.clientWidth,vv?vv.width:0),h=rc&&rc.height>50?rc.height:Math.max(innerHeight,document.documentElement.clientHeight,vv?vv.height:0);
+   document.documentElement.style.setProperty('--k',Math.min(w/1672,h/941).toFixed(4));
    document.body.classList.add('stg-on');document.body.classList.toggle('tport',matchMedia('(orientation:portrait) and (max-width:820px)').matches)};
- fit();addEventListener('resize',fit);window.visualViewport&&(visualViewport.addEventListener('resize',fit),visualViewport.addEventListener('scroll',fit));setTimeout(fit,600);addEventListener('orientationchange',()=>setTimeout(fit,200));
+ fit();addEventListener('resize',fit);window.visualViewport&&(visualViewport.addEventListener('resize',fit),visualViewport.addEventListener('scroll',fit));setTimeout(fit,600);document.querySelectorAll('.stg-scr').forEach(e=>e.addEventListener('scroll',()=>{if(e.scrollLeft||e.scrollTop){e.scrollLeft=0;e.scrollTop=0}},{passive:true}));{let last='';setInterval(()=>{const sc=document.querySelector('.stg-scr.active'),r=sc&&sc.getBoundingClientRect(),k=r?r.width+'x'+r.height:'';if(k!==last){last=k;fit()}},400)}
+ addEventListener('orientationchange',()=>{let n=0;const f=()=>{fit();if(++n<40)requestAnimationFrame(f)};f()});addEventListener('orientationchange',()=>setTimeout(fit,200));
  const act=(sel,def)=>{const a=document.activeElement;const bs=[...document.querySelectorAll(sel)];(bs.includes(a)?a:(bs.find(b=>b.matches(':hover'))||document.querySelector(def)))?.click()};
  const tc=document.getElementById('t-confirm');if(tc)tc.addEventListener('click',()=>{try{initAudio()}catch(e){}act('#title .tmenu button','#title .tmenu button.primary')});
  const vo=document.querySelector('#vs-menu .stg-ok');if(vo){let last=null;document.querySelectorAll('#vs-menu .vs-cards button').forEach(b=>b.addEventListener('focus',()=>last=b));
