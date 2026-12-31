@@ -553,7 +553,7 @@ function startMatchNow(p1,p2){
   setTimeout(()=>{show(null);startRound()},G.training?300:3000);
 }
 function startRound(){
-  vfxReset();afxReset();replayReset();fatalReset();if(typeof liveReset==='function'){G.assists=[];liveReset()}if(typeof weatherRound==='function')weatherRound();
+  vfxReset();afxReset();bldReset();replayReset();fatalReset();if(typeof liveReset==='function'){G.assists=[];liveReset()}if(typeof weatherRound==='function')weatherRound();
   for(const f of G.fighters){
     const keep={wins:f.wins,meter:G.round===1?0:f.meter};
     Object.assign(f,makeFighter(f.side,f.ci,f.control),keep);
@@ -570,7 +570,7 @@ function startRound(){
 function setBanner(t,sub,frames,color){G.banner=t;G.sub=sub;G.bannerT=frames;G.bannerAge=0;G.bannerColor=color}
 function handleEvents(){
   for(const e of G.events){
-    vfxEvent(e);spiritEvent(e);crowdEvent(e);medalEvent(e);afxEvent(e);
+    vfxEvent(e);spiritEvent(e);crowdEvent(e);medalEvent(e);afxEvent(e);bloodEvent(e);
     if(e.type==='sfx')sfx(e.name,e.rate,e.vol);
     if(e.type==='super'){sfx('charge',1,.9);sfx('super',1,.7);sfx('breath',1,.7);ambientFlashes(10);sfx('crowd',1,.35)}
     if(e.type==='elim')rumbleOnElim(e);
@@ -755,7 +755,7 @@ function fixedInner(){
   if(G.tag)tagStep();
   if(G.phase==='fight'||G.phase==='ko')recFrame();
   if(G.rumble)rumbleStep();
-  ambientStep();weatherStep();vfxStep();crowdStep();afxStep();
+  ambientStep();weatherStep();vfxStep();crowdStep();afxStep();bloodStep();
   adrenalineStep();
   if(G.training){trainingTrack();trainingStep(G.fighters[0],G.fighters[1]);trialsTick()}
   handleEvents();

@@ -67,6 +67,7 @@ function fighterLook(f){
   }
   animLook(f,L);
   lookExtras(f,L);
+  natural(f,L);smoothBody(f,L);
   if(f.vis.squash>0)L.sy*=1-.06*f.vis.squash/5;
   if(f.vis.squash<0)L.sy*=1+.05*(-f.vis.squash)/6;
   return L;
@@ -104,7 +105,7 @@ function lookExtras(f,L){
   // elasticità: chi colpisce si allunga sul colpo pesante, chi subisce si schiaccia
   if(f.state==='attack'&&f.move&&f.move.heavy&&!f.move.air){
     const a=f.t-f.move.su;
-    if(a>=0&&a<4){L.sxk=(L.sxk||1)*1.05;L.sy=(L.sy||1)*.975}
+    if(a>=0&&a<4){L.sxk=(L.sxk||1)*1.025;L.sy=(L.sy||1)*.99}
     else if(a<0&&f.t>f.move.su-4){L.sxk=(L.sxk||1)*.95;L.sy=(L.sy||1)*1.02}
   }
   if(f.vis.hit>0&&['hitstun','launched'].includes(f.state)){
@@ -116,6 +117,37 @@ function lookExtras(f,L){
   // vittoria: piccolo saltello di gioia a tempo
   if(f.state==='win'&&f.t>=40){const p=((f.t-40)%26)/26;L.lift=(L.lift||0)+Math.max(0,Math.sin(p*Math.PI))*(p<.5?14:0);if(p<.08)L.sy=(L.sy||1)*.95}
 }
+// fotogrammi da quando è iniziato un certo stato (camminata, accucciata): il contatore del motore non sempre riparte
+function runT(f,k){const R=f._run||(f._run={}),r=R[k];if(!r||G.frame-r.last>3||G.frame<r.s){R[k]={s:G.frame,last:G.frame};return 0}r.last=G.frame;return G.frame-r.s}
+// ---- naturalezza (stile Street Fighter): passaggi, peso, giro, vibrazione all'impatto ----
+// il busto non si teletrasporta fra un disegno e l'altro: la testa scivola verso la nuova posizione in pochi tick
+// (tranne sul fotogramma che colpisce, che deve restare secco)
+function smoothBody(f,L){
+  const S=f._sb||(f._sb={v:null,fr:-1}),a=L.anim,d=a&&ANIM[f.c.id]&&ANIM[f.c.id][a.set]&&ANIM[f.c.id][a.set][a.i];
+  const ok=d&&d.h!=null&&(['idle','walk','crouch'].includes(f.state)||(f.state==='attack'&&f.move&&!f.move.air));
+  if(!ok){S.v=null;return}
+  const T=(d.h-d.a)*d.r[2]*d.k*charScale(f);
+  const hit=f.state==='attack'&&f.t>=f.move.su&&f.t<f.move.su+f.move.ac;
+  if(S.v==null||hit){S.v=T;S.fr=G.frame}
+  else if(S.fr!==G.frame){const n=Math.min(4,Math.max(0,G.frame-S.fr));for(let i=0;i<n;i++)S.v+=(T-S.v)*.38;S.fr=G.frame}
+  const off=S.v-T;if(Math.abs(off)>.5)L.dx=(L.dx||0)+off/(f.sz||1);
+}
+function natural(f,L){
+  const N=f._nat||(f._nat={st:f.state,face:f.face,turn:-99,up:-99});
+  if(N.st!==f.state){if(N.st==='crouch'&&(f.state==='idle'||f.state==='walk'))N.up=G.frame;N.st=f.state}
+  if(N.face!==f.face){N.face=f.face;if(['idle','walk','crouch'].includes(f.state))N.turn=G.frame}
+  const A=ANIM[f.c.id],a=L.anim;
+  // alzarsi dall'accucciato: una posa di passaggio invece di scattare in piedi
+  const du=G.frame-N.up;
+  if(du>=0&&du<4&&A&&A.crouch&&a&&(a.set==='idle'||a.set==='walk')){L.anim={set:'crouch',i:0};L.sy=(L.sy||1)*(du<2?.97:1)}
+  // girarsi: il corpo si stringe un attimo e si riapre (non si ribalta di colpo)
+  const dt=G.frame-N.turn;if(dt>=0&&dt<5){L.sxk=(L.sxk||1)*(.8+.04*dt)}
+  // atterraggio e stacco: il peso affonda nelle gambe
+  if(f.state==='land'&&f.t<4)L.sy=(L.sy||1)*(.92+.02*f.t);
+  if(f.state==='prejump')L.sy=(L.sy||1)*.94;
+  // chi incassa vibra durante il fermo-immagine del colpo
+  if(G.hitstop>0&&(f.state==='hitstun'||f.state==='launched'||f.state==='blockstun')&&f.vis.hit>0){L.dx=(L.dx||0)+((G.frame&2)?5:-5)*(f.state==='blockstun'?.5:1)}
+}
 // Sceglie il disegno giusto quando il personaggio ha sequenze animate
 function animLook(f,L){
   const A=ANIM[f.c.id]; if(!A||!IMG.anim[f.c.id])return;
@@ -123,28 +155,41 @@ function animLook(f,L){
   const use=(set,i)=>{if(!A[set])return false;L.anim={set,i:Math.max(0,Math.min(A[set].length-1,i|0))};L.rot=0;L.dx=(L.dx||0)*.3;return true};
   // avvio → disegno del colpo (indice act) → rientro, sincronizzati coi frame della mossa
   const phase=(set,act)=>{if(!A[set])return;const n=A[set].length,a=t-m.su;const mk=A[set].findIndex(fr=>fr.x);if(mk>=0)act=mk;
-    if(t<m.su)return use(set,Math.floor(t/Math.max(1,m.su)*act));
+    // tavole fluide (8+ pose): ogni posa resta a schermo lo stesso tempo, nessuna saltata
+    if(n>=8){if(t<m.su)return use(set,Math.min(act-1,Math.floor(t/m.su*act)));if(a<m.ac)return use(set,act);
+      return use(set,Math.min(n-1,act+1+Math.floor((a-m.ac)/Math.max(1,m.rc)*(n-act-1))))}
+    // caricamento: arriva presto alla posa di carica e la tiene (anticipazione), poi scatta sul colpo
+    if(t<m.su)return use(set,Math.floor(Math.pow(t/Math.max(1,m.su),.6)*act));
     if(a<m.ac)return use(set,act);
-    const r=(a-m.ac)/Math.max(1,m.rc);
+    // rientro: resta un attimo sulla posa dopo il colpo, poi torna in guardia più svelto
+    const r=Math.pow((a-m.ac)/Math.max(1,m.rc),1.5);
     if(act<n-1)use(set,Math.min(n-1,act+1+Math.floor(r*(n-act-1))));
     else use(set,Math.max(0,act-1-Math.floor(r*act)))};  // nessuna posa di rientro: torna indietro
+  // calcio con 6 pose (guardia, ginocchio, estensione, colpo, ritorno, guardia): ginocchio caricato, scatto, poi
+  // la gamba RIPIEGA sul ginocchio prima di tornare in guardia, come nei picchiaduro arcade (niente salto da gamba tesa a guardia)
+  const kick=set=>{const su=m.su,a=t-su;
+    if(t<su)return use(set,t<1?0:t<su-2?1:2);
+    if(a<m.ac)return use(set,3);
+    const r=(a-m.ac)/Math.max(1,m.rc);
+    use(set,r<.3?4:r<.68?1:5)};
   // avvio → colpo → rientro con pose scelte a mano (accovacciato, presa, super)
   const seq=(set,s0,a0,r0)=>{if(!A[set])return false;return use(set,t<m.su?s0:t<m.su+m.ac?a0:r0)};
   switch(f.state){
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
-      if(f.state==='crouch'){if(A.crouch)use('crouch',f.t<3?0:1);break}
+      if(f.state==='crouch'){const ct=runT(f,'cr');if(A.crouch)use('crouch',ct<3?0:1);break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;
     case 'blockstun': if(A.block){if(A.block.length>=6)use('block',f.crouching?(f.t<3?4:f.stun>3?5:3):(f.t<3?1:f.stun>3?1:2));else use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0)} break;
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
+      if(f.throwMove&&f.throwMove.command&&A.sp_grab&&A.sp_grab.length>=8){const T=30;use('sp_grab',f.t<T*.25?2:f.t<T*.5?3:f.t<T*.75?4:f.t<T+3?5:6);break}
       if(A.throw){const T=f.throwMove&&f.throwMove.command?30:14;use('throw',t<T*.4?0:t<T*.8?1:t<T+3?2:3)} break;
     case 'thrown': if(A.hit){use('hit',1);L.rot=f.rot||-.2} break;
     case 'superRush': if(A.super){if(A.super.length>=8)use('super',f.rushHits?4+(f.rushHits%3):3);else use('super',f.rushHits?(f.rushHits%2?2:1):1)} break;
     case 'walk':{if(!A.walk)break;const fwd=Math.sign(f.vx)===f.face,n=A.walk.length;
       // indietro: stessa camminata in guardia ma al contrario e più lenta (come Street Fighter)
-      if(!fwd&&A.walkB&&A.walkB.length>=8){use('walkB',Math.floor(G.frame/6)%8);L.lift=0;break}   // indietro in guardia (tavola I)
+      const wt=runT(f,fwd?'wf':'wb');if(!fwd&&A.walkB&&A.walkB.length>=8){use('walkB',Math.floor(wt/6)%8);L.lift=0;break}   // indietro in guardia (tavola I)
       if(!fwd&&A.walk){const n=A.walk.length;use('walk',n-1-Math.floor(G.frame/7)%n);L.lift=0;break}
       if(!fwd&&A.walkB){use('walkB',Math.floor(G.frame/6)%A.walkB.length);L.lift=0;break}
-      const k=Math.floor(G.frame/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
+      const k=Math.floor(wt/(fwd?5:6))%n;use('walk',fwd?k:n-1-k);L.lift=0;break}
     case 'prejump': use('jump',0); break;
     case 'land': if(A.jump&&A.jump.length>=6&&f.t<4)use('jump',5); else if(f.t<2)use('jump',0); else if(A.idle)use('idle',0); break;
     case 'air': if(A.jump&&A.jump.length>=6)use('jump',f.vy<-9?1:f.vy<-3?2:f.vy<3?3:4); else use('jump',f.vy<-7?1:f.vy<5?2:3); break;
@@ -159,6 +204,7 @@ function animLook(f,L){
       if(m.air&&/^j[LH][PK]$/.test(m.key)){const S={jLP:'LP',jHP:'HP',jLK:(A.HK&&A.HK.length>=6)?'HK':'LK',jHK:'HK'}[m.key];if(A[S]){const n=A[S].length,mk=A[S].findIndex(fr=>fr.x),act=n>=6&&S==='HK'?(m.key==='jLK'?2:3):mk>=0?mk:Math.min(n-1,2);
         use(S,t<m.su?Math.max(0,act-1):t<m.su+m.ac?act:Math.min(n-1,act+1));L.rot=(m.key==='jHK'?-.18:-.08)*(t<m.su+m.ac?1:.5);break}}
       if(m.key==='cLP'&&seq('crouch',1,2,1))break;
+      if((m.key==='cLK'||m.key==='cHK')&&A[m.key]&&A[m.key].length>=8){phase(m.key,3);break}
       if((m.key==='cLK'||m.key==='cHK')&&A[m.key]&&A[m.key].length>=6){const S=m.key;use(S,t<m.su?Math.min(2,Math.floor(t/Math.max(1,m.su)*3)):t<m.su+m.ac?3:t<m.su+m.ac+m.rc*.5?4:5);break}
       if((m.key==='cLK'||m.key==='cHK')&&seq('crouch',1,3,1))break;
       if(m.key==='throw'&&seq('throw',0,0,0))break;
@@ -170,9 +216,20 @@ function animLook(f,L){
         if(seq('super',0,2,t<m.su+m.ac+12?2:3))break;
       }
       if(m.drive&&A.drive){phase('drive',2);break}
+      // tavola S: mosse speciali firmate, 8 pose ciascuna
+      if(m.key==='counterHit'&&A.sp_counter&&A.sp_counter.length>=8){const T=m.su+m.ac+m.rc;use('sp_counter',t<m.su?3:t<m.su+m.ac?4:Math.min(7,5+Math.floor((t-m.su-m.ac)/Math.max(1,m.rc)*3)));break}
+      if(!m.super&&m.type&&A['sp_'+m.type]&&A['sp_'+m.type].length>=8){const ty=m.type,S='sp_'+ty,a=t-m.su,r=(a-m.ac)/Math.max(1,m.rc),fin=k=>Math.min(7,k+Math.floor(Math.max(0,r)*(8-k)));
+        if(ty==='fireball'){if(t<m.su)use(S,Math.min(3,Math.floor(t/m.su*4)));else if(a<8)use(S,4);else use(S,Math.min(7,5+Math.floor((a-8)/Math.max(1,m.ac+m.rc-8)*3)))}
+        else if(ty==='rush'){if(t<m.su)use(S,Math.min(2,Math.floor(t/m.su*3)));else if(a<m.ac)use(S,a<Math.min(6,m.ac*.3)?3:4);else use(S,fin(5))}
+        else if(ty==='rising'){if(t<m.su)use(S,1);else if(airborne(f))use(S,f.vy<-6?(a<2?2:3):f.vy<1?4:5);else use(S,a<m.ac?2:fin(6))}
+        else if(ty==='dive'){if(t<m.su)use(S,t*2<m.su?0:1);else if(airborne(f))use(S,f.vy<0?4:a<3?1:2);else use(S,fin(6))}
+        else if(ty==='counter'){if(t<m.su)use(S,1);else if(a<m.ac)use(S,Math.floor(a/8)%2?2:1);else use(S,fin(6))}
+        else if(ty==='grab'){if(t<m.su)use(S,t*2<m.su?0:1);else if(a<m.ac)use(S,2);else use(S,r<.4?2:fin(6))}
+        break}
       if(m.key==='LP')phase('LP',2);
       else if(m.key==='HP')phase('HP',2);
-      else if(m.key==='LK')phase('LK',A.LK&&A.LK.length>=6?3:1);
+      else if((m.key==='LK'||m.key==='HK')&&A[m.key]&&A[m.key].length===6)kick(m.key);
+      else if(m.key==='LK')phase('LK',1);
       else if(m.key==='HK')phase('HK',3);
       else if(m.key==='cHP')phase('upper',2);
       else if((m.type==='rising'||m.key==='risingX')&&A.upper){const up=Math.max(0,A.upper.findIndex(fr=>fr.x));const u=up||2;use('upper',t<m.su?Math.max(0,u-2):airborne(f)?(f.vy<0?u:Math.min(A.upper.length-1,u+1)):Math.max(0,u-1))}
@@ -300,6 +357,17 @@ function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   ctx.restore();
 }
 
+// fotogramma intermedio: per 2 tick dopo un cambio di posa nei colpi resta una traccia della posa precedente,
+// così il passaggio sembra un movimento continuo e non uno scatto fra disegni fermi
+function blendPrev(f,L){
+  const a=L.anim,B=f._bl||(f._bl={k:'',prev:null,at:-9});
+  if(!a){B.k='';B.prev=null;return}
+  const k=a.set+'|'+a.i;
+  if(k!==B.k){if(B.k&&f.state==='attack'){B.prev=B.cur;B.at=G.frame}else B.prev=null;B.k=k;B.cur={set:a.set,i:a.i}}
+  const d=G.frame-B.at;
+  const NA=ANIM[f.c.id]&&ANIM[f.c.id][a.set];if(B.prev&&NA&&NA.length<8&&d>=0&&d<3&&f.state==='attack'){const P=Object.assign({},L,{anim:B.prev});
+    drawFighterImage(f,P,d<1?.45:d<2?.25:.12)}
+}
 function drawFighter(f,noSpirit){
   if(typeof FATAL!=='undefined'&&FATAL&&FATAL.l===f&&FATAL.t>=36){drawFatalLoser(f);return}
   const L=fighterLook(f);
@@ -316,6 +384,7 @@ function drawFighter(f,noSpirit){
      ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,r*.75,r,0,0,7);ctx.fill();
      if(di&&f.t<f.move.su)for(let i=0;i<6;i++){const a=G.frame*.25+i*1.05,rr=r*(1-(f.t/f.move.su)*.6);ctx.strokeStyle='rgba(140,255,190,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,rr,a,a+.6);ctx.stroke()}
      ctx.restore()}}
+  blendPrev(f,L);
   if(f.burnout&&typeof ctx.filter==='string'){ctx.save();ctx.filter='saturate(.25) brightness(.85)';drawFighterImage(f,L,1);ctx.restore()}
   else drawFighterImage(f,L,1);
   if(f.state==='attack'&&f.move&&f.move.drive&&f.t<f.move.su&&G.frame%6<3)drawFighterImage(f,L,.35,f.x,f.y,f.face,'lighter');
@@ -785,7 +854,7 @@ function renderInner(){
   const atkP=f=>(f.state==='attack'||f.state==='throwing'||f.state==='superRush'?1:0);
   const fs=[...G.fighters].sort((a,b)=>G.ring?((b.z||0)-(a.z||0))||atkP(a)-atkP(b):atkP(a)-atkP(b));
   const zs=(o,fn)=>{if(G.ring){ctx.save();zT(o.z||0);fn();ctx.restore()}else fn()};
-  if(!G.ring){afxDrawBack();drawCrowd()}
+  if(!G.ring){afxDrawBack();drawCrowd()}bloodDrawBack();
   drawCrumble();
   drawAmbientBack();drawWeatherBack();drawSummonBack();drawFatalBack();
   drawVfxBehind();if(typeof drawHyperBack==='function')drawHyperBack();
@@ -802,7 +871,7 @@ function renderInner(){
   for(const p of G.proj)zs(p,()=>drawProjectile(p));
   drawSigFx();
   for(const s of G.sparks)zs(s,()=>drawSpark(s));
-  drawVfxFront();afxDrawFront();
+  drawVfxFront();afxDrawFront();bloodDrawFront();
   drawGrabAura();drawImpactFrame();
   drawAmbientFront();drawWeatherFront();drawSummonFront();
   drawTexts();

@@ -186,3 +186,49 @@ function afxDrawFront() {
   }
   ctx.restore();
 }
+
+// ---- SANGUE in tutte le arene (la Vikings ha già il suo) ----
+// gocce sui colpi forti, schizzo più grande su contro/punizione/super, pozza sotto chi va KO; macchie a terra che svaniscono
+const BLD = { p: [], st: [], on: () => { try { return localStorage.getItem('kotc_sangue') !== '0' } catch (e) { return true } } };
+function bldReset() { BLD.p.length = 0; BLD.st.length = 0 }
+function bldSpray(x, y, n, dir, pow) {
+  for (let i = 0; i < n && BLD.p.length < 220; i++) {
+    const s = afxRnd(.4, 1) * (pow || 1);
+    BLD.p.push({ x: x + afxRnd(-6, 6), y: y + afxRnd(-8, 8), vx: dir * afxRnd(2, 10) * s + afxRnd(-1.5, 1.5), vy: afxRnd(-9, -1) * s, r: afxRnd(1.6, 4.4), t: 0, life: 70 });
+  }
+  if (pow > 1.2) BLD.p.push({ mist: 1, x, y, vx: dir * 1.2, vy: -.4, r: 26 * pow, t: 0, life: 18 });
+}
+function bldStain(x, r) { BLD.st.push({ x, y: FLOOR + afxRnd(-2, 12), r, t: 0, life: 1100 }); if (BLD.st.length > 50) BLD.st.shift() }
+function bloodEvent(e) {
+  if (!BLD.on() || G.arena === 'vikings' || !G.fighters) return;
+  if (e.type === 'hit' && e.x !== undefined && !e.blocked) {
+    const big = e.counter || e.punish || (e.super && e.last);
+    if (big) bldSpray(e.x, e.y, 22, e.face, 1.6); else if (e.heavy || e.special) bldSpray(e.x, e.y, 10, e.face, 1.1); else if (Math.random() < .35) bldSpray(e.x, e.y, 3, e.face, .7);
+  }
+  if (e.type === 'ko' && e.loser) { const l = e.loser; bldSpray(l.x, l.y - l.c.h * .55, 34, e.winner ? e.winner.face : 1, 1.8); bldStain(l.x, afxRnd(36, 52)) }
+}
+function bloodStep() {
+  for (let i = BLD.p.length - 1; i >= 0; i--) {
+    const p = BLD.p[i]; p.t++;
+    if (p.mist) { p.x += p.vx; p.y += p.vy; p.r *= 1.04 }
+    else { p.vy += .45; p.vx *= .985; p.x += p.vx; p.y += p.vy; if (p.y > FLOOR + 6) { if (Math.random() < .3) bldStain(p.x, afxRnd(4, 10)); p.t = p.life } }
+    if (p.t >= p.life) BLD.p.splice(i, 1);
+  }
+  for (let i = BLD.st.length - 1; i >= 0; i--) if (++BLD.st[i].t >= BLD.st[i].life) BLD.st.splice(i, 1);
+}
+function bloodDrawBack() {
+  if (!BLD.st.length) return; ctx.save();
+  for (const s of BLD.st) { const k = Math.min(1, s.t / 10), f = Math.min(1, (s.life - s.t) / 200), x = s.x - G.cam.x;
+    ctx.globalAlpha = .75 * f; ctx.fillStyle = '#4e000c'; ctx.beginPath(); ctx.ellipse(x, s.y, s.r * k, s.r * .26 * k, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = .35 * f; ctx.fillStyle = '#9a0018'; ctx.beginPath(); ctx.ellipse(x - s.r * .15, s.y - 1, s.r * .55 * k, s.r * .12 * k, 0, 0, 7); ctx.fill() }
+  ctx.restore();
+}
+function bloodDrawFront() {
+  if (!BLD.p.length) return; ctx.save();
+  for (const p of BLD.p) { const k = p.t / p.life, x = p.x - G.cam.x;
+    if (p.mist) { ctx.globalAlpha = .35 * (1 - k); const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r); g.addColorStop(0, 'rgba(170,0,20,.9)'); g.addColorStop(1, 'rgba(120,0,15,0)'); ctx.fillStyle = g; ctx.fillRect(x - p.r, p.y - p.r, p.r * 2, p.r * 2); continue }
+    const a = Math.atan2(p.vy, p.vx), sp = Math.min(2.6, 1 + Math.hypot(p.vx, p.vy) * .12);
+    ctx.globalAlpha = 1 - k * .35; ctx.fillStyle = '#8a0014'; ctx.beginPath(); ctx.ellipse(x, p.y, p.r * sp, p.r, a, 0, 7); ctx.fill();
+    ctx.fillStyle = '#d0102a'; ctx.beginPath(); ctx.ellipse(x - Math.cos(a) * p.r * .3, p.y - Math.sin(a) * p.r * .3 - p.r * .25, p.r * sp * .45, p.r * .4, a, 0, 7); ctx.fill() }
+  ctx.restore();
+}
