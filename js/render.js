@@ -107,8 +107,7 @@ function lookExtras(f,L){
   // elasticità: chi colpisce si allunga sul colpo pesante, chi subisce si schiaccia
   if(f.state==='attack'&&f.move&&f.move.heavy&&!f.move.air){
     const a=f.t-f.move.su;
-    if(a>=0&&a<4){L.sxk=(L.sxk||1)*1.025;L.sy=(L.sy||1)*.99}
-    else if(a<0&&f.t>f.move.su-4){L.sxk=(L.sxk||1)*.95;L.sy=(L.sy||1)*1.02}
+    if(a<0&&f.t>f.move.su-4){L.sy=(L.sy||1)*.985}
   }
   if(f.vis.hit>0&&['hitstun','launched'].includes(f.state)){
     const k=f.vis.hit/10*f.vis.hitK;L.sxk=(L.sxk||1)*(1-.09*k);L.sy=(L.sy||1)*(1+.04*k);
@@ -159,6 +158,10 @@ function animLook(f,L){
   const use=(set,i)=>{if(!A[set])return false;L.anim={set,i:Math.max(0,Math.min(A[set].length-1,i|0))};L.rot=0;L.dx=(L.dx||0)*.3;return true};
   // avvio → disegno del colpo (indice act) → rientro, sincronizzati coi frame della mossa
   const phase=(set,act)=>{if(!A[set])return;const n=A[set].length,a=t-m.su;const mk=A[set].findIndex(fr=>fr.x);if(mk>=0)act=mk;
+    // calci (tavola Q): ginocchio caricato che si vede, gamba tesa tenuta, ritorno col peso (non tutte le pose uguali)
+    if(n>=8&&(set==='HK'||set==='LK')){const W=set==='HK'?{s:[2,6,3],r:[6,3,6,4,5,8]}:{s:[3,7],r:[5,3,4,4,6]};
+      if(t<m.su)return use(set,seqT(t/m.su*W.s.reduce((x,y)=>x+y),W.s));if(a<m.ac)return use(set,act);
+      const R=W.r.reduce((x,y)=>x+y);return use(set,Math.min(n-1,act+1+seqT((a-m.ac)/Math.max(1,m.rc)*R,W.r)))}
     // tavole fluide (8+ pose): ogni posa resta a schermo lo stesso tempo, nessuna saltata
     if(n>=8){if(t<m.su)return use(set,Math.min(act-1,Math.floor(t/m.su*act)));if(a<m.ac)return use(set,act);
       return use(set,Math.min(n-1,act+1+Math.floor((a-m.ac)/Math.max(1,m.rc)*(n-act-1))))}

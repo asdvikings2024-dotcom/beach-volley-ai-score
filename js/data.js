@@ -16,8 +16,8 @@ const POSE={idle:0,stance:19,walkA:22,walkB:23,backA:2,backB:1,wind:6,wind2:3,ja
 const BASE_MOVES={
   LP: {name:'Pugno leggero',  su:4, ac:3, rc:8,  dmg:35, hs:15, bs:11, box:{x:20,y:-275,w:110,h:50}, level:'mid', pose:POSE.jab,   wind:POSE.wind2, lunge:10, rank:1, chainSelf:true, stop:7,  push:4,  sfx:'glove'},
   HP: {name:'Pugno forte',    su:9, ac:4, rc:22, dmg:80, hs:26, bs:20, box:{x:25,y:-280,w:150,h:60}, level:'mid', pose:POSE.strong,wind:POSE.wind,  lunge:26, rank:2, stop:11, push:9, step:22, sfx:'heavy', heavy:true},
-  LK: {name:'Calcio leggero', su:6, ac:3, rc:14, dmg:40, hs:18, bs:14, box:{x:30,y:-200,w:140,h:55}, level:'mid', pose:POSE.kickMid,wind:POSE.knee, lunge:8,  rank:1, chainSelf:true, stop:7,  push:5,  sfx:'body'},
-  HK: {name:'Calcio forte',   su:11, ac:4, rc:26, dmg:95, hs:29, bs:22, box:{x:30,y:-330,w:165,h:85}, level:'mid', pose:POSE.kickHigh,wind:POSE.knee,lunge:20, rank:2, stop:12, push:13, step:14, sfx:'heavy', heavy:true},
+  LK: {name:'Calcio leggero', su:7, ac:4, rc:17, dmg:40, hs:22, bs:18, box:{x:30,y:-200,w:140,h:55}, level:'mid', pose:POSE.kickMid,wind:POSE.knee, lunge:8,  rank:1, chainSelf:true, stop:7,  push:5,  sfx:'body'},
+  HK: {name:'Calcio forte',   su:14, ac:5, rc:32, dmg:95, hs:36, bs:29, box:{x:30,y:-330,w:165,h:85}, level:'mid', pose:POSE.kickHigh,wind:POSE.knee,lunge:20, rank:2, stop:12, push:13, step:14, sfx:'heavy', heavy:true},
   cLP:{name:'Pugno basso',    su:4, ac:3, rc:7,  dmg:30, hs:14, bs:10, box:{x:30,y:-175,w:120,h:45}, level:'mid', pose:POSE.crPunch,wind:POSE.crouch,lunge:8,rank:1, chainSelf:true, stop:7, push:4, sfx:'glove', crouch:true},
   cLK:{name:'Calcio basso',   su:5, ac:3, rc:9,  dmg:30, hs:14, bs:10, box:{x:35,y:-70, w:150,h:60}, level:'low', pose:POSE.sweep, wind:POSE.crouch, lunge:6, rank:1, chainSelf:true, stop:7, push:5, sfx:'body', crouch:true},
   cHP:{name:'LAUNCHER',       su:7, ac:5, rc:22, dmg:75, hs:0,  bs:15, box:{x:0, y:-420,w:105,h:260}, level:'mid', pose:POSE.upper, wind:POSE.crouch, lunge:14, rank:2, stop:12, push:4, sfx:'heavy', heavy:true, crouch:true, launch:true, antiAir:true},
