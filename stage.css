@@ -235,3 +235,31 @@ body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btn
 
 /* MEZZANOTTE: modalità di King of the Court non presenti, niente sponsor */
 body #title #b-tag,body #title #b-rumble,body #title #b-volley,body #title #t-sponsor,body.stg-on #title .tmenu #b-tag,body.stg-on #title .tmenu #b-rumble,body.stg-on #title .tmenu #b-volley{display:none!important}
+
+/* ===== MEZZANOTTE: menu sulla saracinesca e scelta al citofono ===== */
+.mz-wrap,body .screen>.mz-wrap,body.stg-on .stg-scr>.mz-wrap{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:auto!important;height:auto!important;z-index:40!important;display:block!important;overflow:hidden;background:#07060a;margin:0!important;padding:0!important;transform:none!important}
+.mz-stage{position:absolute;left:50%;top:50%;width:1672px;height:941px;transform:translate(-50%,-50%) scale(var(--k,.5));background-size:100% 100%;transform-origin:50% 50%}
+.mz-hot{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.mz-brush{position:absolute;left:176px;height:42px;pointer-events:none;transition:top .16s cubic-bezier(.3,1.4,.6,1),width .16s;filter:drop-shadow(0 0 8px rgba(255,40,170,.55))}
+.mz-item.on{background:linear-gradient(90deg,rgba(255,40,170,.10),transparent 80%)}
+#mz-sel .mz-mon{position:absolute;left:852px;top:88px;width:546px;height:412px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 60% 45%,#1f2b2a,#0a0f0e 75%);box-shadow:inset 0 0 60px #000}
+#mz-sel .mz-mon.night{background:radial-gradient(ellipse at 60% 45%,#1d1646,#07051a 75%)}
+#mz-sel .mz-hero{position:absolute;right:10px;bottom:-40px;height:470px;filter:drop-shadow(0 0 14px rgba(0,0,0,.7));transition:opacity .2s}
+#mz-sel .mz-ghost{position:absolute;left:-10px;bottom:-10px;height:400px;opacity:.28;filter:grayscale(.3) brightness(.7) drop-shadow(0 0 18px var(--c))}
+#mz-sel .mz-mon.night .mz-hero{filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 30px var(--c))}
+#mz-sel .mz-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px);mix-blend-mode:overlay;pointer-events:none}
+#mz-sel .mz-clock{position:absolute;z-index:2;right:22px;top:14px;font:34px 'KOTCX',Impact,sans-serif;color:#ff2a3a;text-shadow:0 0 10px #ff2a3a;letter-spacing:2px}
+#mz-sel .mz-who{position:absolute;z-index:2;left:20px;top:14px;font:26px 'KOTCX',Impact,sans-serif;color:#ece6cf;letter-spacing:2px;opacity:.85}
+#mz-sel .mz-name{position:absolute;left:880px;top:520px;width:490px;text-align:center;font:104px/1 'KOTCX',Impact,sans-serif;color:#ece6cf;-webkit-text-stroke:5px #0b0a0c;paint-order:stroke;letter-spacing:2px}
+#mz-sel .mz-leg{position:absolute;left:880px;top:632px;width:490px;text-align:center;font:italic 28px 'KOTCX',Impact,sans-serif;color:#ece6cf;letter-spacing:4px}
+#mz-sel .mz-plate.on::before{content:'';position:absolute;left:6px;top:6px;width:192px;bottom:6px;background:rgba(255,214,120,.28);border-radius:6px;box-shadow:0 0 22px rgba(255,214,120,.55)}
+#mz-sel .mz-led{position:absolute;left:210px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;display:none;background:radial-gradient(circle at 40% 35%,#ffd0f0,#ff2aa8 55%,#7a0050);box-shadow:0 0 18px #ff2aa8}
+#mz-sel .mz-plate:nth-child(odd) .mz-led{}
+#mz-sel .mz-plate.on .mz-led{display:block}
+#mz-sel .mz-form.on{box-shadow:inset 0 0 0 300px rgba(255,214,120,.25),0 0 22px rgba(255,214,120,.5);border-radius:10px}
+#mz-sel .mz-stage.ding{animation:mzDing .25s}
+@keyframes mzDing{30%{transform:translate(-50%,-50%) scale(var(--k,.5)) translateX(4px)}60%{transform:translate(-50%,-50%) scale(var(--k,.5)) translateX(-4px)}}
+/* poster iniziale: il titolo è già nel disegno */
+#ld-logo{display:none!important}
+#press-start{opacity:0!important}
+#t-settings{z-index:60!important}

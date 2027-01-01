@@ -529,7 +529,7 @@ function startMatchNow(p1,p2){
   APP.p1=p1;APP.p2=p2;
   G.training=APP.mode==='training';G.dummyMode='stand';G.trainInfo=null;document.body.classList.toggle('training',G.training);
   const kind=matchSetup(p1,p2);
-  G.arena=APP.arena;
+  G.arena=(APP.mode!=='arcade'&&typeof HOME!=='undefined'&&CHARS[p2]&&HOME[CHARS[p2].id])||APP.arena;   // MEZZANOTTE: si combatte a casa dell'avversario
   const ctrl2=APP.mode==='versus'?(['two','net','tag2'].includes(APP.vsKind)?'human':'cpu'):APP.mode==='training'?'dummy':'cpu';
   G.fighters=[makeFighter(0,p1,'human'),makeFighter(1,p2,ctrl2)];
   G.tag=null;if(APP.mode==='versus'&&/^tag/.test(APP.vsKind)&&APP.tagPicks)tagSetup(APP.tagPicks);
