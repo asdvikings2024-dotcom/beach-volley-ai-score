@@ -1,4 +1,4 @@
-function A_IDLE8(f){const A=typeof ANIM!=='undefined'&&ANIM[f.c.id];return !!(A&&A.idle&&A.idle.length>4)}
+function A_IDLE8(f){const A=typeof ANIM!=='undefined'&&ANIM[cidOf(f)];return !!(A&&A.idle&&A.idle.length>4)}
 // ============================================================
 //  KING OF THE COURT — disegno
 // ============================================================
@@ -90,7 +90,7 @@ function introOffset(f){
   return {type,ox:0,oy:0,k:Math.min(1,e/60)};
 }
 function lookExtras(f,L){
-  const A=ANIM[f.c.id]&&IMG.anim[f.c.id]?ANIM[f.c.id]:null;
+  const A=ANIM[cidOf(f)]&&IMG.anim[cidOf(f)]?ANIM[cidOf(f)]:null;
   const set=(s,i)=>{if(A&&A[s]){L.anim={set:s,i:Math.max(0,Math.min(A[s].length-1,i))};return true}return false};
   // ingresso in arena (solo round 1)
   const io=introOffset(f);f.vis.io=io;
@@ -128,7 +128,7 @@ function runT(f,k){const R=f._run||(f._run={}),r=R[k];if(!r||G.frame-r.last>3||G
 // il busto non si teletrasporta fra un disegno e l'altro: la testa scivola verso la nuova posizione in pochi tick
 // (tranne sul fotogramma che colpisce, che deve restare secco)
 function smoothBody(f,L){
-  const S=f._sb||(f._sb={v:null,fr:-1}),a=L.anim,d=a&&ANIM[f.c.id]&&ANIM[f.c.id][a.set]&&ANIM[f.c.id][a.set][a.i];
+  const S=f._sb||(f._sb={v:null,fr:-1}),a=L.anim,d=a&&ANIM[cidOf(f)]&&ANIM[cidOf(f)][a.set]&&ANIM[cidOf(f)][a.set][a.i];
   const ok=d&&d.h!=null&&(['idle','walk','crouch'].includes(f.state)||(f.state==='attack'&&f.move&&!f.move.air));
   if(!ok){S.v=null;return}
   const T=(d.h-d.a)*d.r[2]*d.k*charScale(f);
@@ -141,7 +141,7 @@ function natural(f,L){
   const N=f._nat||(f._nat={st:f.state,face:f.face,turn:-99,up:-99});
   if(N.st!==f.state){if(N.st==='crouch'&&(f.state==='idle'||f.state==='walk'))N.up=G.frame;N.st=f.state}
   if(N.face!==f.face){N.face=f.face;if(['idle','walk','crouch'].includes(f.state))N.turn=G.frame}
-  const A=ANIM[f.c.id],a=L.anim;
+  const A=ANIM[cidOf(f)],a=L.anim;
   // alzarsi dall'accucciato: una posa di passaggio invece di scattare in piedi
   const du=G.frame-N.up;
   if(du>=0&&du<4&&A&&A.crouch&&a&&(a.set==='idle'||a.set==='walk')){L.anim={set:'crouch',i:0};L.sy=(L.sy||1)*(du<2?.97:1)}
@@ -155,7 +155,7 @@ function natural(f,L){
 }
 // Sceglie il disegno giusto quando il personaggio ha sequenze animate
 function animLook(f,L){
-  const A=ANIM[f.c.id]; if(!A||!IMG.anim[f.c.id])return;
+  const A=ANIM[cidOf(f)]; if(!A||!IMG.anim[cidOf(f)])return;
   const m=f.move,t=f.t;
   const use=(set,i)=>{if(!A[set])return false;L.anim={set,i:Math.max(0,Math.min(A[set].length-1,i|0))};L.rot=0;L.dx=(L.dx||0)*.3;return true};
   // avvio → disegno del colpo (indice act) → rientro, sincronizzati coi frame della mossa
@@ -346,7 +346,7 @@ function outlineOf(src,r,w,h){
   o={c,p:p/s};OUTL.set(key,o);if(OUTL.size>40)OUTL.delete(OUTL.keys().next().value);return o}
 function drawFighterImage(f,L,alpha=1,x=f.x,y=f.y,face=f.face,mode){
   let im=null,anc,k=charScale(f);
-  if(L.anim){const fr=IMG.anim[f.c.id]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[f.c.id][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
+  if(L.anim){const fr=IMG.anim[cidOf(f)]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[cidOf(f)][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
   if(!im){const ci=cidOf(f),pi=ci===f.c.id?L.pose:0;im=IMG.chars[ci][pi];anc=ANCHORS[ci][pi]}
   if(!im)return;
   let src=im,r=null;
@@ -382,7 +382,7 @@ function blendPrev(f,L){
   const k=a.set+'|'+a.i;
   if(k!==B.k){if(B.k&&f.state==='attack'){B.prev=B.cur;B.at=G.frame}else B.prev=null;B.k=k;B.cur={set:a.set,i:a.i}}
   const d=G.frame-B.at;
-  const NA=ANIM[f.c.id]&&ANIM[f.c.id][a.set];if(B.prev&&NA&&NA.length<8&&d>=0&&d<3&&f.state==='attack'){const P=Object.assign({},L,{anim:B.prev});
+  const NA=ANIM[cidOf(f)]&&ANIM[cidOf(f)][a.set];if(B.prev&&NA&&NA.length<8&&d>=0&&d<3&&f.state==='attack'){const P=Object.assign({},L,{anim:B.prev});
     drawFighterImage(f,P,d<1?.45:d<2?.25:.12)}
 }
 function drawFighter(f,noSpirit){
@@ -473,7 +473,7 @@ function drawAura(f,L,front){
 const AURA_CV=document.createElement('canvas');
 function auraSilhouette(f,L,x,col,a){
   let im=null,anc,k=charScale(f);
-  if(L.anim){const fr=IMG.anim[f.c.id]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[f.c.id][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
+  if(L.anim){const fr=IMG.anim[cidOf(f)]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[cidOf(f)][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
   if(!im){im=IMG.chars[f.c.id][L.pose];anc=ANCHORS[f.c.id][L.pose]}
   if(!im)return;
   const src=im.atlas||im,r=im.r||[0,0,im.width,im.height],w=Math.round(im.width*k),h=Math.round(im.height*k);
@@ -833,7 +833,7 @@ function drawSuperCutin(){
   if(typeof drawMonster==='function'){const mg=.85+.2*easeOut(Math.min(1,t/18)),mr=t>=18&&t<30?(Math.random()-.5)*10:0;   // il mostro cresce e ruggisce
     ctx.save();ctx.globalAlpha=.72*inK;drawMonster(f.c.id,Math.floor(t/7)%4,(left?W*.8:W*.2)+mr,H+80+mr,H*1.25*mg,left?-1:1);ctx.restore();
     if(t===18&&typeof sfx==='function')sfx('heavy',.7,.9)}
-  {const A=IMG.anim[f.c.id],set=A&&(A.super||A.win),fr=set&&set[Math.min(set.length-1,t<20?0:1)];
+  {const A=IMG.anim[cidOf(f)],set=A&&(A.super||A.win),fr=set&&set[Math.min(set.length-1,t<20?0:1)];
    if(fr){const h=H*.82*(1+Math.sin(t*.5)*.01),w=fr.r[2]*h/fr.r[3],sh=t>=20&&t<24?(Math.random()-.5)*16:0;let src=fr.atlas;if(f.pal&&typeof palImg==='function')src=palImg(src,f.pal);
      ctx.save();ctx.translate(cx+sh,H*.95);if(!left)ctx.scale(-1,1);ctx.shadowColor=col;ctx.shadowBlur=40;
      ctx.drawImage(src,fr.r[0],fr.r[1],fr.r[2],fr.r[3],-w*.5,-h,w,h);ctx.restore()}}

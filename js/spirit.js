@@ -107,7 +107,7 @@ function drawSummonFront(){
 const SP_CV=document.createElement('canvas');
 function spiritTint(f,L,col){
   let im=null,anc,k=charScale(f);
-  if(L.anim){const fr=IMG.anim[f.c.id]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[f.c.id][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
+  if(L.anim){const fr=IMG.anim[cidOf(f)]?.[L.anim.set]?.[L.anim.i];if(fr){im=fr;const d=ANIM[cidOf(f)][L.anim.set][L.anim.i];anc=d.a;k*=d.k}}
   if(!im){im=IMG.chars[f.c.id][L.pose];anc=ANCHORS[f.c.id][L.pose]}
   if(!im)return null;
   const src=im.atlas||im,r=im.r||[0,0,im.width,im.height],w=Math.round(im.width*k),h=Math.round(im.height*k);

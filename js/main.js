@@ -66,7 +66,7 @@ function loginGate(){
   APP.loginGate=true;sfx('menu_ok',.8,.5);accountOpen();return true}
 function needAnim(idx,fn){
   if(loginGate())return;
-  const all=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).map(i=>CHARS[i].id))];
+  const all=[...new Set(idx.flat(3).filter(i=>i!=null&&CHARS[i]).flatMap(i=>[CHARS[i].id,CHARS[i].id+'_n']))];   // MEZZANOTTE: anche la forma di notte
   if(!NEED_BUSY)animEvict(all);
   const ids=all.filter(id=>ANIM[id]&&!ANIM_DONE[id]);
   if(!ids.length)return fn();
