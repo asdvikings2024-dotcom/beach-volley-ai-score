@@ -1,0 +1,30 @@
+{
+ "name": "MEZZANOTTE — Leggende di Strada",
+ "short_name": "MEZZANOTTE",
+ "description": "Picchiaduro arcade e beach volley sulla spiaggia: 18 lottatori con i loro mostri, Arcade, Versus, Royal Rumble e Beach Volley.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#140a26",
+ "theme_color": "#140a26",
+ "lang": "it",
+ "icons": [
+  {
+   "src": "assets/icons/kotc2-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icons/kotc2-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icons/kotc2-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
