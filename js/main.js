@@ -2,9 +2,11 @@
 //  KING OF THE COURT — avvio, menu, comandi, round, audio
 // ============================================================
 const $=s=>document.querySelector(s);
-const ARENAS=['marconi','cascella','beach','silvi','moon','cerrano','shore','pontile','chiringuito','porto','stadio','vikings','juice','marcucci','cipollone','kore'];
-const ARENA_NAMES={pontile:'PONTILE AL TRAMONTO',chiringuito:'CHIRINGUITO',porto:'PORTO DI NOTTE',stadio:'STADIO DEL VOLLEY',kore:'KORE OFFICINA',marconi:'PIAZZA MARCONI',cascella:'LA NAVE DI CASCELLA',beach:'SPIAGGIA',silvi:'SILVI · BELVEDERE',moon:'NOTTE DI LUNA',cerrano:'TORRE DI CERRANO',shore:'LUNGOMARE',vikings:'VIKINGS ARENA',juice:'JUICE · AGENZIA',marcucci:'MARCUCCI PUBBLICITÀ',cipollone:'STUDIO CIPOLLONE'};
-const APP={alt:[false,false],altPick:false,trainKind:'free',kinds:[],score:0,p1:0,p2:1,mode:'arcade',ladder:[],step:0,arena:'marconi',selecting:0,cursor:0,music:true,started:false};
+const ARENAS=['napoli','benevento','marche','abruzzo','stretto','lago','matera','castello'];
+const ARENA_NAMES={napoli:'NAPOLI · VICOLO DEL MUNACIELLO',benevento:'BENEVENTO · IL NOCE DELLE JANARE',marche:'MARCHE · BORGO DELLA BEFANA',abruzzo:'ABRUZZO · LA PORTA DELL\'ORCO',stretto:'STRETTO DI MESSINA · MIRAGGIO',lago:'LAGO · OFFICINA DI TARANTASIO',matera:'MATERA · I TETTI DEI SASSI',castello:'CASTELLO · LA SALA DELLA DAMA'};
+// casa di ogni leggenda: l'incontro si gioca nella città dell'avversario
+const HOME={muna:'napoli',jana:'benevento',la_befa:'marche',ork:'abruzzo',morgana:'stretto',taras:'lago',lupo:'matera',dama:'castello'};
+const APP={alt:[false,false],altPick:false,trainKind:'free',kinds:[],score:0,p1:0,p2:1,mode:'arcade',ladder:[],step:0,arena:'napoli',selecting:0,cursor:0,music:true,started:false};
 
 // ------------------------------------------------------------
 //  Caricamento
@@ -21,7 +23,7 @@ async function loadAll(){
   }
   // pose animate: un unico foglio (atlante) per personaggio
   // (gli atlanti delle pose si caricano dopo, vedi loadAnim)
-  for(const a of ARENAS)add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);
+  for(const a of ARENAS){add(loadImg(`assets/arenas/${a}.webp`),v=>IMG.arena[a]=v);add(loadImg(`assets/arenas/${a}_n.webp`),v=>IMG.arena[a+'_n']=v)}
   add(loadImg('assets/fx/ki-anime.webp'),v=>IMG.fx.ki=v);
   loadImg('assets/ui/sponsors.webp?v=2').then(v=>IMG.sponsors=v);loadImg('assets/fx/vb/balltrails.webp').then(v=>IMG.balltrail=v);
   IMG.vbfx={crack:[],sand:[]};for(let i=0;i<6;i++){loadImg(`assets/fx/vb/crack_${i}.webp`).then(v=>IMG.vbfx.crack[i]=v);loadImg(`assets/fx/vb/sand_${i}.webp`).then(v=>IMG.vbfx.sand[i]=v)}
@@ -189,8 +191,7 @@ function sfx(name,rate=1,vol=.8){
   const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(a.destination);s.start();
 }
 // Colonna sonora originale 8-bit: un brano per arena, uno per il round finale e uno per il ring
-const ARENA_MUSIC={marconi:'sabbia-rovente',beach:'tramonto-di-piombo',shore:'lungomare-furioso',cascella:'arrembaggio',silvi:'tempesta',moon:'notte-di-fuoco',cerrano:'la-torre',
-  vikings:'sangue-e-acciaio',juice:'caos-in-ufficio',marcucci:'inchiostro-e-neon',cipollone:'parcella-ko',kore:'vs-schermo-titoli',palazzetto:'royal-rumble',ring:'royal-rumble'};
+const ARENA_MUSIC={napoli:'sabbia-rovente',benevento:'tramonto-di-piombo',marche:'lungomare-furioso',abruzzo:'arrembaggio',stretto:'tempesta',lago:'notte-di-fuoco',matera:'la-torre',castello:'sangue-e-acciaio'};
 function fightTrack(){
   if(G.rumble)return 'royal-rumble';
   if(G.round===3&&!G.training)return 'ultimo-round';

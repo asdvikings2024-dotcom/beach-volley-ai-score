@@ -162,8 +162,9 @@ function animLook(f,L){
   const phase=(set,act)=>{if(!A[set])return;const n=A[set].length,a=t-m.su;const mk=A[set].findIndex(fr=>fr.x);if(mk>=0)act=mk;
     // calci (tavola Q): ginocchio caricato che si vede, gamba tesa tenuta, ritorno col peso (non tutte le pose uguali)
     if(n>=8&&(set==='HK'||set==='LK')){const W=set==='HK'?{s:[2,6,3],r:[6,3,6,4,5,8]}:{s:[3,7],r:[5,3,4,4,6]};
+      if(W.s.length===act&&W.r.length===n-act-1){
       if(t<m.su)return use(set,seqT(t/m.su*W.s.reduce((x,y)=>x+y),W.s));if(a<m.ac)return use(set,act);
-      const R=W.r.reduce((x,y)=>x+y);return use(set,Math.min(n-1,act+1+seqT((a-m.ac)/Math.max(1,m.rc)*R,W.r)))}
+      const R=W.r.reduce((x,y)=>x+y);return use(set,Math.min(n-1,act+1+seqT((a-m.ac)/Math.max(1,m.rc)*R,W.r)))}}
     // tavole fluide (8+ pose): ogni posa resta a schermo lo stesso tempo, nessuna saltata
     if(n>=8){if(t<m.su)return use(set,Math.min(act-1,Math.floor(t/m.su*act)));if(a<m.ac)return use(set,act);
       return use(set,Math.min(n-1,act+1+Math.floor((a-m.ac)/Math.max(1,m.rc)*(n-act-1))))}
@@ -245,7 +246,7 @@ function animLook(f,L){
       else if(m.key==='HP')phase('HP',2);
       else if((m.key==='LK'||m.key==='HK')&&A[m.key]&&A[m.key].length===6)kick(m.key);
       else if(m.key==='LK')phase('LK',1);
-      else if(m.key==='HK')phase('HK',3);
+      else if(m.key==='HK')phase(A.HK?'HK':'LK',3);
       else if(m.key==='cHP')phase('upper',2);
       else if((m.type==='rising'||m.key==='risingX')&&A.upper){const up=Math.max(0,A.upper.findIndex(fr=>fr.x));const u=up||2;use('upper',t<m.su?Math.max(0,u-2):airborne(f)?(f.vy<0?u:Math.min(A.upper.length-1,u+1)):Math.max(0,u-1))}
       else if(m.type==='rush'&&A.special)phase('special',2);
@@ -594,15 +595,8 @@ function drawSpark(s){
 const SPONSOR_POS=[[0,203],[213,128],[351,109],[470,374],[854,165],[1029,215]],SPONSOR_H=128;
 const ARENA_BANNERS={};
 // MEZZANOTTE: a mezzanotte l'arena diventa indaco, esce la luna e le luci al neon
-function midnightSky(){
-  if(!G.midnight)return;const k=Math.min(1,(G.midT||0)/45);
-  ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(40,26,110,${.78*k})`;ctx.fillRect(-OX,0,W+2*OX,H);
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(8,4,30,${.35*k})`;ctx.fillRect(-OX,0,W+2*OX,H);
-  const mx=W*.78,my=120,r=58;ctx.globalAlpha=k;
-  const g=ctx.createRadialGradient(mx,my,r*.6,mx,my,r*4);g.addColorStop(0,'rgba(140,230,255,.45)');g.addColorStop(1,'rgba(140,230,255,0)');ctx.fillStyle=g;ctx.fillRect(mx-r*4,my-r*4,r*8,r*8);
-  ctx.fillStyle='#ece6cf';ctx.beginPath();ctx.arc(mx,my,r,0,7);ctx.fill();ctx.fillStyle='rgba(170,160,140,.5)';for(const [dx,dy,s] of [[-18,-10,12],[14,8,9],[6,-24,7],[-8,22,8]]){ctx.beginPath();ctx.arc(mx+dx,my+dy,s,0,7);ctx.fill()}
-  if(G.midT<24){ctx.globalAlpha=1-G.midT/24;ctx.fillStyle='#fff';ctx.fillRect(-OX,0,W+2*OX,H)}
-  ctx.restore();
+function midnightSky(){   // lampo bianco al rintocco (il cielo notturno è già nel disegno dell'arena)
+  if(!G.midnight||G.midT>=24)return;ctx.save();ctx.globalAlpha=1-G.midT/24;ctx.fillStyle='#fff';ctx.fillRect(-OX,0,W+2*OX,H);ctx.restore();
 }
 function drawArenaBanners(ox,oy,s){
   const L=ARENA_BANNERS[G.arena],im=IMG.sponsors;if(!L||!im)return;
@@ -668,17 +662,16 @@ function drawStage(){
   if(G.arena==='ring')return drawRingBack();
   const im=typeof lookArena==='function'&&!fxLite()?lookArena(IMG.arena[G.arena],G.arena):IMG.arena[G.arena];if(typeof lookArena==='function'&&fxLite())lookArena(IMG.arena[G.arena],G.arena);
   ctx.fillStyle='#0a0d16';ctx.fillRect(0,0,W,H);
-  // stile xilografia: arena color carta antica di giorno
-  if(im&&typeof ctx.filter==='string'&&!fxLite())ctx.filter='sepia(.5) saturate(.7) contrast(1.12)';
   if(im){
     const bh=Math.max(780,(W+40)*im.height/im.width),bw=im.width*bh/im.height,slack=bw-W;
-    const off=-(G.cam.x/(STAGE_W-W))*slack;
-    const by=-58+(ARENA_Y[G.arena]||0);ctx.drawImage(im,off,by,bw,bh);
-    if(OX>0){ // lati extra dello schermo intero: l'arena continua specchiata
-      if(off>-OX){ctx.save();ctx.translate(off,0);ctx.scale(-1,1);ctx.drawImage(im,0,by,bw,bh);ctx.restore()}
-      if(off+bw<W+OX){ctx.save();ctx.translate(off+2*bw,0);ctx.scale(-1,1);ctx.drawImage(im,0,by,bw,bh);ctx.restore()}}
-    drawArenaBanners(off,-58+(ARENA_Y[G.arena]||0),bw/720);
-    drawTimeOfDay(off,bw);
+    const off=-(G.cam.x/(STAGE_W-W))*slack,by=-58+(ARENA_Y[G.arena]||0);
+    const paint=img=>{ctx.drawImage(img,off,by,bw,bh);
+      if(OX>0){ // lati extra dello schermo intero: l'arena continua specchiata
+        if(off>-OX){ctx.save();ctx.translate(off,0);ctx.scale(-1,1);ctx.drawImage(img,0,by,bw,bh);ctx.restore()}
+        if(off+bw<W+OX){ctx.save();ctx.translate(off+2*bw,0);ctx.scale(-1,1);ctx.drawImage(img,0,by,bw,bh);ctx.restore()}}};
+    paint(im);
+    // MEZZANOTTE: a mezzanotte l'arena di giorno sfuma in quella di notte (stessa inquadratura)
+    const night=IMG.arena[G.arena+'_n']&&!fxLite()&&typeof lookArena==='function'?lookArena(IMG.arena[G.arena+'_n'],G.arena+'_n'):IMG.arena[G.arena+'_n'];if(G.midnight&&night){ctx.save();ctx.globalAlpha=Math.min(1,(G.midT||0)/40);paint(night);ctx.restore()}
   }
   if(typeof ctx.filter==='string')ctx.filter='none';
   midnightSky();

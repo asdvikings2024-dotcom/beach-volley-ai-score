@@ -54,13 +54,13 @@ function startArcade(p1){
   APP.step=0;APP.score=0;APP.lostRound=false;APP.continued=false;APP.secretDone=false;APP.newUnlocks=[];
   const me=who(p1,APP.alt[0]===true?'alt':APP.alt[0]||null);
   const first=!SAVE.seenIntro;SAVE.seenIntro=true;saveGame();
-  storyPlay([...(first?STORY_INTRO_COMMON:[]),{who:'n',text:st.intro}],me,null,()=>nextArcadeMatch(),'marconi');
+  storyPlay([...(first?STORY_INTRO_COMMON:[]),{who:'n',text:st.intro}],me,null,()=>nextArcadeMatch(),'napoli');
 }
 function nextArcadeMatch(){
   const kind=APP.kinds[APP.step],opp=APP.ladder[APP.step],st=STORY[CHARS[APP.p1].id];
   const me=who(APP.p1,APP.alt[0]===true?'alt':APP.alt[0]||null);
   if(kind==='rival')return storyPlay(st.rivalLines,me,who(opp),()=>startMatch(APP.p1,opp),'cascella');
-  if(kind==='boss')return storyPlay(st.bossLines,me,who(opp,opp===APP.p1?'alt':null),()=>startMatch(APP.p1,opp),'marconi');
+  if(kind==='boss')return storyPlay(st.bossLines,me,who(opp,opp===APP.p1?'alt':null),()=>startMatch(APP.p1,opp),'napoli');
   if(kind==='secret')return storyPlay(SECRET_LINES,me,who(opp,'shadow'),()=>startMatch(APP.p1,opp),'moon');
   startMatch(APP.p1,opp);
 }
@@ -74,7 +74,7 @@ function matchSetup(p1,p2){
   if(p1===p2)G.override[1]={pal:(APP.alt[0]?null:'alt')};
   if(kind==='boss')G.bossLevel=1;
   if(kind==='secret'){G.bossLevel=2;G.override[1]={pal:'shadow',c:{name:'OMBRA DEL COURT',hp:1450,dmg:1.18,walkF:4.4,dash:13}}}
-  if(APP.mode==='arcade')APP.arena=kind==='boss'?'marconi':kind==='secret'?'moon':kind==='rival'?'cascella':ARENAS[(APP.step*2+1)%ARENAS.length];
+  if(APP.mode==='arcade')APP.arena=HOME[CHARS[APP.ladder[APP.step]].id]||ARENAS[APP.step%ARENAS.length];
   G.ms={maxCombo:0,perfects:0};
   return kind;
 }
