@@ -286,3 +286,24 @@ body #title #b-tag,body #title #b-rumble,body #title #b-volley,body #title #t-sp
 #mz-res .mz-rbtn:hover,#mz-res .mz-rbtn:focus-visible{box-shadow:0 0 26px rgba(255,214,120,.7);border-radius:12px}
 #mz-res .mz-stage.go .mz-rhero{animation:mzUp .6s cubic-bezier(.2,1.2,.5,1) .1s forwards}
 @keyframes mzUp{from{opacity:0;translate:0 120px}to{opacity:1;translate:0 0}}
+
+/* MEZZANOTTE — tasti a schermo: COLPO, LEGGENDA, SCHIVA + luna della SUPER */
+#t-btns [data-btn=DG]{display:none}
+body.tsimple:not(.volley) #t-btns{grid-template-columns:repeat(2,var(--b))!important;grid-template-rows:repeat(2,var(--b))!important}
+body.tsimple:not(.volley) #t-btns>button{display:none!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP],body.tsimple:not(.volley) #t-btns [data-btn=SP],body.tsimple:not(.volley) #t-btns [data-btn=DG],body.tsimple:not(.volley) #t-btns [data-btn=SU]{display:flex!important;position:relative!important;align-items:center;justify-content:center;width:var(--b)!important;height:var(--b)!important;min-height:0!important;grid-row:auto!important;border-radius:50%!important;font-size:0!important;border-width:3px!important;background:radial-gradient(circle at 35% 30%,rgba(60,40,80,.75),rgba(12,8,20,.78))!important;box-shadow:0 0 0 2px rgba(201,162,74,.55),0 6px 18px rgba(0,0,0,.5)!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]{order:1!important;border-color:#fbf1d6!important}
+body.tsimple:not(.volley) #t-btns [data-btn=SP]{order:2!important;border-color:#ff3fb4!important}
+body.tsimple:not(.volley) #t-btns [data-btn=DG]{order:3!important;border-color:#8fe8ff!important}
+body.tsimple:not(.volley) #t-btns [data-btn=SU]{order:4!important;border-color:#c9a24a!important}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]::before,body.tsimple:not(.volley) #t-btns [data-btn=LK]::before{content:none!important}
+body.tsimple:not(.volley) #t-btns>button::after{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 clamp(12px,2.6vmin,19px)/1.05 'KOTCX',Impact,sans-serif;letter-spacing:.06em;color:#fbf1d6;text-shadow:0 2px 0 #000;white-space:pre;text-align:center}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]::after{content:'COLPO'}
+body.tsimple:not(.volley) #t-btns [data-btn=LP]::before{content:'→ forte · ↓ basso'!important;position:absolute;left:0;right:0;bottom:20%;font:700 clamp(8px,1.5vmin,11px)/1 system-ui;color:#fbf1d6;opacity:.75;text-align:center;z-index:1}
+body.tsimple:not(.volley) #t-btns [data-btn=SP]::after{content:'LEGGENDA';color:#ffb3e1}
+body.tsimple:not(.volley) #t-btns [data-btn=DG]::after{content:'SCHIVA';color:#c9f4ff}
+body.tsimple:not(.volley) #t-btns [data-btn=SU]::after{content:'LUNA\A PIENA';color:#f5d98a}
+body.tsimple:not(.volley) #t-btns [data-btn=SU] i{display:none}
+body.tsimple:not(.volley) #t-btns [data-btn=SU].fs{background:radial-gradient(circle,rgba(255,244,200,.55) calc(var(--fill,0%)*.7),rgba(12,8,20,.78) calc(var(--fill,0%)*.7 + 2%))!important}
+body.tsimple:not(.volley) #t-btns [data-btn=SU].fs.ready{box-shadow:0 0 22px #fff2c2,0 0 0 2px #c9a24a!important}
+body.tsimple:not(.volley) #t-btns>button.on{filter:brightness(1.6);transform:scale(.94)}

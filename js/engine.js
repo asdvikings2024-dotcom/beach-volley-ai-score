@@ -233,6 +233,12 @@ function tryAction(f,o,a){
     return false;
   }
   else if(a.startsWith('jump')){ if(!['idle','walk','crouch'].includes(f.state))return false; doJump(f,+a.slice(4),false); return true; }
+  else if(a==='dodge'){
+    // SCHIVA: il corpo si sposta indietro col busto, invulnerabile per 14 fotogrammi; si può anche dalla guardia
+    if(!(['idle','walk','crouch','land'].includes(f.state)||f.state==='blockstun'&&f.stun<=6)||(f.dodgeCd|0)>0)return false;
+    f.state='dodge';f.t=0;f.invuln=20;f.dodgeCd=34;f.vx=-f.face*5.5;f.crouching=false;f.move=null;
+    emit('sfx',{name:'dash',rate:1.25,vol:.55});return true;
+  }
   else if(a==='dashF'||a==='dashB'){
     if(!['idle','walk','crouch'].includes(f.state))return false;
     f.state='dash';f.t=0;f.dashDir=a==='dashF'?1:-1;f.vx=f.face*f.dashDir*f.c.dash*(a==='dashF'?1.5:1.35);
@@ -284,6 +290,7 @@ function readHuman(f,o){
   if(p.AU||both('HP','HK')&&isDown(d)&&f.meter>=1000&&!f.aura) want.push('aura');
   if(p.DR||both('HP','HK')&&!isDown(d)) want.push(f.state==='attack'&&f.contact&&f.move&&f.move.kind==='normal'?'driveRush':'driveImpact');
   if(p.TA) want.push('taunt');
+  if(p.DG) want.push('dodge');
   if(p.SU||((P||K)&&(motion(h,[2,6,2,6],80)||touchy&&motion(h,[2,3,2,3],80)))) want.push('super');
   // scorciatoia speciale (tasto SP): neutro=colpo a distanza, su=anti-aereo, avanti=carica, giù=presa/picchiata
   if(p.SP){
@@ -327,7 +334,7 @@ function readHuman(f,o){
   const air=airborne(f)||f.state==='prejump', cr=isDown(d)&&!air;
   const pre=air?'j':cr?'c':'';
   for(const b of ['HK','HP','LK','LP'])if(p[b])want.push(pre+b);
-  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','DR'])p[b]=0; return; } }
+  for(const a of want){ if(tryAction(f,o,a)){ for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','DR','DG'])p[b]=0; return; } }
   c.shortcut=false;
   // salti e scatti
   if(['idle','walk','crouch'].includes(f.state)){
@@ -346,7 +353,7 @@ function readHuman(f,o){
 function updateFighter(f,o){
   G.curZ=f.z||0;
   f.t++;
-  if(f.invuln>0)f.invuln--;
+  if(f.invuln>0)f.invuln--;if(f.dodgeCd>0)f.dodgeCd--;
   if(f.flash>0)f.flash--;
   if(f.vis.squash>0)f.vis.squash--; else if(f.vis.squash<0)f.vis.squash++;
   if(f.vis.turn>0)f.vis.turn--;
@@ -377,6 +384,7 @@ function updateFighter(f,o){
     case 'prejump': f.crouching=false; if(f.t>=4){launchJump(f);addDust(f.x,FLOOR,.7)} break;
     case 'air': break;
     case 'land': if(f.t>=4){f.state='idle'} break;
+    case 'dodge': f.vx*=.82; if(f.t===2&&f.afterimg)f.afterimg.push({x:f.x,y:f.y,pose:POSE.backA,face:f.face}); if(f.t>=22){f.state='idle';f.vx=0} break;
     case 'dash': if(f.t===1||f.t===7)addDust(f.x,FLOOR,.6);if(f.t%2===0)f.afterimg.push({x:f.x,y:f.y,pose:f.dashDir>0?POSE.walkA:POSE.backA,face:f.face,rush:!!f.rush}); f.vx*=f.rush?.94:.84; if(f.t>=(f.rush?20:f.dashDir>0?13:15)){f.state='idle';f.vx=0;f.rush=false} break;
     case 'attack': updateAttack(f,o); break;
     case 'hitstun': case 'blockstun':

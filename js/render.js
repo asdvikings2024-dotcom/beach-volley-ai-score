@@ -4,8 +4,8 @@ function A_IDLE8(f){const A=typeof ANIM!=='undefined'&&ANIM[cidOf(f)];return !!(
 // ============================================================
 const IMG={chars:{},portrait:{},arena:{},fx:{},anim:{}};
 let ctx,RS=1;
-const FONT="'KOTC', Impact, 'Arial Black', sans-serif";
-const FDRIP="'KOTCDRIP', 'KOTC', Impact, sans-serif",FTAG="'KOTCTAG', 'KOTC', Impact, sans-serif",FDIRT="'KOTCDIRT', 'KOTC', Impact, sans-serif";
+const FONT="'Pirata One', 'KOTC', Impact, 'Arial Black', sans-serif";
+const FDRIP="'Pirata One', 'KOTCDRIP', 'KOTC', Impact, sans-serif",FTAG="'IM Fell English SC', 'KOTCTAG', 'KOTC', Impact, sans-serif",FDIRT="'Pirata One', 'KOTCDIRT', 'KOTC', Impact, sans-serif";
 
 function sx(x){return x-G.cam.x}
 // MEZZANOTTE: di notte il lottatore usa i disegni della sua forma leggendaria (cartella <id>_n)
@@ -186,6 +186,7 @@ function animLook(f,L){
   const seq=(set,s0,a0,r0)=>{if(!A[set])return false;return use(set,t<m.su?s0:t<m.su+m.ac?a0:r0)};
   if(f.trans&&A.trans)use('trans',Math.min(7,seqT(G.midT||0,[8,10,10,12,12,12,10,999])));
   else switch(f.state){
+    case 'dodge': if(A.dodge&&A.dodge.length>=6){use('dodge',[1,2,2,3,4,5][seqT(f.t,[2,4,8,4,3,99])]);break}use('walkB',1);break;
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
       if(f.state==='crouch'){const ct=runT(f,'cr');if(A.crouch)use('crouch',ct<3?0:(A.crouch.length>=5?1+Math.floor(ct/12)%4:1));break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;

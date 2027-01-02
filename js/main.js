@@ -236,14 +236,14 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false});
-const MAP1={AU:['KeyP'],TA:['KeyY'],TG:['KeyE'],AS:['KeyQ'],JU:['Space'],l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],LP:['KeyU'],HP:['KeyI'],LK:['KeyJ'],HK:['KeyK'],SP:['KeyO'],SU:['KeyL']};
-const MAP1_SOLO={AU:['Period'],TA:['KeyG'],TG:['KeyM'],AS:['Comma'],JU:['ShiftRight'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['KeyZ'],HP:['KeyX'],LK:['KeyC'],HK:['KeyV'],SP:['KeyB'],SU:['KeyN']};
-const MAP2={AU:['Numpad9','Backslash'],TA:['Numpad7','Quote'],TG:['NumpadAdd','BracketRight'],AS:['NumpadSubtract','BracketLeft'],JU:['Enter','NumpadEnter'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['Numpad4','Digit7'],HP:['Numpad5','Digit8'],LK:['Numpad1','Digit9'],HK:['Numpad2','Digit0'],SP:['Numpad6','Minus'],SU:['Numpad3','Equal']};
-const TOUCH={AU:0,TA:0,TG:0,AS:0,JU:0,l:0,r:0,u:0,d:0,LP:0,HP:0,LK:0,HK:0,SP:0,SU:0};
+const MAP1={AU:['KeyP'],TA:['KeyY'],TG:['KeyE'],AS:['KeyQ'],JU:['Space'],l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],LP:['KeyU'],HP:['KeyI'],LK:['KeyJ'],HK:['KeyK'],SP:['KeyO'],SU:['KeyL'],DG:['KeyH','ShiftLeft']};
+const MAP1_SOLO={AU:['Period'],TA:['KeyG'],TG:['KeyM'],AS:['Comma'],JU:['ShiftRight'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['KeyZ'],HP:['KeyX'],LK:['KeyC'],HK:['KeyV'],SP:['KeyB'],SU:['KeyN'],DG:['Slash'] };
+const MAP2={AU:['Numpad9','Backslash'],TA:['Numpad7','Quote'],TG:['NumpadAdd','BracketRight'],AS:['NumpadSubtract','BracketLeft'],JU:['Enter','NumpadEnter'],l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],LP:['Numpad4','Digit7'],HP:['Numpad5','Digit8'],LK:['Numpad1','Digit9'],HK:['Numpad2','Digit0'],SP:['Numpad6','Minus'],SU:['Numpad3','Equal'],DG:['Numpad0','NumpadDecimal']};
+const TOUCH={AU:0,TA:0,TG:0,AS:0,JU:0,l:0,r:0,u:0,d:0,LP:0,HP:0,LK:0,HK:0,SP:0,SU:0,DG:0};
 function padState(i){
   const p=padList()[i]; if(!p)return null;
   const b=k=>p.buttons[k]&&p.buttons[k].pressed, ax=p.axes[0]||0, ay=p.axes[1]||0;
-  return {l:b(14)||ax<-.45,r:b(15)||ax>.45,u:b(12)||ay<-.5,d:b(13)||ay>.5,LP:b(2),HP:b(3),LK:b(0),HK:b(1),SP:b(5),SU:b(7),JU:b(6),TG:b(4),AS:b(6),AU:b(11),TA:b(8)};
+  return {l:b(14)||ax<-.45,r:b(15)||ax>.45,u:b(12)||ay<-.5,d:b(13)||ay>.5,LP:b(2),HP:b(3),LK:b(0),HK:b(1),SP:b(5),SU:b(7),JU:b(6),TG:b(4),AS:b(6),AU:b(11),TA:b(8),DG:b(10)};
 }
 function padCount(){return padList().length}
 function twoPlayers(){return (APP.mode==='versus'&&['two','tag2'].includes(APP.vsKind)||tmBothHuman()||APP.mode==='volley'&&APP.vbPlayers&&APP.vbPlayers!=='1')&&!APP.demo}
@@ -274,7 +274,7 @@ function pollInput(f){
   // tasto PARA sul telefono: finché è premuto il lottatore tiene la guardia (indietro), in basso se tieni anche giù
   if(f.side===0&&window.GUARD_ON&&!G.rumble&&!['LP','HP','LK','HK','SP','SU'].some(b=>raw[b])){const backL=(f.face||1)>0;raw.l=backL;raw.r=!backL;raw.u=false}
   f.cmd.dir=relDir(f,raw);
-  for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','AS']){
+  for(const b of ['LP','HP','LK','HK','SP','SU','AU','TA','AS','DG']){
     const was=f.cmd.held[b];f.cmd.held[b]=raw[b];
     // durante il fermo immagine dei colpi il tasto resta in memoria (input buffer)
     if(raw[b]&&!was)f.cmd.press[b]=6; else if(f.cmd.press[b]>0&&G.hitstop===0&&G.freeze===0)f.cmd.press[b]--;
@@ -316,7 +316,7 @@ function setupTouch(){
     el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(k==='TE')window.TECH_TAP=G.frame;let ks=keys;
       // tasti semplici: PUGNO e CALCIO diventano FORTI se tieni la levetta verso l'avversario (meno tasti sullo schermo)
       if((k==='LP'||k==='LK')&&document.body.classList.contains('tsimple')&&!document.body.classList.contains('volley')){const me=G.fighters&&G.fighters.find(x=>x.side===0&&x.control==='human');
-        if(me&&(me.face>0?TOUCH.r:TOUCH.l))ks=[k==='LP'?'HP':'HK']}el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
+        if(me&&(me.face>0?TOUCH.r:TOUCH.l))ks=[k==='LP'?'HP':'HK'];else if(me&&k==='LP'&&TOUCH.d)ks=['LK'];else if(me&&k==='LP'&&(me.face>0?TOUCH.l:TOUCH.r))ks=['HK']}el._ks=ks;for(const q of ks){TOUCH[q]=1;TAPS['touch'+q]=true}el.classList.add('on')},{passive:false});
     const off=e=>{e.preventDefault();for(const q of (el._ks||keys))TOUCH[q]=0;TOUCH.HK=k==='LK'?0:TOUCH.HK;el.classList.remove('on')};
     el.addEventListener('touchend',off,{passive:false});el.addEventListener('touchcancel',off,{passive:false});
   });
@@ -580,7 +580,7 @@ function startRound(){G.midnight=false;G.midT=0;G.fightT=0;
   if(survivalOn()&&APP.survHP!=null){const f=G.fighters[0];f.hp=f.red=Math.round(APP.survHP);f.meter=APP.survMeter||0}
   G.koWinner=undefined;G.koFx=null;  G.proj=[];G.sparks=[];G.texts=[];G.cam.x=(STAGE_W-W)/2;G.timer=99;G.timerTick=0;G.hitstop=0;G.freeze=0;G.slowmo=0;G.events=[];
   if(G.training){G.phase='fight';return}
-  G.firstHit=false;G.phase='intro';G.phaseT=0;if(AUDIO.buf&&AUDIO.buf.bell)sfx('bell',G.round===3?.9:1,.8);else sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'ROUND FINALE':'ROUND '+G.round,'',70);
+  G.firstHit=false;G.phase='intro';G.phaseT=0;if(AUDIO.buf&&AUDIO.buf.bell)sfx('bell',G.round===3?.9:1,.8);else sfx('gong',G.round===3?.85:1,.55);setBanner(survivalOn()?'AVVERSARIO '+(APP.surv+1):G.round===3?'RINTOCCO FINALE':'RINTOCCO '+['','I','II','III','IV','V'][G.round]||G.round,'',70);
   say(G.round===3?'Final round':'Round '+['one','two','three'][G.round-1]);
   if(G.round===3){sfx('crowd',.9,.7);playMusic(fightTrack())}
 }
@@ -595,7 +595,7 @@ function handleEvents(){
     if(e.type==='auraEnd'){sfx('whoosh',.6,.5)}
     if(e.type==='taunt'){sfx('ooh',1.15,.4)}
     if(e.type==='dizzy'){addText('STORDITO!',e.x,e.y-40,'#ffe14d');sfx('ooh',1,.7);sfx('crowd',1.15,.45);buzz(e.who,120,.6)}
-    if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner('ULTIMO RINTOCCO!',f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
+    if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner("ALL'ULTIMO FIATO!",f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
     if(e.type==='wall'){ambientWall(e.x,e.y,e.dir,e.big);G.shake=Math.max(G.shake,e.big?9:5);sfx('body',.55,.8)}
     if(e.type==='combo'){comboCallout(e);const cf=G.fighters.find(g=>g.side===e.who);if(cf)cf.comboShow={n:e.n,dmg:e.dmg,at:G.frame};if(e.who===0&&G.ms)G.ms.maxCombo=Math.max(G.ms.maxCombo,e.n)}
     if(e.type==='hit'&&G.training)trialOnHit(e);
@@ -618,7 +618,7 @@ function handleEvents(){
     }
     if(e.type==='ko'&&G.phase==='fight'&&G.tag&&tagOnKO(e)){}
     else if(e.type==='ko'&&G.phase==='fight'){fatalCheck(e);replayOnKO();G.phase='ko';G.phaseT=0;G.koWinner=e.winner;
-      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('K.O.',perfect?'PERFECT':'',FATAL?42:150,'#ff3355');sfx('ko',1,1);sfx('ko_sting',1,.85);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
+      const perfect=e.winner.hp>=e.winner.c.hp;setBanner('SPENTO!',perfect?'SENZA UN GRAFFIO':'',FATAL?42:150,'#ff3355');sfx('ko',1,1);sfx('ko_sting',1,.85);say(perfect?'K.O.... Perfect!':'K.O.!');buzz(e.loser.control==='human'?e.loser.side:e.winner.side,260,1);ambientFlashes(perfect?30:18);sfx('crowd',.95,perfect?.8:.6)}
   }
   G.events.length=0;
 }
@@ -632,12 +632,12 @@ function phaseStep(){
       if(ty==='spin'&&G.phaseT===1)sfx('whoosh',1,.6);
       if(ty==='pose'&&G.phaseT===16)sfx('crowd',1.1,.35)}
     const LONGI=G.round===1&&!G.rumble&&!G.tag&&!G.training,FT=LONGI?118:70;
-    if(G.phaseT===FT){setBanner('FIGHT!','',45,'#ffcf2e');sfx('super',1.3,.6);say('Fight!')}
+    if(G.phaseT===FT){setBanner('LOTTA!','',45,'#fbf1d6');sfx('super',1.3,.6);say('Fight!')}
     if(G.phaseT>=FT+18){G.phase='fight'}
   } else if(G.phase==='fight'&&!G.training&&!G.rumble){
     if(G.hitstop===0&&G.freeze===0&&++G.timerTick>=60){G.timerTick=0;G.timer--;
       if(G.timer<=0){G.phase='ko';G.phaseT=0;const [a,b]=G.fighters,ra=a.hp/a.c.hp,rb=b.hp/b.c.hp;
-        const ta=G.tag?tagTeamHp(0):ra,tb=G.tag?tagTeamHp(1):rb;G.koWinner=ta===tb?null:(ta>tb?a:b);setBanner('TEMPO SCADUTO','',150,'#fff');say('Time!')}}
+        const ta=G.tag?tagTeamHp(0):ra,tb=G.tag?tagTeamHp(1):rb;G.koWinner=ta===tb?null:(ta>tb?a:b);setBanner("È L'ALBA",'tempo scaduto',150,'#f5d98a');say('Time!')}}
   } else if(G.phase==='ko'){
     if(G.phaseT===120&&!FATAL)replayMaybeStart();
     const w=G.koWinner,l=w?G.fighters[1-w.side]:null;

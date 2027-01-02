@@ -1,6 +1,7 @@
 // MEZZANOTTE — grafica dello scontro: candele al posto delle barre, carte dei tarocchi come ritratti,
 // orologio da campanile verso la mezzanotte, luna che si riempie come barra della super.
 'use strict';
+const MZF="'Pirata One','KOTCDRIP',Impact,serif",MZF2="'IM Fell English SC','Pirata One',Georgia,serif";
 const MZCARD={};
 function mzCard(id){if(!MZCARD[id]){const im=new Image();im.src='assets/ui/carte/'+id+'.webp?v=1';MZCARD[id]=im}const im=MZCARD[id];return im.complete&&im.naturalWidth?im:null}
 function mzRR(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -44,7 +45,7 @@ function mzBar(f,left){
   if(card)ctx.drawImage(card,cx,cy,cw,ch);else{ctx.fillStyle=f.c.color;ctx.fillRect(cx,cy,cw,ch)}
   ctx.strokeStyle=G.midnight?'#8fe8ff':'#c9a24a';ctx.lineWidth=2;ctx.strokeRect(cx-1,cy-1,cw+2,ch+2);ctx.restore();
   // nome e round vinti (lune piene)
-  txt(f.c.name,left?x0:x0+bw,y+bh+26,24,'#fbf1d6',left?'left':'right',5);
+  txt(f.c.name,left?x0:x0+bw,y+bh+26,30,'#fbf1d6',left?'left':'right',6,'#07050a',MZF);
   for(let i=0;i<(G.tag?0:2);i++){const mx=left?x0+bw-14-i*28:x0+14+i*28,my=y+bh+24,won=f.wins>i;
     ctx.save();ctx.beginPath();ctx.arc(mx,my,9,0,7);ctx.fillStyle=won?'#fff2c2':'rgba(0,0,0,.55)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#c9a24a';ctx.stroke();
     if(won){ctx.fillStyle='rgba(180,150,90,.55)';ctx.beginPath();ctx.arc(mx-3,my-2,2.2,0,7);ctx.arc(mx+3,my+3,1.6,0,7);ctx.fill()}ctx.restore()}
@@ -100,7 +101,7 @@ function mzClock(){
   const by=cy+R+10;mzRR(cx-40,by,80,28,5);ctx.fillStyle='#120c0a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=gr;ctx.stroke();
   ctx.restore();
   const t=G.training?'∞':'00:'+String(Math.max(0,Math.ceil(G.timer))).padStart(2,'0');
-  txt(t,cx,by+15,22,!G.training&&G.timer<=10?'#ff5470':mid?'#8fe8ff':'#fbf1d6','center',3);
+  txt(t,cx,by+15,24,!G.training&&G.timer<=10?'#ff5470':mid?'#8fe8ff':'#fbf1d6','center',3);
 }
 // sostituisce le barre spray di streethud.js
 function drawBars(){
@@ -109,12 +110,65 @@ function drawBars(){
       const c=f.comboShow,al=Math.min(1,(80-(G.frame-c.at))/20),pop=1+Math.max(0,6-(G.frame-c.at))*.06;
       const big=Math.min(80,Math.max(0,c.n-2)*9),sh=c.n>=5&&G.frame-c.at<10?(Math.random()-.5)*8:0;
       ctx.save();ctx.globalAlpha=al;const cx=left?60:W-60;ctx.translate(cx+sh,250+big*.45);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
-      txt(c.n+'',0,0,80+big,c.n>=8&&G.frame%8<4?'#fff':f.c.color,left?'left':'right',8+big/10,'#000',FDRIP);
-      txt(c.n>=3?'COLPI!':'COLPO',left?4:-4,52+big*.4,28+big*.3,c.n>=3?'#fbf1d6':'#fff',left?'left':'right',5,'#000',FTAG);
+      txt(c.n+'',0,0,80+big,c.n>=8&&G.frame%8<4?'#fff':f.c.color,left?'left':'right',8+big/10,'#07050a',MZF);
+      txt(c.n>=3?'COLPI!':'COLPO',left?4:-4,52+big*.4,28+big*.3,c.n>=3?'#fbf1d6':'#fff',left?'left':'right',5,'#07050a',MZF2);
       txt(c.dmg+' DANNI',left?4:-4,82+big*.6,20+big*.1,'#fff',left?'left':'right',4);
       ctx.restore()}}
   const C=G.callout;if(C&&G.frame-C.t<70){const age=G.frame-C.t,left=C.side===0,pop=age<6?1.5-age*.08:1;
     ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,480);ctx.rotate(left?-.08:.08);ctx.scale(pop,pop);
-    txt(C.txt,0,0,52,'#8fe8ff','center',8,'#2a0a3a',FDRIP);ctx.restore()}
+    txt(C.txt,0,0,56,'#8fe8ff','center',8,'#07050a',MZF);ctx.restore()}
   mzClock();
+}
+
+// ---------- scritte dello scontro: gotico da xilografia con alone al neon ----------
+try{document.fonts&&document.fonts.load&&(document.fonts.load("60px 'Pirata One'"),document.fonts.load("30px 'IM Fell English SC'"))}catch(e){}
+function drawBanner(){
+  if(G.bannerT<=0)return;
+  const age=G.bannerAge||0,pop=age<6?1.9-age*.15:1,big=G.banner.length>11?92:136,col=G.bannerColor||'#fbf1d6';
+  ctx.save();ctx.font=`${big}px ${MZF}`;const tw=ctx.measureText(G.banner).width,fit=Math.min(1,W*.86/Math.max(1,tw));
+  ctx.translate(W/2,H*.40);ctx.scale(pop*fit,pop*fit);
+  // pennellata d'inchiostro dietro la scritta
+  const bw=tw*.62+60;ctx.save();ctx.rotate(-.03);ctx.globalAlpha=Math.min(1,age/6)*.85;ctx.fillStyle='#0b0810';
+  ctx.beginPath();ctx.moveTo(-bw,-big*.36);for(let i=0;i<=12;i++){const x=-bw+i*bw/6;ctx.lineTo(x,-big*.38+Math.sin(i*2.1)*6)}
+  ctx.lineTo(bw+24,big*.05);for(let i=12;i>=0;i--){const x=-bw+i*bw/6;ctx.lineTo(x,big*.3+Math.cos(i*1.7)*7)}ctx.closePath();ctx.fill();
+  ctx.fillStyle=G.midnight?'rgba(143,232,255,.85)':'rgba(255,63,180,.85)';ctx.fillRect(-bw*.8,big*.3,bw*1.6,6);ctx.restore();
+  // scritta: contorno nero spesso, alone al neon, riempimento crema
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.lineWidth=14;ctx.strokeStyle='#07050a';ctx.strokeText(G.banner,0,0);
+  ctx.shadowColor=col;ctx.shadowBlur=28;ctx.fillStyle=col;ctx.fillText(G.banner,0,0);
+  ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.strokeText(G.banner,0,-2);
+  if(G.sub){ctx.font=`38px ${MZF2}`;ctx.lineWidth=7;ctx.strokeStyle='#07050a';ctx.strokeText(G.sub,0,big*.66);ctx.fillStyle='#f5d98a';ctx.fillText(G.sub,0,big*.66)}
+  ctx.restore();
+}
+// ---------- colpi: schegge d'inchiostro e neon al posto delle stelle da fumetto ----------
+function drawBoom(b){
+  if(b.kind==='dust'||b.kind==='sand'){const im=IMG.fx.boom;if(!im)return;const fi=Math.min(5,Math.floor(b.t/b.life*6)),r=BOOM_R[6+fi],w=b.size,h=w*r[3]/r[2];
+    ctx.save();ctx.translate(sx(b.x),b.y);if(b.flip)ctx.scale(-1,1);ctx.drawImage(im,r[0],r[1],r[2],r[3],-w/2,-h*.86,w,h);ctx.restore();return}
+  const k=b.t/b.life,e=1-Math.pow(1-k,3),x=sx(b.x),y=b.y,R=b.size*.5,night=G.midnight,
+    neon=b.kind==='zap'?(night?'#8fe8ff':'#c58bff'):b.kind==='fire'?(night?'#8fe8ff':'#ff3fb4'):(night?'#ff3fb4':'#ffb347');
+  ctx.save();ctx.translate(x,y);if(b.flip)ctx.scale(-1,1);ctx.globalAlpha=1-k*k;
+  if(b.kind==='kick'){
+    // falce di luce: arco spesso con bordo nero
+    const a0=-1.9,a1=.9,rr=R*(.55+e*.55);ctx.rotate(-.2);
+    ctx.lineCap='round';ctx.strokeStyle='#07050a';ctx.lineWidth=R*.32*(1-k)+6;ctx.beginPath();ctx.arc(-R*.2,0,rr,a0,a1);ctx.stroke();
+    ctx.shadowColor=neon;ctx.shadowBlur=22;ctx.strokeStyle=neon;ctx.lineWidth=R*.22*(1-k)+3;ctx.beginPath();ctx.arc(-R*.2,0,rr,a0,a1);ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle='#fffaf0';ctx.lineWidth=R*.07*(1-k)+1;ctx.beginPath();ctx.arc(-R*.2,0,rr,a0+.3,a1-.3);ctx.stroke();
+  } else if(b.kind==='zap'){
+    ctx.rotate(b.rot);ctx.lineJoin='round';
+    for(let j=0;j<5;j++){const an=j/5*6.28;let px=0,py=0;ctx.beginPath();ctx.moveTo(0,0);
+      for(let s=1;s<=4;s++){px=Math.cos(an)*R*(.3+e*.8)*s/4+Math.sin(s*7+j)*R*.12;py=Math.sin(an)*R*(.3+e*.8)*s/4+Math.cos(s*5+j)*R*.12;ctx.lineTo(px,py)}
+      ctx.strokeStyle='#07050a';ctx.lineWidth=7;ctx.stroke();ctx.shadowColor=neon;ctx.shadowBlur=18;ctx.strokeStyle=neon;ctx.lineWidth=3.5;ctx.stroke();ctx.shadowBlur=0}
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.arc(0,0,R*.18*(1-k),0,7);ctx.fill();
+  } else {
+    // pow / fire: stella a punte irregolari intagliata, schegge che volano via
+    ctx.rotate(b.rot||0);const n=b.kind==='fire'?14:9,rr=R*(.35+e*.75);
+    const star=(s)=>{ctx.beginPath();for(let i=0;i<n*2;i++){const an=i/(n*2)*6.28,l=(i%2?.42:1)*(1+((i*37)%7)/14)*rr*s;i?ctx.lineTo(Math.cos(an)*l,Math.sin(an)*l):ctx.moveTo(Math.cos(an)*l,Math.sin(an)*l)}ctx.closePath()};
+    star(1.08);ctx.fillStyle='#07050a';ctx.fill();
+    star(1);ctx.shadowColor=neon;ctx.shadowBlur=26;ctx.fillStyle=neon;ctx.fill();ctx.shadowBlur=0;
+    star(.62);ctx.fillStyle='#fffaf0';ctx.fill();
+    // venature da xilografia dentro la stella
+    ctx.strokeStyle='rgba(7,5,10,.5)';ctx.lineWidth=2;for(let i=0;i<n;i++){const an=i/n*6.28+.2;ctx.beginPath();ctx.moveTo(Math.cos(an)*rr*.15,Math.sin(an)*rr*.15);ctx.lineTo(Math.cos(an)*rr*.5,Math.sin(an)*rr*.5);ctx.stroke()}
+    for(let i=0;i<7;i++){const an=i/7*6.28+(b.rot||0),d=R*(.5+e*1.1);ctx.save();ctx.translate(Math.cos(an)*d,Math.sin(an)*d);ctx.rotate(an);ctx.fillStyle=i%2?neon:'#07050a';ctx.fillRect(-9,-2.5,18*(1-k)+4,5);ctx.restore()}
+  }
+  ctx.restore();
 }
