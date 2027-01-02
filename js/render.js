@@ -184,7 +184,8 @@ function animLook(f,L){
     use(set,r<.3?4:r<.68?1:5)};
   // avvio → colpo → rientro con pose scelte a mano (accovacciato, presa, super)
   const seq=(set,s0,a0,r0)=>{if(!A[set])return false;return use(set,t<m.su?s0:t<m.su+m.ac?a0:r0)};
-  switch(f.state){
+  if(f.trans&&A.trans)use('trans',Math.min(7,seqT(G.midT||0,[8,10,10,12,12,12,10,999])));
+  else switch(f.state){
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
       if(f.state==='crouch'){const ct=runT(f,'cr');if(A.crouch)use('crouch',ct<3?0:(A.crouch.length>=5?1+Math.floor(ct/12)%4:1));break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;
@@ -268,7 +269,8 @@ function animLook(f,L){
       if(!f.bounced&&f.t>=6&&flat(1)<.95)L.rot=-clamp((f.t-6)*.02,0,.35);
       break}
     case 'dash': if(A.dash&&(f.dashDir>0||f.rush)){use('dash',f.t<2?1:f.t<(f.rush?16:9)?2:3);break} if(A.walkB&&f.dashDir<0){use('walkB',Math.min(A.walkB.length-1,f.t>>2));break} break;
-    case 'knockdown': case 'ko': case 'defeated': if(A.koA&&A.koA.length>=6&&!(f.quickRise&&A.roll&&f.state==='knockdown')){if(f.state==='knockdown')use('koA',f.t<5?3:5);else use('koB',0);break} if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
+    case 'knockdown': case 'ko': case 'defeated': if(f.state==='defeated'&&f.hp>0&&A.lose&&A.lose.length>=6){use('lose',[0,1,2,5][seqT(f.t,[12,14,16,999])]);break}
+      if(A.koA&&A.koA.length>=6&&!(f.quickRise&&A.roll&&f.state==='knockdown')){if(f.state==='knockdown')use('koA',f.t<5?3:5);else use('koB',0);break} if(f.quickRise&&A.roll&&f.state==='knockdown'){use('roll',f.t<6?0:1);break} use('fall',A.rise?3:2); break;
     case 'wakeup': if(A.koB&&A.koB.length>=6&&!(f.rolled&&A.roll)){use('koB',Math.min(5,1+Math.floor(f.t/3)));break} if(f.rolled&&A.roll){use('roll',f.t<8?2:3);break} if(A.rise){use('rise',f.t<5?0:f.t<10?1:2);break} if(f.t<9)use('fall',3); else if(A.idle)use('idle',0); break;
     case 'win':{if(f._w2r!==G.round){f._w2r=G.round;f._w2=!!(A.win2&&A.win2.length>=8&&Math.random()<.5)}
       if(f._w2){use('win2',seqT(f.t,[8,9,10,12,40,26,16,999]));break}
@@ -403,7 +405,7 @@ function drawFighter(f,noSpirit){
      if(di&&f.t<f.move.su)for(let i=0;i<6;i++){const a=G.frame*.25+i*1.05,rr=r*(1-(f.t/f.move.su)*.6);ctx.strokeStyle='rgba(140,255,190,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,rr,a,a+.6);ctx.stroke()}
      ctx.restore()}}
   blendPrev(f,L);
-  if(f.night&&typeof ctx.filter==='string'&&!fxLite()){ctx.save();ctx.filter=`drop-shadow(0 0 10px ${f.c.color}) drop-shadow(0 0 22px ${f.c.color})`;drawFighterImage(f,L,.85);ctx.restore()}
+  if((f.night||(f.trans&&G.midT>30))&&typeof ctx.filter==='string'&&!fxLite()){ctx.save();ctx.filter=`drop-shadow(0 0 10px ${f.c.color}) drop-shadow(0 0 22px ${f.c.color})`;drawFighterImage(f,L,.85);ctx.restore()}
   if(f.burnout&&typeof ctx.filter==='string'){ctx.save();ctx.filter='saturate(.25) brightness(.85)';drawFighterImage(f,L,1);ctx.restore()}
   else drawFighterImage(f,L,1);
   if(f.state==='attack'&&f.move&&f.move.drive&&f.t<f.move.su&&G.frame%6<3)drawFighterImage(f,L,.35,f.x,f.y,f.face,'lighter');
@@ -596,7 +598,7 @@ const SPONSOR_POS=[[0,203],[213,128],[351,109],[470,374],[854,165],[1029,215]],S
 const ARENA_BANNERS={};
 // MEZZANOTTE: a mezzanotte l'arena diventa indaco, esce la luna e le luci al neon
 function midnightSky(){   // lampo bianco al rintocco (il cielo notturno è già nel disegno dell'arena)
-  if(!G.midnight||G.midT>=24)return;ctx.save();ctx.globalAlpha=1-G.midT/24;ctx.fillStyle='#fff';ctx.fillRect(-OX,0,W+2*OX,H);ctx.restore();
+  if(!G.midnight||G.midT<40||G.midT>=64)return;ctx.save();ctx.globalAlpha=.85*(1-(G.midT-40)/24);ctx.fillStyle='#fff';ctx.fillRect(-OX,0,W+2*OX,H);ctx.restore();
 }
 function drawArenaBanners(ox,oy,s){
   const L=ARENA_BANNERS[G.arena],im=IMG.sponsors;if(!L||!im)return;
@@ -671,7 +673,7 @@ function drawStage(){
         if(off+bw<W+OX){ctx.save();ctx.translate(off+2*bw,0);ctx.scale(-1,1);ctx.drawImage(img,0,by,bw,bh);ctx.restore()}}};
     paint(im);
     // MEZZANOTTE: a mezzanotte l'arena di giorno sfuma in quella di notte (stessa inquadratura)
-    const night=IMG.arena[G.arena+'_n']&&!fxLite()&&typeof lookArena==='function'?lookArena(IMG.arena[G.arena+'_n'],G.arena+'_n'):IMG.arena[G.arena+'_n'];if(G.midnight&&night){ctx.save();ctx.globalAlpha=Math.min(1,(G.midT||0)/40);paint(night);ctx.restore()}
+    const night=IMG.arena[G.arena+'_n']&&!fxLite()&&typeof lookArena==='function'?lookArena(IMG.arena[G.arena+'_n'],G.arena+'_n'):IMG.arena[G.arena+'_n'];if(G.midnight&&night){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,((G.midT||0)-20)/50));paint(night);ctx.restore()}
   }
   if(typeof ctx.filter==='string')ctx.filter='none';
   midnightSky();
@@ -692,6 +694,7 @@ function drawBars(){
   const [a,b]=G.fighters,bw=486,bh=30,y=40;
   for(const f of [a,b]){
     const left=f.side===0, x0=left?94:W-94-bw;
+    if(typeof mzBar==='function')mzBar(f,left);else{
     const r=Math.max(0,f.hp/f.c.hp), rr=Math.max(0,f.red/f.c.hp);
     ctx.save();
     // cornice
@@ -720,7 +723,8 @@ function drawBars(){
     }
     drawDrive(f);
     // barra super
-    drawMeter(f);drawTagHud(f);
+    drawMeter(f);drawTagHud(f);}
+
     // contatore combo
     if(f.comboShow&&G.frame-f.comboShow.at<80){
       const c=f.comboShow,al=Math.min(1,(80-(G.frame-c.at))/20),pop=1+Math.max(0,6-(G.frame-c.at))*.06;
@@ -737,6 +741,7 @@ function drawBars(){
     ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,480);ctx.rotate(left?-.06:.06);ctx.scale(pop,pop);
     txt(C.txt,0,0,48,'#ffcf2e','center',8,'#c8102e');ctx.restore()}
   // timer
+  if(typeof mzClock==='function'){mzClock();return}
   ctx.save();ctx.fillStyle='rgba(8,10,20,.85)';ctx.fillRect(W/2-46,22,92,72);ctx.strokeStyle='#e9eef7';ctx.lineWidth=2;ctx.strokeRect(W/2-46,22,92,72);ctx.restore();
   txt(G.training?'∞':String(Math.max(0,Math.ceil(G.timer))).padStart(2,'0'),W/2,60,58,G.timer<=10&&!G.training?'#ff5470':'#fff','center',6);
 }

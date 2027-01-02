@@ -263,3 +263,26 @@ body #title #b-tag,body #title #b-rumble,body #title #b-volley,body #title #t-sp
 #ld-logo{display:none!important}
 #press-start{opacity:0!important}
 #t-settings{z-index:60!important}
+
+/* versus: manifesti */
+#mz-vs .mz-vcard{position:absolute;width:250px;height:374px;border:4px solid #1a1410;box-shadow:0 10px 24px rgba(0,0,0,.55);opacity:0}
+#mz-vs .mz-vcard.l{left:294px;top:269px;transform:rotate(-3deg)}
+#mz-vs .mz-vcard.r{left:1126px;top:318px;transform:rotate(3deg)}
+#mz-vs .mz-vname{position:absolute;top:128px;width:400px;padding:10px 0 6px;text-align:center;font:100px/1 'KOTCX',Impact,sans-serif;color:#1a1410;letter-spacing:2px;opacity:0;background:linear-gradient(180deg,#efe3c6,#e4d4b0);box-shadow:0 3px 8px rgba(0,0,0,.35);clip-path:polygon(0 6%,8% 0,22% 5%,40% 1%,61% 6%,79% 0,100% 4%,98% 52%,100% 96%,83% 100%,64% 94%,45% 100%,24% 95%,6% 100%,1% 60%)}
+#mz-vs .mz-vname.l{left:219px;transform:rotate(-2deg)}#mz-vs .mz-vname.r{left:1041px;top:134px;transform:rotate(2deg)}
+#mz-vs .mz-varena{position:absolute;left:240px;top:852px;width:1184px;text-align:center;font:italic 700 50px Georgia,'Times New Roman',serif;color:#f1e3bf;letter-spacing:3px;text-shadow:0 2px 0 #000}
+#mz-vs .mz-vflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#mz-vs .mz-stage.go .mz-vcard.l,#mz-vs .mz-stage.go .mz-vname.l{animation:mzInL .45s cubic-bezier(.2,1.3,.5,1) .15s forwards}
+#mz-vs .mz-stage.go .mz-vcard.r,#mz-vs .mz-stage.go .mz-vname.r{animation:mzInR .45s cubic-bezier(.2,1.3,.5,1) .45s forwards}
+#mz-vs .mz-stage.go .mz-vflash{animation:mzFlash .5s ease-out .8s}
+@keyframes mzInL{from{opacity:0;translate:-260px 0}to{opacity:1;translate:0 0}}
+@keyframes mzInR{from{opacity:0;translate:260px 0}to{opacity:1;translate:0 0}}
+@keyframes mzFlash{0%{opacity:.7}100%{opacity:0}}
+/* vittoria: saracinesca */
+#mz-res .mz-rhero{position:absolute;left:427px;bottom:-30px;height:800px;transform:translateX(-50%);filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 40px var(--c));opacity:0}
+#mz-res .mz-rname{position:absolute;left:40px;top:96px;width:770px;text-align:center;font:120px/1 'KOTCX',Impact,sans-serif;color:#ece6cf;-webkit-text-stroke:6px #0b0a0c;paint-order:stroke;letter-spacing:3px;text-shadow:0 0 24px rgba(255,42,168,.6)}
+#mz-res .mz-rsub{position:absolute;left:60px;top:222px;width:730px;text-align:center;font:30px 'KOTCX',Impact,sans-serif;color:#ff9ad8;letter-spacing:2px;text-shadow:0 2px 0 #000}
+#mz-res .mz-rquote{position:absolute;left:918px;top:390px;width:470px;height:140px;padding:0 50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 700 44px/1.12 Georgia,'Times New Roman',serif;color:#1a1410;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ecd9b0 62%,rgba(236,217,176,0) 74%)}
+#mz-res .mz-rbtn:hover,#mz-res .mz-rbtn:focus-visible{box-shadow:0 0 26px rgba(255,214,120,.7);border-radius:12px}
+#mz-res .mz-stage.go .mz-rhero{animation:mzUp .6s cubic-bezier(.2,1.2,.5,1) .1s forwards}
+@keyframes mzUp{from{opacity:0;translate:0 120px}to{opacity:1;translate:0 0}}

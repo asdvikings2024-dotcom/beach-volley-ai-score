@@ -559,12 +559,15 @@ function startMatchNow(p1,p2){
 }
 // MEZZANOTTE: quando il tempo scende a 60 o uno dei due va sotto metà vita, rintocca la mezzanotte e tutti si trasformano
 function midnightCheck(){
-  if(G.midnight){G.midT=(G.midT||0)+1;return}
+  if(G.midnight){G.midT=(G.midT||0)+1;
+    if(G.midT===84)for(const f of G.fighters){f.trans=false;f.night=true;f.flash=8;f.hp=Math.min(f.c.hp,f.hp+f.c.hp*.08);f.meter=Math.min(3000,(f.meter||0)+500)}
+    if(G.midT===40){sfx('super',.6,.75);G.shake=Math.max(G.shake||0,10)}
+    return}
   if(G.phase!=='fight')return;
   if(!(G.timer<=60||G.fighters.some(f=>f.hp<f.c.hp*.5)||(G.training&&(G.fightT=(G.fightT||0)+1)>900)))return;
-  G.midnight=true;G.midT=0;G.freeze=Math.max(G.freeze,48);G.shake=Math.max(G.shake||0,14);
+  G.midnight=true;G.midT=0;G.freeze=Math.max(G.freeze,100);G.shake=Math.max(G.shake||0,14);
   setBanner('MEZZANOTTE','le leggende si risvegliano',130,'#8fe8ff');sfx('bell',.8,1);sfx('super',.55,.8);
-  for(const f of G.fighters){f.night=true;f.flash=10;f.hp=Math.min(f.c.hp,f.hp+f.c.hp*.08);f.meter=Math.min(3000,(f.meter||0)+500)}
+  for(const f of G.fighters){f.trans=true;f.flash=10}
 }
 function startRound(){G.midnight=false;G.midT=0;G.fightT=0;
   vfxReset();afxReset();bldReset();replayReset();fatalReset();if(typeof liveReset==='function'){G.assists=[];liveReset()}if(typeof weatherRound==='function')weatherRound();
@@ -592,7 +595,7 @@ function handleEvents(){
     if(e.type==='auraEnd'){sfx('whoosh',.6,.5)}
     if(e.type==='taunt'){sfx('ooh',1.15,.4)}
     if(e.type==='dizzy'){addText('STORDITO!',e.x,e.y-40,'#ffe14d');sfx('ooh',1,.7);sfx('crowd',1.15,.45);buzz(e.who,120,.6)}
-    if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner('ULTIMA SPIAGGIA!',f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
+    if(e.type==='laststand'){const f=G.fighters.find(g=>g.side===e.who);setBanner('ULTIMO RINTOCCO!',f.c.name+' · +1 BARRA SUPER',80,'#ff4d6d');sfx('super',.7,.8);sfx('crowd',1.1,.5);say('Last chance!')}
     if(e.type==='wall'){ambientWall(e.x,e.y,e.dir,e.big);G.shake=Math.max(G.shake,e.big?9:5);sfx('body',.55,.8)}
     if(e.type==='combo'){comboCallout(e);const cf=G.fighters.find(g=>g.side===e.who);if(cf)cf.comboShow={n:e.n,dmg:e.dmg,at:G.frame};if(e.who===0&&G.ms)G.ms.maxCombo=Math.max(G.ms.maxCombo,e.n)}
     if(e.type==='hit'&&G.training)trialOnHit(e);

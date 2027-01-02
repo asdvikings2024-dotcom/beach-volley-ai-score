@@ -59,8 +59,48 @@ function selDraw(){
   root.querySelector('.mz-who').textContent=APP.selecting>0?(APP.mode==='versus'&&APP.vsKind==='two'?'GIOCATORE 2':'AVVERSARIO'):'GIOCATORE 1';
   const d=new Date();root.querySelector('.mz-clock').textContent=n?'00:00':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
+
+// ---------- VERSUS (manifesti strappati) ----------
+function buildVs(){
+  const host=$('#vs');if(!host||$('#mz-vs'))return;
+  const w=stage('mz-vs','assets/ui/mz_versus.webp'),st=w.firstChild;
+  st.insertAdjacentHTML('beforeend',`<img class="mz-vcard l" alt=""><img class="mz-vcard r" alt=""><div class="mz-vname l"></div><div class="mz-vname r"></div><div class="mz-varena"></div><div class="mz-vflash"></div>`);
+  host.appendChild(w);
+}
+function vsDraw(){
+  const root=$('#mz-vs');if(!root||typeof APP==='undefined')return;
+  const a=CHARS[APP.p1],b=CHARS[APP.p2];if(!a||!b)return;
+  root.querySelector('.mz-vcard.l').src=`assets/ui/carte/${a.id}.webp?v=1`;root.querySelector('.mz-vcard.r').src=`assets/ui/carte/${b.id}.webp?v=1`;
+  root.querySelector('.mz-vname.l').textContent=a.name;root.querySelector('.mz-vname.r').textContent=b.name;
+  const inf=$('#vs-info');root.querySelector('.mz-varena').textContent=(inf&&inf.textContent||'').replace(/ · /g,' • ');
+  const st=root.querySelector('.mz-stage');st.classList.remove('go');void st.offsetWidth;st.classList.add('go');
+}
+// ---------- VITTORIA (saracinesca) ----------
+function buildRes(){
+  const host=$('#result');if(!host||$('#mz-res'))return;
+  const w=stage('mz-res','assets/ui/mz_vittoria.webp'),st=w.firstChild;
+  st.insertAdjacentHTML('beforeend',`<img class="mz-rhero" alt=""><div class="mz-rname"></div><div class="mz-rsub"></div><div class="mz-rquote"></div>
+    <button class="mz-hot mz-rbtn" data-k="0" style="left:897px;top:659px;width:340px;height:113px" aria-label="Ancora"></button>
+    <button class="mz-hot mz-rbtn" data-k="1" style="left:1264px;top:659px;width:338px;height:113px" aria-label="Menu"></button>`);
+  st.querySelectorAll('.mz-rbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();const bs=[...document.querySelectorAll('#res-btns button')];if(!bs.length)return;
+    const t=b.dataset.k==='0'?bs[0]:(bs.find(x=>x.dataset.act==='menu')||bs[bs.length-1]);if(typeof sfx==='function')sfx('bell',1.3,.45);t.click()});
+  host.appendChild(w);
+}
+function resDraw(){
+  const root=$('#mz-res');if(!root||typeof G==='undefined'||!G.fighters)return;
+  const w=G.fighters.find(f=>f.state==='win')||G.fighters[0],id=w.c.id+(w.night?'_n':'');
+  const h=root.querySelector('.mz-rhero');h.src=`assets/chars/${id}/0.webp`;h.style.setProperty('--c',w.c.color);
+  const t=($('#res-title')&&$('#res-title').textContent)||'';root.querySelector('.mz-rname').textContent=t.replace(/\s+VINC(E|ONO)$/,'');
+  root.querySelector('.mz-rquote').textContent=(($('#res-quote')&&$('#res-quote').textContent)||'').trim();
+  root.querySelector('.mz-rsub').textContent=($('#res-sub')&&$('#res-sub').textContent)||'';
+  const st=root.querySelector('.mz-stage');st.classList.remove('go');void st.offsetWidth;st.classList.add('go');
+}
+addEventListener('keydown',e=>{const r=$('#result');if(!r||!r.classList.contains('active'))return;
+  if(['Escape','Backspace'].includes(e.code)){const m=document.querySelector('#res-btns [data-act=menu]');if(m){m.click();e.preventDefault()}}},true);
 function hook(){if(typeof highlight==='function'&&!highlight._mz){const h=highlight;window.highlight=function(){const r=h.apply(this,arguments);try{selDraw()}catch(e){}return r};window.highlight._mz=1}}
-function init(){buildMenu();buildSel();hook();selDraw();
+function init(){buildMenu();buildSel();buildVs();buildRes();hook();selDraw();
+  new MutationObserver(()=>{if($('#vs.active'))vsDraw()}).observe($('#vs'),{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if($('#result.active'))resDraw()}).observe($('#result'),{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>{if($('#select.active'))selDraw()}).observe($('#select'),{attributes:true,attributeFilter:['class']})}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 })();

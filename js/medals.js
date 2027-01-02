@@ -9,7 +9,7 @@ const MEDALS = [
   { id: 'combo10', ico: '🔥', name: 'Combo da 10', desc: 'Metti a segno una combo da 10 colpi.' },
   { id: 'superko', ico: '💥', name: 'Finale col botto', desc: 'Metti K.O. l’avversario con una super.' },
   { id: 'counter10', ico: '⚡', name: 'Contropiede', desc: 'Fai 10 COUNTER in totale.' },
-  { id: 'laststand', ico: '🆘', name: 'Ultima spiaggia', desc: 'Vinci dopo essere entrato in ULTIMA SPIAGGIA.' },
+  { id: 'laststand', ico: '🆘', name: 'Ultimo rintocco', desc: 'Vinci dopo essere entrato in ULTIMO RINTOCCO.' },
   { id: 'story1', ico: '📖', name: 'Prima storia', desc: 'Finisci la Storia (Arcade) con un lottatore.' },
   { id: 'story5', ico: '📚', name: 'Cantastorie', desc: 'Finisci la Storia con 5 lottatori diversi.' },
   { id: 'shadow', ico: '🌑', name: 'Ombra battuta', desc: 'Sconfiggi l’Ombra del Court.' },
