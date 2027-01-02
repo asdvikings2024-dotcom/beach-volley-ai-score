@@ -181,15 +181,14 @@ function mzFxSpawn(id,x,y,f0,size,life,flip){if(fxLite()&&MZX.length>3)return;MZ
 const _mzVfxEvent=vfxEvent;
 vfxEvent=function(e){_mzVfxEvent(e);
   if(e.type!=='hit'||e.x===undefined||!G.fighters)return;const a=G.fighters[e.who];if(!a)return;const id=a.c.id;mzFx(id);
-  if(e.super&&(e.n===1||e.last))mzFxSpawn(id,e.x,e.y,6,e.last?520:420,30,e.face<0);
-  else if(e.special&&e.key!=='proj')mzFxSpawn(id,e.x,e.y,0,320,24,e.face<0);
+  if(e.super)return; // la super ha già l'effetto disegnato nelle pose
+  if(e.special&&e.key!=='proj')mzFxSpawn(id,e.x,e.y,0,320,24,e.face<0);
   else if(e.key==='proj')mzFxSpawn(id,e.x,e.y,0,280,22,e.face<0);
 };
 const _mzDrawVfxFront=drawVfxFront;
 drawVfxFront=function(){_mzDrawVfxFront();
   if(G.fighters)for(const f of G.fighters){mzFx(f.c.id);
-    if(f.state==='powerup'&&!f._mzPU){f._mzPU=true;mzFxSpawn(f.c.id,f.x,f.y-f.c.h*.5,6,560,36,f.face<0)}
-    if(f.state!=='powerup')f._mzPU=false}
+}
   for(let i=MZX.length-1;i>=0;i--){const o=MZX[i],age=G.frame-o.born;if(age>=o.life||age<0){MZX.splice(i,1);continue}
     const im=mzFx(o.id);if(!im)continue;const k=age/o.life,fr=o.f0+Math.min(5,Math.floor(k*6));
     mzFxCell(im,fr,sx(o.x),o.y,o.size*(.9+k*.2),o.flip,k>.8?(1-k)*5:1)}
