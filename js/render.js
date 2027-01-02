@@ -186,7 +186,7 @@ function animLook(f,L){
   const seq=(set,s0,a0,r0)=>{if(!A[set])return false;return use(set,t<m.su?s0:t<m.su+m.ac?a0:r0)};
   switch(f.state){
     case 'idle': case 'crouch': if(f.parryFx>0&&A.parry){use('parry',f.parryFx>16?0:f.parryFx>8?1:2);break}
-      if(f.state==='crouch'){const ct=runT(f,'cr');if(A.crouch)use('crouch',ct<3?0:1);break}
+      if(f.state==='crouch'){const ct=runT(f,'cr');if(A.crouch)use('crouch',ct<3?0:(A.crouch.length>=5?1+Math.floor(ct/12)%4:1));break}
       if(f.guardPose){if(A.block)use('block',0)}else use('idle',Math.floor((G.frame+f.side*20)/(A.idle.length>4?8:9))%A.idle.length); break;
     case 'blockstun': if(A.block){if(A.block.length>=6)use('block',f.crouching?(f.t<3?4:f.stun>3?5:3):(f.t<3?1:f.stun>3?1:2));else use('block',f.crouching?1:f.t<5&&f.stun>=10?2:0)} break;
     case 'throwing': if(f.throwMove&&f.throwMove.grabPath&&A[f.throwMove.techSet]){const T=GRAB_T[f.throwMove.grabPath]||50;use(f.throwMove.techSet,t<T?1+Math.min(3,Math.floor(t/T*4)):5);break}
