@@ -192,13 +192,8 @@ function sfx(name,rate=1,vol=.8){
 }
 // Colonna sonora originale 8-bit: un brano per arena, uno per il round finale e uno per il ring
 const ARENA_MUSIC={napoli:'sabbia-rovente',benevento:'tramonto-di-piombo',marche:'lungomare-furioso',abruzzo:'arrembaggio',stretto:'tempesta',lago:'notte-di-fuoco',matera:'la-torre',castello:'sangue-e-acciaio'};
-function fightTrack(){
-  if(G.rumble)return 'royal-rumble';
-  if(G.round===3&&!G.training)return 'ultimo-round';
-  if(APP.mode==='arcade'||(APP.mode==='versus'&&['survival','cpu'].includes(APP.vsKind)))return 'tema-arcade';
-  return ARENA_MUSIC[G.arena]||'sabbia-rovente';
-}
-function menuMusic(){if(!APP.demo&&APP.started)playMusic('vs-schermo-titoli')}
+function fightTrack(){return 'mz_'+(G.arena||'napoli')}
+function menuMusic(){if(!APP.demo&&APP.started)playMusic('mz_menu')}
 function playMusic(track,once){
   if(!APP.music){stopMusic();return}
   if(APP.noMp3){startSynthMusic();return}
@@ -658,7 +653,7 @@ function endMatch(w){
   w.state='win';
   const humanWon=w.side===0||APP.mode==='versus';
   setTimeout(()=>say(APP.mode==='versus'?(w.side===0?'Player one wins':'Player two wins'):(w.side===0?'You win!':'You lose')),900);
-  if(!APP.demo)setTimeout(()=>{stopMusic();if(humanWon){playMusic('vittoria',true);sfx('victory',1,.35)}else playMusic('sconfitta',true)},1400);
+  if(!APP.demo)setTimeout(()=>{stopMusic();if(humanWon){playMusic('mz_vittoria',true);sfx('victory',1,.35)}else playMusic('mz_mezzanotte',true)},1400);
   setTimeout(()=>{
     $('#res-title').textContent=G.tag?tagTeamName(w.side)+' VINCONO':w.c.name+' VINCE';
     $('#res-quote').textContent='«'+w.c.winq+'»';

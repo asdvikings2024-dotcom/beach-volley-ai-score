@@ -1,6 +1,6 @@
 // Service worker: il gioco funziona anche senza rete dopo la prima apertura.
 // Strategia: prima la cache, poi la rete; ogni file scaricato viene salvato.
-const CACHE = 'mz-v2';
+const CACHE = 'mz-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './assets/ui/cover.webp', './assets/icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

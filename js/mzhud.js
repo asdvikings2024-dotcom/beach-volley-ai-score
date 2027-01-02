@@ -117,7 +117,7 @@ function drawBars(){
   const C=G.callout;if(C&&G.frame-C.t<70){const age=G.frame-C.t,left=C.side===0,pop=age<6?1.5-age*.08:1;
     ctx.save();ctx.globalAlpha=Math.min(1,(70-age)/15);ctx.translate(left?150:W-150,480);ctx.rotate(left?-.08:.08);ctx.scale(pop,pop);
     txt(C.txt,0,0,56,'#8fe8ff','center',8,'#07050a',MZF);ctx.restore()}
-  mzClock();
+  mzClock();mzMusicTick();
 }
 
 // ---------- scritte dello scontro: gotico da xilografia con alone al neon ----------
@@ -172,3 +172,42 @@ function drawBoom(b){
   }
   ctx.restore();
 }
+
+// ---------- effetti dei personaggi (tavole FX): leggenda, super, proiettile ----------
+const MZFXI={},MZX=[];
+function mzFx(id){if(!MZFXI[id]){const im=new Image();im.src='assets/fx/'+id+'.webp?v=1';MZFXI[id]=im}const im=MZFXI[id];return im.complete&&im.naturalWidth?im:null}
+function mzFxCell(im,i,x,y,size,flip,alpha){const sx0=(i%4)*256,sy0=(i>>2)*256;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,sx0,sy0,256,256,-size/2,-size/2,size,size);ctx.restore()}
+function mzFxSpawn(id,x,y,f0,size,life,flip){if(fxLite()&&MZX.length>3)return;MZX.push({id,x,y,f0,size,life,flip,born:G.frame})}
+const _mzVfxEvent=vfxEvent;
+vfxEvent=function(e){_mzVfxEvent(e);
+  if(e.type!=='hit'||e.x===undefined||!G.fighters)return;const a=G.fighters[e.who];if(!a)return;const id=a.c.id;mzFx(id);
+  if(e.super&&(e.n===1||e.last))mzFxSpawn(id,e.x,e.y,6,e.last?520:420,30,e.face<0);
+  else if(e.special&&e.key!=='proj')mzFxSpawn(id,e.x,e.y,0,320,24,e.face<0);
+  else if(e.key==='proj')mzFxSpawn(id,e.x,e.y,0,280,22,e.face<0);
+};
+const _mzDrawVfxFront=drawVfxFront;
+drawVfxFront=function(){_mzDrawVfxFront();
+  if(G.fighters)for(const f of G.fighters){mzFx(f.c.id);
+    if(f.state==='powerup'&&!f._mzPU){f._mzPU=true;mzFxSpawn(f.c.id,f.x,f.y-f.c.h*.5,6,560,36,f.face<0)}
+    if(f.state!=='powerup')f._mzPU=false}
+  for(let i=MZX.length-1;i>=0;i--){const o=MZX[i],age=G.frame-o.born;if(age>=o.life||age<0){MZX.splice(i,1);continue}
+    const im=mzFx(o.id);if(!im)continue;const k=age/o.life,fr=o.f0+Math.min(5,Math.floor(k*6));
+    mzFxCell(im,fr,sx(o.x),o.y,o.size*(.9+k*.2),o.flip,k>.8?(1-k)*5:1)}
+};
+const _mzDrawProjectile=drawProjectile;
+drawProjectile=function(p){
+  const id=p.owner&&p.owner.c&&p.owner.c.id,im=id&&p.fx!=='none'?mzFx(id):null;
+  if(!im)return _mzDrawProjectile(p);
+  const fr=12+Math.floor((p.t||G.frame)/5)%4,sz=p.size*(p.super?3.4:2.6);
+  ctx.save();ctx.shadowColor=G.midnight?'#8fe8ff':'#ff3fb4';ctx.shadowBlur=18;mzFxCell(im,fr,sx(p.x),p.y,sz,(Math.sign(p.vx)||1)<0,1);ctx.restore();
+};
+// ---------- musica MEZZANOTTE ----------
+function mzMusicTick(){
+  const m=typeof AUDIO!=='undefined'&&AUDIO.music;if(!m)return;
+  if(G.midnight){
+    if(!G._mzSting&&APP.music){G._mzSting=true;try{const s=new Audio('assets/music/mz_mezzanotte.mp3');s.volume=.7;s.play().catch(()=>{})}catch(e){}}
+    const r=G.midT>=40?.9:1;if(m.playbackRate!==r){m.preservesPitch=false;m.mozPreservesPitch=false;m.webkitPreservesPitch=false;m.playbackRate=r}
+  } else {G._mzSting=false;if(m.playbackRate!==1)m.playbackRate=1}
+}
+(()=>{const obs=(id,fn)=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(el.classList.contains('active')&&typeof APP!=='undefined'&&APP.music&&APP.started)fn()}).observe(el,{attributes:true,attributeFilter:['class']})};
+  obs('select',()=>playMusic('mz_scelta'));obs('title',()=>menuMusic())})();
